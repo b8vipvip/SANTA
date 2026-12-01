@@ -95,6 +95,29 @@ namespace Santa.Client.World
             }, onError));
         }
 
+        public void UpdateCharacterPresence(string characterId, CharacterPresenceRequest payload, Action<string> onSuccess, Action<string> onError)
+        {
+            if (!IsAuthenticated) { onError?.Invoke("Sign in before syncing character presence."); return; }
+            var path = "/v1/characters/" + UnityWebRequest.EscapeURL(characterId) + "/presence";
+            StartCoroutine(PostJson(path, JsonUtility.ToJson(payload), null, onSuccess, onError));
+        }
+
+        public void GetCityPresence(string cityId, string excludeCharacterId, Action<CharacterPresenceListResponse> onSuccess, Action<string> onError)
+        {
+            var path = "/v1/worlds/" + worldId + "/cities/" + UnityWebRequest.EscapeURL(cityId) + "/presence";
+            if (!string.IsNullOrWhiteSpace(excludeCharacterId))
+                path += "?excludeCharacterId=" + UnityWebRequest.EscapeURL(excludeCharacterId);
+            StartCoroutine(GetJson(path, json =>
+            {
+                try
+                {
+                    var response = JsonUtility.FromJson<CharacterPresenceListResponse>(json);
+                    onSuccess?.Invoke(response ?? new CharacterPresenceListResponse());
+                }
+                catch (Exception exception) { onError?.Invoke("City presence parse failed: " + exception.Message); }
+            }, onError));
+        }
+
         public void GetCityBlockout(string cityId, Action<CityBlockout> onSuccess, Action<string> onError)
         {
             StartCoroutine(GetJson("/v1/worlds/" + worldId + "/cities/" + UnityWebRequest.EscapeURL(cityId) + "/blockout", json =>

@@ -25,6 +25,7 @@ namespace Santa.Client.World
         private void OnDisable()
         {
             if (rosterController != null) rosterController.CharacterSelected -= EnterWorld;
+            GetComponent<CharacterPresenceSyncController>()?.StopSync();
         }
 
         public void EnterWorld(CharacterSnapshot character)
@@ -34,6 +35,7 @@ namespace Santa.Client.World
             if (!apiClient.IsAuthenticated) { Failed?.Invoke("Sign in before entering the world."); return; }
             if (character == null) { Failed?.Invoke("Select a character before entering the world."); return; }
 
+            GetComponent<CharacterPresenceSyncController>()?.StopSync();
             var cityId = string.IsNullOrWhiteSpace(character.currentCityId) ? character.birthplaceCityId : character.currentCityId;
             if (string.IsNullOrWhiteSpace(cityId)) { Failed?.Invoke("The selected character has no valid city."); return; }
 
@@ -82,6 +84,10 @@ namespace Santa.Client.World
 
             var camera = ResolveCamera();
             CurrentPlayer.AddComponent<MobileThirdPersonController>().Configure(camera.transform, scale);
+            var presenceSync = GetComponent<CharacterPresenceSyncController>();
+            if (presenceSync == null) presenceSync = gameObject.AddComponent<CharacterPresenceSyncController>();
+            presenceSync.StartSync(apiClient, character, city.cityId, CurrentPlayer.transform, sceneBuilder.transform, scale,
+                new Vector2(city.boundsMeters.width, city.boundsMeters.height));
         }
 
         private Camera ResolveCamera()
@@ -116,6 +122,8 @@ namespace Santa.Client.World
                 spawn = midpoint + perpendicular * (Mathf.Max(road.widthMeters, 4f) * 0.5f + 3f);
                 bestDistance = distance;
             }
+            spawn.x = Mathf.Clamp(spawn.x, 0f, city.boundsMeters.width);
+            spawn.y = Mathf.Clamp(spawn.y, 0f, city.boundsMeters.height);
             return spawn;
         }
     }

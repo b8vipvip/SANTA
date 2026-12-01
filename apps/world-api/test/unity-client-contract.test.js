@@ -11,6 +11,7 @@ const secureStore=read("client-unity/Assets/Plugins/Android/SantaSecureStorage.a
 const secureProvider=read("client-unity/Assets/Plugins/Android/SantaSecureStorage.androidlib/src/main/java/com/santa/client/SantaSecureStorageInitProvider.java");
 const roster=read("client-unity/Assets/Scripts/World/CharacterRosterController.cs");
 const worldEntry=read("client-unity/Assets/Scripts/World/CityWorldEntryController.cs");
+const presenceSync=read("client-unity/Assets/Scripts/World/CharacterPresenceSyncController.cs");
 const mobileController=read("client-unity/Assets/Scripts/World/MobileThirdPersonController.cs");
 const sceneBuilder=read("client-unity/Assets/Scripts/World/CityBlockoutSceneBuilder.cs");
 const startupUi=read("client-unity/Assets/Scripts/Bootstrap/SantaMobileStartupUI.cs");
@@ -41,6 +42,13 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(roster,/MaximumCharacterSlots = 5/);
  assert.match(worldEntry,/apiClient\.GetCityBlockout/);
  assert.match(worldEntry,/MobileThirdPersonController/);
+ assert.match(worldEntry,/CharacterPresenceSyncController/);
+ assert.match(apiClient,/UpdateCharacterPresence/);
+ assert.match(apiClient,/GetCityPresence/);
+ assert.match(presenceSync,/InverseTransformPoint/);
+ assert.match(presenceSync,/UpdateCharacterPresence/);
+ assert.match(presenceSync,/GetCityPresence/);
+ assert.match(presenceSync,/movementSequence|sequence/);
  assert.match(mobileController,/Input\.touchCount/);
  assert.match(mobileController,/CharacterController/);
  assert.match(sceneBuilder,/public bool Build\(CityBlockout city\)/);

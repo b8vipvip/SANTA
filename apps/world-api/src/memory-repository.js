@@ -57,13 +57,13 @@ export class MemoryGameRepository{
   const key=worldId+":"+characterId,previous=this.presence.get(key),now=Date.now();
   if(previous&&Date.parse(previous.expiresAt)>now&&previous.sessionId!==sessionId)throw fail("character is active in another session",409);
   if(previous&&previous.sessionId===sessionId&&previous.cityId===cityId&&Date.parse(previous.expiresAt)>now){
-   if(sequence<=previous.sequence)return {accepted:false,stale:true,presence:structuredClone(previous)};
+   if(sequence<=previous.sequence)return {accepted:false,stale:true,presence:{characterId,displayName:previous.displayName,cityId:previous.cityId,x:previous.x,z:previous.z,heading:previous.heading,sequence:previous.sequence,lastSeenAt:previous.lastSeenAt}};
    const elapsed=Math.max(0.1,(now-Date.parse(previous.lastSeenAt))/1000);
    if(Math.hypot(x-previous.x,z-previous.z)>2+12*elapsed)throw fail("movement speed limit exceeded",409);
   }
   const presence={accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence,displayName:record.character.displayName,lastSeenAt:new Date(now).toISOString(),expiresAt:new Date(now+15000).toISOString()};
   this.presence.set(key,presence);this.presenceEvents.push(structuredClone(presence));
-  return {accepted:true,presence:structuredClone(presence)};
+  return {accepted:true,presence:{characterId,displayName:presence.displayName,cityId,x,z,heading,sequence,lastSeenAt:presence.lastSeenAt}};
  }
  async listCityPresence({worldId,cityId,excludeCharacterId=null,limit=100}){
   const now=Date.now(),items=[];

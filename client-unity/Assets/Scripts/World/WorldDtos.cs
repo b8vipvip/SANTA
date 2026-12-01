@@ -71,6 +71,32 @@ namespace Santa.Client.World
     }
 
     [Serializable]
+    public sealed class CharacterPresenceRequest
+    {
+        public string cityId;
+        public float x;
+        public float z;
+        public float heading;
+        public long sequence;
+    }
+
+    [Serializable]
+    public sealed class CharacterPresenceSnapshot
+    {
+        public string characterId;
+        public string displayName;
+        public string cityId;
+        public float x;
+        public float z;
+        public float heading;
+        public long sequence;
+        public string lastSeenAt;
+    }
+
+    [Serializable]
+    public sealed class CharacterPresenceListResponse { public CharacterPresenceSnapshot[] items; }
+
+    [Serializable]
     public sealed class CityBlockoutFile { public int schemaVersion; public string worldId; public CityBlockout[] blockouts; }
 
     [Serializable]
