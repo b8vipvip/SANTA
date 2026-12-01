@@ -327,3 +327,229 @@ DELETE /v1/character-generation-jobs/{generation_job_id}/source
 - AI 生成中间产物设定自动过期时间。
 - 访问日志和审计日志脱敏。
 - 用户删除请求应明确哪些数据可立即删除、哪些需依法保留以及保留期限。
+
+
+## 9. 金融领域数据模型
+
+以下为逻辑实体，字段类型、索引和分区策略在数据库选型后细化。
+
+### 9.1 金融账户
+
+**FinancialAccount**
+- financial_account_id
+- owner_type（character / npc / merchant / bank / city_treasury / faction_treasury / system）
+- owner_id
+- account_id（玩家账户关联，仅用于归属和风控，不作为共享资金账户）
+- world_id
+- season_id
+- currency_id
+- account_kind（wallet / deposit / escrow / business / treasury / loan_asset / tax / mint / sink）
+- status
+- created_at
+- version
+
+唯一约束建议：owner_type + owner_id + world_id + season_id + currency_id + account_kind。
+
+### 9.2 复式账本
+
+**LedgerTransaction**
+- transaction_id
+- idempotency_key
+- world_id
+- season_id
+- currency_id
+- transaction_type
+- source_type / source_id
+- status（pending / escrowed / posted / reversed / failed / expired）
+- total_amount_minor
+- world_tick
+- created_at
+- posted_at
+- reversal_of_transaction_id
+- metadata_schema_version
+
+**LedgerEntry**
+- entry_id
+- transaction_id
+- financial_account_id
+- direction（debit / credit）
+- amount_minor（正整数）
+- balance_after_minor（可选审计快照）
+- created_at
+
+不变量：每笔 Posted 交易的借贷总额必须相等；历史分录 append-only；冲正通过新交易关联原交易；同一幂等键不能重复入账。
+
+### 9.3 钱包、初始金币和存款
+
+**WalletSnapshot**
+- financial_account_id
+- available_balance_minor
+- held_balance_minor
+- ledger_cursor
+- updated_at
+
+**StarterGrant**
+- grant_id
+- account_id
+- recipient_character_id
+- world_id
+- season_id
+- currency_id
+- amount_minor
+- grant_policy_version
+- idempotency_key
+- granted_at
+
+唯一资格键建议为 account_id + world_id + grant_policy_version（具体是否包含 season_id 由世界赛季策略明确，默认不可因删角重领）。
+
+**BankDeposit**
+- deposit_id
+- character_id
+- financial_account_id
+- principal_minor
+- interest_policy_version
+- status
+- opened_at
+- maturity_at（如适用）
+
+### 9.4 市场和交易托管
+
+**TradeOrder**
+- order_id
+- seller_character_id
+- world_id
+- season_id
+- item_id / item_instance_id
+- quantity
+- unit_price_minor
+- currency_id
+- fee_policy_version
+- status
+- expires_at
+
+**Escrow**
+- escrow_id
+- transaction_id
+- asset_type（currency / item）
+- asset_ref
+- owner_character_id
+- amount_or_quantity
+- status
+- released_at
+
+**TradeSettlement**
+- settlement_id
+- order_id / trade_session_id
+- buyer_character_id
+- seller_character_id
+- gross_amount_minor
+- fee_amount_minor
+- tax_amount_minor
+- seller_net_amount_minor
+- status
+- transaction_id
+
+### 9.5 商业、贷款和财政
+
+**Business**
+- business_id
+- owner_character_id
+- world_id
+- season_id
+- location_id
+- business_type
+- business_account_id
+- status
+
+**EmploymentContract**
+- contract_id
+- employer_owner_id
+- employee_character_id_or_npc_id
+- wage_minor
+- payment_period
+- escrow_account_id
+- status
+
+**Loan**
+- loan_id
+- borrower_character_id
+- lender_financial_account_id
+- principal_minor
+- outstanding_principal_minor
+- interest_rate_policy_version
+- repayment_schedule
+- collateral_refs
+- status
+- due_at
+
+**Treasury**
+- treasury_id
+- owner_type（city / faction）
+- owner_id
+- financial_account_id
+- budget_period
+- policy_version
+
+### 9.6 逻辑 API 草案
+
+- GET /v1/characters/{character_id}/wallet：钱包余额与冻结金额。
+- GET /v1/characters/{character_id}/ledger：分页查询金融流水。
+- POST /v1/characters/{character_id}/wallet/transfers：角色转账，要求幂等键和服务端同账户角色校验。
+- POST /v1/trades：创建双方确认的交易会话。
+- POST /v1/trades/{trade_id}/confirm：确认交易；双方确认后原子结算。
+- POST /v1/market/orders：创建挂单并托管物品。
+- POST /v1/market/orders/{order_id}/cancel：取消未成交部分并释放托管。
+- POST /v1/bank/deposits：存款。
+- POST /v1/bank/withdrawals：取款。
+- POST /v1/loans：申请贷款。
+- POST /v1/loans/{loan_id}/repayments：还款。
+- GET /v1/economy/market-index：查询公开市场指数和地区价格参考。
+
+所有 API 都必须验证角色归属、world_id、season_id、交易状态、金额边界和幂等键。客户端不能提交最终余额、税额、手续费或结算结果作为权威值。
+
+## 10. 金融事件与错误码补充
+
+金融事件建议：
+- StarterGrantIssued
+- WalletCredited
+- WalletDebited
+- LedgerTransactionPosted
+- LedgerTransactionReversed
+- TradeSessionCreated
+- TradeSessionConfirmed
+- TradeSettled
+- MarketOrderCreated
+- MarketOrderCancelled
+- EscrowFunded
+- EscrowReleased
+- BankDepositCreated
+- BankWithdrawalPosted
+- LoanIssued
+- LoanRepaymentPosted
+- LoanDefaulted
+- BusinessOpened
+- EmploymentWagePaid
+- TaxCollected
+- TreasuryExpensePosted
+- EconomyTickSettled
+
+错误码建议：
+- STARTER_GRANT_ALREADY_CLAIMED
+- FINANCIAL_ACCOUNT_NOT_FOUND
+- FINANCIAL_ACCOUNT_FROZEN
+- INSUFFICIENT_FUNDS
+- CURRENCY_NOT_SUPPORTED
+- CROSS_WORLD_TRANSFER_FORBIDDEN
+- CROSS_MODE_TRANSFER_FORBIDDEN
+- SAME_ACCOUNT_CHARACTER_TRADE_FORBIDDEN
+- TRADE_CONFIRMATION_REQUIRED
+- TRADE_CONTENT_CHANGED
+- ESCROW_NOT_AVAILABLE
+- MARKET_ORDER_EXPIRED
+- MARKET_INSUFFICIENT_STOCK
+- LEDGER_IMBALANCE
+- IDEMPOTENCY_CONFLICT
+- LOAN_LIMIT_EXCEEDED
+- LOAN_COLLATERAL_ALREADY_PLEDGED
+- TREASURY_BUDGET_EXCEEDED
+
