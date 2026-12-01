@@ -194,3 +194,15 @@ test("GIS importer rejects missing commercial permission, attribution and invali
  const invalid={type:"FeatureCollection",features:[{type:"Feature",id:"bad",properties:{},geometry:{type:"Polygon",coordinates:[[[1,2],[3,4],[5,6]]]}}]};
  assert.throws(()=>convertGeoJson(invalid,attributed),/ring|polygon/);
 });
+
+test("PostgreSQL schema and repository define durable account, character and ledger boundaries",async()=>{
+ const schema=readFileSync(new URL("../../../storage/postgres/migrations/001_initial_schema.sql",import.meta.url),"utf8");
+ const repository=await import("../../../storage/postgres/repository.js");
+ assert.match(schema,/UNIQUE \(account_id,slot\)/);
+ assert.match(schema,/CHECK\(age_at_creation BETWEEN 18 AND 75\)/);
+ assert.match(schema,/CREATE TABLE IF NOT EXISTS wallet_ledger/);
+ assert.match(schema,/CREATE TABLE IF NOT EXISTS world_snapshots/);
+ assert.match(schema,/CREATE TABLE IF NOT EXISTS idempotency_records/);
+ assert.match(schema,/ledger rows are append-only/);
+ assert.equal(typeof repository.PostgresRepository.connect,"function");
+});
