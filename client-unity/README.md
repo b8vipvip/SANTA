@@ -34,7 +34,6 @@ Implemented:
 Not yet implemented:
 - Final five-city art, buildings/interiors, player controller and animation.
 - Complete character creation UI and gameplay HUD.
-- Android Keystore-backed token persistence across app restarts; the current session token is memory-only and users must sign in again after a process restart.
-- HTTPS-only production manifest and certificate/pinning policy.
+- HTTPS-only production manifest and certificate/pinning policy; the current manifest still permits cleartext HTTP for local emulator development and must be changed in release builds.
 - Persistent live multiplayer synchronization and anti-cheat.
 - Device compatibility certification and real Android profiling.

@@ -13,12 +13,17 @@ namespace Santa.Client.World
         [SerializeField] private string worldId = "santa-world-v1";
         [SerializeField] private int timeoutSeconds = 15;
 
-        // Session tokens are intentionally memory-only until Android Keystore storage is integrated.
+        private const string SecureTokenStorageClass = "com.santa.client.SecureTokenStore";
         private string sessionToken;
         private bool refreshInProgress;
         private readonly List<Action<SessionSnapshot, string>> refreshWaiters = new List<Action<SessionSnapshot, string>>();
         public bool IsAuthenticated => !string.IsNullOrWhiteSpace(sessionToken);
         public string SessionExpiresAt { get; private set; }
+
+        private void Awake()
+        {
+            sessionToken = LoadStoredSessionToken();
+        }
 
         public void Register(string email, string password, Action<AccountSessionEnvelope> onSuccess, Action<string> onError)
         {
@@ -135,12 +140,57 @@ namespace Santa.Client.World
         {
             sessionToken = session.token;
             SessionExpiresAt = session.expiresAt;
+            SaveStoredSessionToken(sessionToken);
         }
 
         private void ClearSession()
         {
             sessionToken = null;
             SessionExpiresAt = null;
+            DeleteStoredSessionToken();
+        }
+
+        private string LoadStoredSessionToken()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (var storage = new AndroidJavaClass(SecureTokenStorageClass))
+                {
+                    var token = storage.CallStatic<string>("load");
+                    return string.IsNullOrWhiteSpace(token) ? null : token;
+                }
+            }
+            catch (Exception exception) { Debug.LogWarning("[SANTA] Secure session load failed: " + exception.Message); }
+#endif
+            return null;
+        }
+
+        private void SaveStoredSessionToken(string token)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (var storage = new AndroidJavaClass(SecureTokenStorageClass))
+                {
+                    if (!storage.CallStatic<bool>("save", token))
+                        Debug.LogWarning("[SANTA] Android Keystore did not persist the session token; it remains memory-only for this run.");
+                }
+            }
+            catch (Exception exception) { Debug.LogWarning("[SANTA] Secure session save failed: " + exception.Message); }
+#endif
+        }
+
+        private void DeleteStoredSessionToken()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (var storage = new AndroidJavaClass(SecureTokenStorageClass))
+                    storage.CallStatic<bool>("clear");
+            }
+            catch (Exception exception) { Debug.LogWarning("[SANTA] Secure session clear failed: " + exception.Message); }
+#endif
         }
 
         private IEnumerator RefreshSessionRoutine(Action<SessionSnapshot> onSuccess, Action<string> onError)

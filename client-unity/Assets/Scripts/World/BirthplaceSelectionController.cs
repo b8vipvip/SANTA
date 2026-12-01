@@ -42,6 +42,7 @@ namespace Santa.Client.World
 
         public void CreateAdultCharacter(string displayName, int age, string backgroundId, string idempotencyKey)
         {
+            if (apiClient == null) { Failed?.Invoke("WorldApiClient is not assigned."); return; }
             if (!apiClient.IsAuthenticated) { Failed?.Invoke("Sign in or register before creating a character."); return; }
             if (age < 18 || age > 75) { Failed?.Invoke("Character age must be between 18 and 75."); return; }
             if (string.IsNullOrWhiteSpace(selectedCityId)) { Failed?.Invoke("Select a birthplace before creating a character."); return; }

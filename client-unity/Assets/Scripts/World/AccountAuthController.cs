@@ -15,6 +15,11 @@ namespace Santa.Client.World
         public event Action SignedOut;
         public event Action<string> Failed;
 
+        private void Start()
+        {
+            if (apiClient != null && apiClient.IsAuthenticated) ValidateCurrentSession();
+        }
+
         public void Register(string email, string password)
         {
             if (!RequireApi()) return;
