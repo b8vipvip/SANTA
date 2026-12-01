@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,advanceWorldTick,calculateCityEconomicImpact,createCharacter,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,getCertificateExamQuestions,evaluateJobApplication,acceptJobOffer,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory,estimateBusinessLaunch} from "../src/index.js";
@@ -137,4 +138,17 @@ test("seed validator rejects missing central bank references",()=>{
  const seed=getWorldSeed();seed.monetaryAuthorities=seed.monetaryAuthorities.slice(1);
  const result=validateWorldSeed(seed);assert.equal(result.valid,false);
  assert.ok(result.errors.some(x=>x.includes("monetary authority")));
+});
+
+test("Unity Android project bundles the canonical five-city assets",()=>{
+ const projectVersion=readFileSync(new URL("../../../client-unity/ProjectSettings/ProjectVersion.txt",import.meta.url),"utf8");
+ const manifest=JSON.parse(readFileSync(new URL("../../../client-unity/Packages/manifest.json",import.meta.url),"utf8"));
+ const bundled=JSON.parse(readFileSync(new URL("../../../client-unity/Assets/Resources/WorldData/city-blockouts.json",import.meta.url),"utf8"));
+ const source=JSON.parse(readFileSync(new URL("../../../data/world/v1/city-blockouts.json",import.meta.url),"utf8"));
+ const androidManifest=readFileSync(new URL("../../../client-unity/Assets/Plugins/Android/AndroidManifest.xml",import.meta.url),"utf8");
+ assert.match(projectVersion,/6000\.3/);
+ assert.ok(manifest.dependencies["com.unity.render-pipelines.universal"]);
+ assert.deepEqual(bundled,source);
+ assert.equal(bundled.blockouts.length,5);
+ assert.match(androidManifest,/usesCleartextTraffic="true"/);
 });
