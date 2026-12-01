@@ -132,7 +132,7 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
     const principal=await requirePrincipal(req,res);if(!principal)return;
     const cityId=cityPresenceMatch[2];getCityBlockout(cityId);
     const excludeCharacterId=url.searchParams.get("excludeCharacterId")||null;
-    return send(res,200,{items:await repository.listCityPresence({worldId:world.worldId,cityId,excludeCharacterId,limit:100})});
+    return send(res,200,await repository.listCityPresence({worldId:world.worldId,cityId,excludeCharacterId,limit:100}));
    }
 const impactMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/economic-impact$/);
    if(req.method==="GET"&&impactMatch&&impactMatch[1]===world.worldId)return send(res,200,calculateCityEconomicImpact(world,impactMatch[2]));
