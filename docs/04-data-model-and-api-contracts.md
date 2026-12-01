@@ -210,7 +210,37 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 - world_tick
 - request_id
 
-### 3.8 赛季归档\n\n**SeasonArchiveManifest**\n- season_id\n- world_id\n- archive_id\n- archive_schema_version\n- snapshot_refs（角色、金融、资产、企业、关系、事件和世界状态）\n- ledger_archive_ref\n- settlement_policy_version\n- permanent_carryover_manifest_ref\n- checksum\n- archive_status（preparing / committed / read_only / failed）\n- committed_at\n\n**CharacterSeasonSnapshot**\n- character_id\n- account_id\n- season_id\n- age_at_creation（仅用于校验，必须与角色永久档案一致）\n- seasonal_wallet_snapshot_ref\n- seasonal_asset_snapshot_ref\n- business_and_contract_refs\n- skill_progress_ref\n- relationship_and_reputation_ref\n- event_history_ref\n- settlement_result_ref\n\n约束：归档只读；不提供将历史多人赛季快照恢复成当前世界的 API。新赛季只通过明确的永久结转清单初始化可继承数据。\n\n### 3.9 单机存档
+### 3.8 赛季归档
+
+**SeasonArchiveManifest**
+- season_id
+- world_id
+- archive_id
+- archive_schema_version
+- snapshot_refs（角色、金融、资产、企业、关系、事件和世界状态）
+- ledger_archive_ref
+- settlement_policy_version
+- permanent_carryover_manifest_ref
+- checksum
+- archive_status（preparing / committed / read_only / failed）
+- committed_at
+
+**CharacterSeasonSnapshot**
+- character_id
+- account_id
+- season_id
+- age_at_creation（仅用于校验，必须与角色永久档案一致）
+- seasonal_wallet_snapshot_ref
+- seasonal_asset_snapshot_ref
+- business_and_contract_refs
+- skill_progress_ref
+- relationship_and_reputation_ref
+- event_history_ref
+- settlement_result_ref
+
+约束：归档只读；不提供将历史多人赛季快照恢复成当前世界的 API。新赛季只通过明确的永久结转清单初始化可继承数据。
+
+### 3.9 单机存档
 
 **LocalSave**
 - save_id
@@ -298,7 +328,13 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 请求 save_id、content_version、selected_modern_scenario、selected_start_state、random_seed。
 只写本地存档命名空间。
 
-### 5.5 赛季归档查询\n\n- GET /v1/account/season-archives：列出当前账户可查看的历史赛季档案。\n- GET /v1/seasons/{season_id}/characters/{character_id}/archive：读取该角色在指定赛季的只读历史快照。\n- POST /v1/seasons/{season_id}/settlement/claim：如赛季规则存在可领取的结算权益，按幂等键领取；不得恢复旧赛季世界状态。\n\n### 5.6 地图和世界目录
+### 5.5 赛季归档查询
+
+- GET /v1/account/season-archives：列出当前账户可查看的历史赛季档案。
+- GET /v1/seasons/{season_id}/characters/{character_id}/archive：读取该角色在指定赛季的只读历史快照。
+- POST /v1/seasons/{season_id}/settlement/claim：如赛季规则存在可领取的结算权益，按幂等键领取；不得恢复旧赛季世界状态。
+
+### 5.6 地图和世界目录
 
 - GET /v1/worlds/{world_id}/map/features：只返回虚构地名、游戏几何和玩家可见属性。
 - GET /v1/worlds/{world_id}/directory：返回虚构国家、地区、城市和组织目录。
