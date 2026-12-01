@@ -26,7 +26,7 @@ The Android manifest currently allows cleartext HTTP only to simplify local deve
 
 Implemented:
 - Android bootstrap and device capability logging.
-- Account registration/login/logout, account lookup, character listing and authenticated character creation.
+- Runtime IMGUI account registration/login/logout, account lookup, character roster, birthplace selection and adult character creation.
 - Bearer session handling with automatic refresh/retry after an expired session.
 - Birthplace catalog, character preview/create API client and downloadable city blockout DTOs.
 - Five procedural greybox scene generation with server-fed runtime blockout loading and collision geometry.
@@ -35,7 +35,7 @@ Implemented:
 
 Not yet implemented:
 - Final five-city art, interiors, vehicles, NPCs, animation and production-grade movement/physics.
-- Complete character creation UI and gameplay HUD.
+- Production gameplay HUD, settings screens, touch joystick artwork and full localization.
 - HTTPS-only production manifest and certificate/pinning policy; the current manifest still permits cleartext HTTP for local emulator development and must be changed in release builds.
 - Persistent live multiplayer synchronization and anti-cheat.
 - Device compatibility certification and real Android profiling.
