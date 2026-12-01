@@ -38,7 +38,7 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
 
   const characterId="it_"+suffix.slice(0,20);
   const character=createCharacter({characterId,birthplaceCityId:"city_guangfu",age:18,backgroundId:"secondary_graduate"},world);
-  const created=await repository.createCharacter({accountId,character,idempotencyKey:"character-create-"+suffix.slice(0,12),scope:"integration:character:create",requestHash:requestHash({characterId}),status:201});
+  const created=await repository.createCharacter({accountId,character:{...character,worldId},idempotencyKey:"character-create-"+suffix.slice(0,12),scope:"integration:character:create",requestHash:requestHash({characterId}),status:201});
   assert.equal(created.response.character.characterId,characterId);
   assert.equal(await repository.getCharacter(other.account_id,characterId),null,"another account must not read this character");
   const firstPresence=await repository.updateCharacterPresence({
