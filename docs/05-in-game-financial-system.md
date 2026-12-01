@@ -42,7 +42,7 @@
 - 每个角色仍拥有独立钱包和金融资产；额外角色可以按新手追赶规则获得基础物品/服务，不自动复制其他角色资金。
 - 角色删除不恢复初始金币资格；剩余资产按明确删除政策处理。
 - 单机模式按每个独立 save_id 发放本地初始金币，不影响多人账本。
-- 赛季重置时如需给所有玩家发放新赛季起始资金，必须使用独立 SeasonStartGrant 规则，与首次 StarterGrant 区分；同一账户每赛季只能按资格领取一次。
+- 赛季重置时如需给玩家发放新赛季起始资金，使用独立 SeasonStartGrant；同一账户同一 season_id 最多领取一次，并发放到玩家选定的一个角色。SeasonStartGrant 与首次 StarterGrant 分开记账，不能通过多角色、删角或重连重复领取。
 
 ### 2.3 货币发行与回收
 
@@ -91,7 +91,7 @@
 - 每笔交易至少有借方和贷方分录，借贷金额平衡。
 - 余额是账本投影/缓存，不允许业务代码任意覆盖。
 - 已入账记录不可修改或物理删除；更正通过关联原交易的冲正分录完成。
-- 交易记录包含 transaction_id、idempotency_key、world_id、currency_id、付款方、收款方、金额、交易类型、来源、时间、world_tick 和状态。
+- 交易记录包含 transaction_id、idempotency_key、world_id、season_id、currency_id、付款方、收款方、金额、交易类型、来源、时间、world_tick 和状态。
 - 交易状态至少包括 Pending、Escrowed、Posted、Reversed、Failed、Expired。
 - 付款、收款、税费、库存和托管必须原子结算或通过可恢复状态机完成。
 - 账本必须可对账：所有账户余额与发行/回收、银行资产负债和财政余额一致。
