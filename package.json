@@ -1,0 +1,1 @@
+{"name":"santa-world","private":true,"type":"module","engines":{"node":">=26"},"scripts":{"test":"node --test packages/world-core/test/*.test.js","validate:seed":"node packages/world-core/src/validate-seed.js","start:api":"node apps/world-api/src/server.js"}}
