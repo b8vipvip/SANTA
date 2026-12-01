@@ -19,6 +19,18 @@ export class PostgresRepository{
  async createSession({sessionId=randomUUID(),accountId,tokenHash,expiresAt}){assertAccount(accountId);if(typeof tokenHash!=="string"||!/^[0-9a-f]{64}$/i.test(tokenHash))throw fail("session token hash must be SHA-256 hex");const r=await this.pool.query("INSERT INTO account_sessions(session_id,account_id,token_hash,expires_at) VALUES($1,$2,$3,$4) RETURNING session_id,account_id,expires_at",[sessionId,accountId,tokenHash,expiresAt]);return r.rows[0];}
  async findActiveSession(tokenHash){const r=await this.pool.query("SELECT s.session_id,s.account_id,s.expires_at,a.email_normalized,a.status FROM account_sessions s JOIN accounts a USING(account_id) WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>NOW() AND a.status='active'",[tokenHash]);if(r.rowCount)await this.pool.query("UPDATE account_sessions SET last_seen_at=NOW() WHERE session_id=$1",[r.rows[0].session_id]);return r.rows[0]??null;}
  async revokeSession(sessionId,accountId){const r=await this.pool.query("UPDATE account_sessions SET revoked_at=NOW() WHERE session_id=$1 AND account_id=$2 AND revoked_at IS NULL",[sessionId,accountId]);return r.rowCount===1;}
+ async rotateSession({sessionId,accountId,tokenHash,expiresAt,newSessionId=randomUUID()}){
+  assertAccount(accountId);
+  if(typeof tokenHash!=="string"||!/^[0-9a-f]{64}$/i.test(tokenHash))throw fail("session token hash must be SHA-256 hex");
+  return this.transaction(async client=>{
+   const account=await client.query("SELECT status FROM accounts WHERE account_id=$1 FOR SHARE",[accountId]);
+   if(!account.rowCount||account.rows[0].status!=="active")return null;
+   const revoked=await client.query("UPDATE account_sessions SET revoked_at=NOW() WHERE session_id=$1 AND account_id=$2 AND revoked_at IS NULL AND expires_at>NOW() RETURNING session_id",[sessionId,accountId]);
+   if(!revoked.rowCount)return null;
+   const inserted=await client.query("INSERT INTO account_sessions(session_id,account_id,token_hash,expires_at) VALUES($1,$2,$3,$4) RETURNING session_id,account_id,expires_at",[newSessionId,accountId,tokenHash,expiresAt]);
+   return inserted.rows[0];
+  });
+ }
  async getWorldSnapshot(worldId){const r=await this.pool.query("SELECT world_id,world_version,world_tick,world_time,snapshot,snapshot_hash,updated_at FROM world_snapshots WHERE world_id=$1",[worldId]);return r.rows[0]??null;}
  async initializeWorldSnapshot({snapshot,snapshotHash,ownerId,fencingToken}){
   if(!snapshot?.worldId||snapshot.worldTick!==0||typeof snapshot.worldTime!=="string")throw fail("initial world snapshot must start at tick zero");

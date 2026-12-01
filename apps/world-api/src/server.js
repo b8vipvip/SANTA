@@ -90,9 +90,10 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
    }
    if(req.method==="POST"&&path==="/v1/auth/refresh"){
     const principal=await authenticate(req);if(!principal)return send(res,401,{error:"valid session required"});
-    const revoked=await repository.revokeSession(principal.sessionId,principal.accountId);
-    if(!revoked)return send(res,401,{error:"session has already expired or been revoked"});
-    return send(res,200,{session:await issueSession(principal.accountId)});
+    const token=createSessionToken(),expiresAt=sessionExpiry(30);
+    const rotated=await repository.rotateSession({sessionId:principal.sessionId,accountId:principal.accountId,tokenHash:hashSessionToken(token),expiresAt});
+    if(!rotated)return send(res,401,{error:"session has already expired or been revoked"});
+    return send(res,200,{session:{token,expiresAt,sessionId:rotated.sessionId??rotated.session_id}});
    }
    if(req.method==="POST"&&path==="/v1/auth/logout"){
     const principal=await authenticate(req);if(!principal)return send(res,401,{error:"valid session required"});

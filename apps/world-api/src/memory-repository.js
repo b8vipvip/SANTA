@@ -31,6 +31,15 @@ export class MemoryGameRepository{
   const session=this.sessions.get(sessionId);if(!session||session.accountId!==accountId||session.revokedAt)return false;
   session.revokedAt=new Date().toISOString();return true;
  }
+ async rotateSession({sessionId,accountId,tokenHash,expiresAt,newSessionId=randomUUID()}){
+  const session=this.sessions.get(sessionId),account=this.accounts.get(accountId);
+  if(!session||session.accountId!==accountId||session.revokedAt||Date.parse(session.expiresAt)<=Date.now()||!account||account.status!=="active")return null;
+  if(this.tokenIndex.has(tokenHash))throw fail("session token collision",409);
+  session.revokedAt=new Date().toISOString();
+  const next={sessionId:newSessionId,accountId,tokenHash,expiresAt,revokedAt:null,lastSeenAt:new Date().toISOString()};
+  this.sessions.set(newSessionId,next);this.tokenIndex.set(tokenHash,newSessionId);
+  return {sessionId:newSessionId,accountId,expiresAt};
+ }
  getReplay(accountId,idempotencyKey,scope,requestHash){
   const prior=this.idempotency.get(replayKey(accountId,idempotencyKey));if(!prior)return null;
   if(prior.scope!==scope||prior.requestHash!==requestHash)throw fail("idempotency key reused with different scope or request",409);
