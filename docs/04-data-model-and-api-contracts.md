@@ -3,7 +3,7 @@
 - 项目：SANTA
 - 文档类型：领域模型与 API 契约草案
 - 状态：现代平行世界基线，字段和协议待实现时细化
-- 版本：3.0
+- 版本：3.1（首发城市广府）
 
 本文档定义多人服务器与单机运行时共享的领域概念。它不是最终数据库 DDL/OpenAPI；实现时必须补充字段类型、索引、权限、分区、错误码和迁移策略。
 
@@ -16,6 +16,8 @@
 - world_tick：世界模拟序号。
 - season_event_id：运营活动/排行榜周期，不是玩家数据重置标识。
 - country_id / region_id / city_id：虚构国家、地区和城市。
+- city_profile_id：城市地理参考、虚构化配置和可玩范围版本。
+- source_dataset_ref：仅内部授权溯源，不得返回客户端。
 - map_feature_id：地图几何/POI 实体。
 - fictional_name_id：虚构名称注册表。
 - npc_id：虚构 NPC/公众人物。
@@ -152,7 +154,21 @@
 - collision_check_status
 - approval_status
 
-玩家端 API 不返回 source_dataset_ref 或现实地名映射。
+**CityPrototypeProfile**
+- city_profile_id
+- world_id
+- city_id
+- display_name（首发城市固定为“广府”）
+- source_area_ref（内部受限地理来源引用，不返回客户端）
+- source_dataset_refs（内部授权数据集引用）
+- city_boundary_geometry_ref（SANTA 虚构城市边界）
+- playable_coverage_ref（连续可玩区域版本）
+- fictionalization_profile_version
+- district_and_function_zone_refs
+- map_content_version
+- approval_status
+
+约束：广府城市显示名必须由已批准配置锁定；城市原型来源字段只供授权审计和地图生产服务读取。玩家端 API 不返回 source_dataset_ref、source_area_ref 或现实地名映射。
 
 ### 3.6 虚构组织与公众人物
 
@@ -342,7 +358,8 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 
 - GET /v1/worlds/{world_id}/map/features：只返回虚构地名、游戏几何和玩家可见属性。
 - GET /v1/worlds/{world_id}/directory：返回虚构国家、地区、城市和组织目录。
-- 内部授权服务可读取 source_dataset_ref；玩家 API 不暴露真实来源映射。
+- GET /v1/worlds/{world_id}/cities/{city_id}/profile：返回城市显示名、批准后的城市简介、功能片区和当前可玩范围；首发城市显示名为“广府”。
+- 内部授权服务可读取 source_dataset_ref、source_area_ref；玩家 API 不暴露真实来源映射。
 
 ### 5.7 AI 角色生成
 
