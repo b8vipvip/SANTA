@@ -158,7 +158,9 @@
 - city_profile_id
 - world_id
 - city_id
-- display_name（首发城市固定为“广府”）
+- fictional_name_id（引用虚构名称注册表）
+- display_name（从虚构名称注册表解析；首发城市固定为“广府”）
+- name_lock_status（首发城市为 locked）
 - source_area_ref（内部受限地理来源引用，不返回客户端）
 - source_dataset_refs（内部授权数据集引用）
 - city_boundary_geometry_ref（SANTA 虚构城市边界）
@@ -168,7 +170,9 @@
 - map_content_version
 - approval_status
 
-约束：广府城市显示名必须由已批准配置锁定；城市原型来源字段只供授权审计和地图生产服务读取。玩家端 API 不返回 source_dataset_ref、source_area_ref 或现实地名映射。
+约束：广府城市显示名必须由已批准的 FictionalName 记录锁定；其他显示名称也必须通过虚构名称注册表。城市原型来源字段只供授权审计和地图生产服务读取。玩家端 API 不返回 source_dataset_ref、source_area_ref 或现实地名映射。
+
+首发城市地图和内容验收基线见 [07 — 首发城市「广府」垂直切片规范](07-guangfu-city-vertical-slice.md)。
 
 ### 3.6 虚构组织与公众人物
 
