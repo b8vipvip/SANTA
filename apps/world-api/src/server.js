@@ -137,14 +137,14 @@ export function createApiServer({repository=new MemoryGameRepository()}={}){
     const characterId=characterMatch[1],action=characterMatch[2]||"",body=await readBody(req);
     const character=await repository.getCharacter(principal.accountId,characterId);if(!character)return send(res,404,{error:"character not found"});
     let m;
-    if(action==="courses/enroll")return mutateCharacter(req,res,principal,characterId,characterId+":course:enroll",body,c=>enrollCourse(c,body.courseId,world));
-    if(action==="courses/study")return mutateCharacter(req,res,principal,characterId,characterId+":course:study",body,c=>studyCourse(c,body.courseId,body.hours,world));
-    if(action==="courses/complete")return mutateCharacter(req,res,principal,characterId,characterId+":course:complete",body,c=>({character:completeCourse(c,body.courseId,world)}));
-    if((m=action.match(/^certificates\/([^/]+)\/exam$/)))return mutateCharacter(req,res,principal,characterId,characterId+":exam:"+m[1],body,c=>attemptCertificateExam(c,m[1],world,body.answers));
+    if(action==="courses/enroll")return await mutateCharacter(req,res,principal,characterId,characterId+":course:enroll",body,c=>enrollCourse(c,body.courseId,world));
+    if(action==="courses/study")return await mutateCharacter(req,res,principal,characterId,characterId+":course:study",body,c=>studyCourse(c,body.courseId,body.hours,world));
+    if(action==="courses/complete")return await mutateCharacter(req,res,principal,characterId,characterId+":course:complete",body,c=>({character:completeCourse(c,body.courseId,world)}));
+    if((m=action.match(/^certificates\/([^/]+)\/exam$/)))return await mutateCharacter(req,res,principal,characterId,characterId+":exam:"+m[1],body,c=>attemptCertificateExam(c,m[1],world,body.answers));
     if((m=action.match(/^jobs\/([^/]+)\/apply$/)))return send(res,200,evaluateJobApplication(character,m[1],world));
-    if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return mutateCharacter(req,res,principal,characterId,characterId+":job:accept:"+m[1],body,c=>acceptJobOffer(c,m[1],world),201);
-    if((m=action.match(/^employment\/([^/]+)\/settle$/)))return mutateCharacter(req,res,principal,characterId,characterId+":employment:settle:"+m[1],body,c=>settleEmploymentShift(c,m[1],body.hours,world));
-    if(action==="businesses/license")return mutateCharacter(req,res,principal,characterId,characterId+":business:license",body,c=>({character:obtainBusinessLicense(c,body.businessTypeId,world)}));
+    if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return await mutateCharacter(req,res,principal,characterId,characterId+":job:accept:"+m[1],body,c=>acceptJobOffer(c,m[1],world),201);
+    if((m=action.match(/^employment\/([^/]+)\/settle$/)))return await mutateCharacter(req,res,principal,characterId,characterId+":employment:settle:"+m[1],body,c=>settleEmploymentShift(c,m[1],body.hours,world));
+    if(action==="businesses/license")return await mutateCharacter(req,res,principal,characterId,characterId+":business:license",body,c=>({character:obtainBusinessLicense(c,body.businessTypeId,world)}));
     if(action==="businesses"){
      const result=await repository.createBusinessAtomic({accountId:principal.accountId,characterId,idempotencyKey:idempotencyKey(req),scope:characterId+":business:create",requestHash:fingerprint(body),status:201},c=>createBusiness(c,body.cityId,body.businessTypeId,world,body.businessId));
      return send(res,result.status,result.response);
