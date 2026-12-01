@@ -22,6 +22,8 @@
 
 ## 3. 数据授权门槛
 
+可选来源之一是 OpenStreetMap 原始地理数据：OSMF 说明其数据采用 ODbL 1.0，可用于商业用途，但必须署名；分发数据或衍生数据库时需要遵守 share-alike。OSM 标准瓦片服务不等于可免费商用的瓦片 API。正式使用前必须保留来源、版本和许可证记录，并完成项目法律审核。参考：<https://www.openstreetmap.org/copyright>。
+
 每次导入必须提供来源 manifest：
 - 数据集名称和 HTTPS 来源链接。
 - 明确的 licenseId。

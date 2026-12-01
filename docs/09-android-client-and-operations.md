@@ -1,7 +1,7 @@
 # 09 — Android 首发客户端与运行环境预算
 
-- 状态：首期技术决策
-- 版本：1.0
+- 状态：Android Unity 项目骨架已提交；设备目标与包体预算待实测
+- 版本：1.1
 - 目标平台：Android 手机/平板；首期不开发 iOS、Windows、macOS 或主机客户端
 
 ## 1. 客户端技术路线
@@ -9,14 +9,15 @@
 - 游戏引擎：Unity 6.3 LTS。
 - 渲染管线：URP；移动端独立质量档位。
 - 客户端语言：C#。
-- 图形 API：Vulkan 优先；按设备能力回退到 OpenGL ES 3.1。
+- 图形 API：Vulkan 优先，OpenGL ES 3 作为回退。
+- Android 构建配置：min API 29、target API 36、IL2CPP、ARM64、AAB。
 - 资源加载：Addressables/远程资源包，按城市、街区和视距分批下载。
 - 地图：分区、分层、LOD、遮挡剔除、异步加载；不能把五座城市一次性装入内存。
 - 纹理：Android 优先 ASTC，设备不支持时提供 ETC2 回退；UI 纹理关闭不必要的 Mipmap。
 - 角色、车辆和建筑采用 LOD、对象池、GPU Instancing 和可见性管理。
 - 远距离 NPC 只使用服务端/本地聚合状态，不创建大量实时 Actor。
 
-Unity 6.3 支持 Android、URP 和 Vulkan/OpenGL ES；引擎最低 RAM 要求不代表大型开放世界游戏的实际设备要求。
+仓库已新增 `client-unity/` Unity 6.3 项目骨架、Android bootstrap、出生地目录/角色创建 API 客户端、五城灰盒场景生成器和 Android AAB 构建菜单。Unity 编辑器与 Android 设备尚未在 CI 中执行，不能把脚本已提交等同于已生成可发布 APK/AAB。
 
 ## 2. Android 目标档位（项目预算，尚未实机验证）
 
@@ -89,7 +90,15 @@ Unity 6.3 支持 Android、URP 和 Vulkan/OpenGL ES；引擎最低 RAM 要求不
 
 Google Play 自 2026-08-31 起，新应用和应用更新必须 target Android 16 / API 36 或更高。项目构建流水线按 API 36 作为当前发布目标，并在每次 Android 大版本发布时复核政策。
 
-## 8. 首期验收
+## 8. 已实现与待实机验证
+
+- 已有五城本地灰盒资源：每城 2km × 2km、36 个道路节点、60 条道路段、16 个建筑地块、8 个功能 POI。
+- Unity 菜单可生成五个城市场景，并把五个场景写入 Android Build Settings。
+- Android 构建菜单配置 API 36、min API 29、IL2CPP、ARM64、Vulkan 优先和 OpenGL ES 回退。
+- 城市资源目前作为 JSON 随客户端项目提供；Addressables/CDN 分块下载尚未接入。
+- 真实设备的 30/60 FPS、内存、热降频、安装包大小和连续运行数据尚未测量；本文所有设备和容量数字仍是预算。
+
+## 9. 首期验收
 
 - 五座城市都可下载、进入、出生、居住和使用本地基础服务。
 - 首次启动只下载基础包与所选出生城市资源。
