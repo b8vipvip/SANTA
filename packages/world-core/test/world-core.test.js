@@ -2,7 +2,7 @@ import {convertGeoJson} from "../../../tools/gis/import-city-geojson.js";
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,advanceWorldTick,calculateCityEconomicImpact,createCharacter,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,getCertificateExamQuestions,evaluateJobApplication,acceptJobOffer,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory,estimateBusinessLaunch} from "../src/index.js";
+import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,advanceWorldTick,calculateCityEconomicImpact,createCharacter,enrollCourse,cancelCourse,studyCourse,completeCourse,attemptCertificateExam,getCertificateExamQuestions,evaluateJobApplication,acceptJobOffer,endEmploymentContract,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory,estimateBusinessLaunch} from "../src/index.js";
 import {createApiServer} from "../../../apps/world-api/src/server.js";
 test("global seed contains 24 countries, 72 regions and five birthplaces",()=>{
  const result=validateWorldSeed(getWorldSeed());assert.equal(result.valid,true,result.errors.join("; "));
@@ -45,6 +45,26 @@ test("certificate exam grades answers rather than automatically granting a crede
  c=enrollCourse(c,"course_food_safety",world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=completeCourse(c,"course_food_safety",world);
  const result=attemptCertificateExam(c,"cert_food_safety",world,{food_1:"a",food_2:"b",food_3:"a",food_4:"a",food_5:"c"});
  assert.equal(result.passed,false);assert.equal(result.score,0);assert.equal(result.character.certificates.length,0);
+});
+test("career lifecycle keeps unique IDs across course re-enrolment, certificate reissue and job rehire",()=>{
+ const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu",characterId:"career_lifecycle_1"},world);
+ const firstCourse=enrollCourse(c,"course_customer_service",world);
+ const cancelled=cancelCourse(firstCourse.character,"course_customer_service",world);
+ assert.equal(cancelled.enrollment.status,"cancelled");assert.equal(cancelled.refundedMinor,0);
+ const secondCourse=enrollCourse(cancelled.character,"course_customer_service",world);
+ assert.notEqual(secondCourse.enrollment.enrollmentId,firstCourse.enrollment.enrollmentId);
+ c=enrollCourse(secondCourse.character,"course_food_safety",world).character;
+ c=studyCourse(c,"course_food_safety",4,world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=completeCourse(c,"course_food_safety",world);
+ const answers={food_1:"b",food_2:"a",food_3:"c",food_4:"b",food_5:"a"};
+ const firstExam=attemptCertificateExam(c,"cert_food_safety",world,answers);
+ const revoked={...firstExam.character,certificates:firstExam.character.certificates.map(x=>({...x,status:"revoked"}))};
+ const secondExam=attemptCertificateExam(revoked,"cert_food_safety",world,answers);
+ assert.notEqual(secondExam.character.certificates[1].credentialId,firstExam.character.certificates[0].credentialId);
+ const hired=acceptJobOffer(secondExam.character,"job_food_service",world);
+ const ended=endEmploymentContract(hired.character,hired.contract.contractId,hired.world);
+ assert.equal(ended.contract.status,"ended");assert.equal(ended.world.jobOpenings.job_food_service,24);
+ const rehired=acceptJobOffer(ended.character,"job_food_service",ended.world);
+ assert.notEqual(rehired.contract.contractId,hired.contract.contractId);assert.equal(rehired.world.jobOpenings.job_food_service,23);
 });
 test("employment offer reserves a real finite employer payroll and pays local currency",()=>{
  const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu"},world);

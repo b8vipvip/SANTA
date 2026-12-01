@@ -30,7 +30,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 - accounts / account_sessions：账户密码哈希和仅存 hash 的 opaque session token。
 - characters：角色槽位 1–5、年龄 18–75、出生地、当前所在地和 JSONB 权威状态。
 - wallet_accounts / wallet_ledger：本地货币余额和只追加账本。
-- course_enrollments / certificate_credentials：学习和证书记录。
+- course_enrollments / certificate_credentials：学习和证书记录；课程可保留多次报名历史，每次报名使用独立 enrollment_id。
 - employment_contracts：工作合同。
 - businesses / business_ledger：企业状态和经营账本。
 - world_snapshots / world_events / world_leases：全球模拟检查点、不可变事件和带 fencing token 的单写者租约。
@@ -41,13 +41,13 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 
 ## 4. API 与 Repository
 
-`storage/postgres/repository.js` 提供连接/迁移、账户和 session、世界快照/事件、tick-zero 快照初始化、账户隔离角色读写、角色事务命令、钱包余额变动、企业原子创建和企业命令。规范化职业投影在角色命令事务内同步；提供投影审计和重建接口。绕过租约的直接快照写入、独立事件写入已禁用。
+`storage/postgres/repository.js` 提供连接/迁移、账户和 session、世界快照/事件、tick-zero 快照初始化、账户隔离角色读写、角色事务命令、钱包余额变动、企业原子创建和企业命令。规范化职业投影在角色命令事务内同步；每次角色命令会清理已从权威角色状态删除的孤立投影，并提供投影审计和重建接口。课程报名历史、证书重新签发和劳动合同重签使用独立 ID。绕过租约的直接快照写入、独立事件写入已禁用。
 
 `apps/world-api/src/server.js` 已实现：
 - `POST /v1/auth/register`、`/login`、`/refresh`、`/logout` 和 `GET /v1/auth/me`。
 - 密码使用 Node scrypt 哈希；bearer session token 使用随机 opaque token，数据库只保存 SHA-256 hash。
 - Refresh session 轮换在一个数据库事务中先撤销旧 token、再插入新 token；若插入失败，事务回滚，旧 session 不会被提前注销。
-- 角色创建、查询、课程学习、证书考试、工作合同和企业操作均要求认证并按 account_id 隔离。
+- 角色创建、查询、课程学习/取消、证书考试、工作合同接受/结束和企业操作均要求认证并按 account_id 隔离。
 - 角色/企业经济命令要求 Idempotency-Key 和请求 SHA-256；重复相同请求重放原响应，不同请求复用同 key 返回冲突。
 - 企业创建、营业执照、销售和补货使用数据库中的当前 world snapshot；业务命令对快照加共享锁，阻止 tick 在计价/销售限额计算期间前进，并将业务账本与世界事件原子提交。
 - 雇佣合同接受与工资结算通过角色 + world snapshot 联合事务提交：招聘名额、雇主 payroll reserve、角色钱包、wallet ledger、世界事件和幂等响应一起提交；worker 使用前一快照哈希 CAS，不能覆盖同一 world_tick 内的玩家经济变更。
@@ -63,7 +63,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 
 ## 5. 尚待完成
 
-- 为课程 enrollment、证书 credential、employment contract 建立与角色 JSONB 状态同事务更新的规范化投影；下一步补齐投影审计、历史修复/重建和删除/撤销一致性检查。
+- 职业投影已与角色 JSONB 权威状态同事务同步，支持投影审计、重建、孤立记录清理及多次报名/重新签发历史；仍需补齐独立 payroll 子账和月结对账。
 - 将企业会计和个人钱包完整接入复式账本；雇主工资储备已纳入世界快照与不可变世界事件，但仍需独立规范化 payroll 子账和月结对账。
 - 完成密码重置、邮箱验证、设备/会话管理、分布式登录限流和更细粒度风控。
 - 配置 PostgreSQL 备份、PITR、恢复演练、迁移回滚、监控和密钥轮换。

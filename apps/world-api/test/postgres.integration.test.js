@@ -44,6 +44,7 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
 
   const currentCountry=world.cities.find(city=>city.id==="city_guangfu").countryId;
   const enrollment={enrollmentId:"enroll_"+characterId+"_food",courseId:"course_food_safety",status:"completed",completedHours:8,enrolledAtWorldTick:0,completedAtWorldTick:0,studyWorldTick:0,studyHoursAtTick:8};
+  const retryEnrollment={...enrollment,enrollmentId:"enroll_"+characterId+"_food_retry",status:"cancelled",completedHours:0,cancelledAtWorldTick:0};
   const credential={credentialId:"credential_"+characterId+"_food",certificateId:"cert_food_safety",name:"食品安全操作证",issuerId:"authority_"+currentCountry,issuedAtWorldTick:0,examScore:100,recognizedCountryIds:"all",status:"valid"};
   const profileBody={characterId,educationLevel:"bachelor",courseId:enrollment.courseId,certificateId:credential.certificateId};
   await repository.executeCharacterCommand({
@@ -52,20 +53,28 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
    ...previous,educationLevel:"bachelor",
    skills:{...previous.skills,food_safety:{level:100,xp:0},customer_service:{level:100,xp:0}},
    workAuthorizationCountryIds:[...new Set([...(previous.workAuthorizationCountryIds??[]),currentCountry])],
-   courseEnrollments:[...(previous.courseEnrollments??[]),enrollment],
+   courseEnrollments:[...(previous.courseEnrollments??[]),enrollment,retryEnrollment],
    certificates:[...(previous.certificates??[]),credential]
   }}));
   const courseRows=await repository.pool.query("SELECT status,completed_hours FROM course_enrollments WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
   const credentialRows=await repository.pool.query("SELECT status FROM certificate_credentials WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
-  assert.equal(courseRows.rowCount,1);assert.equal(courseRows.rows[0].status,"completed");
-  assert.equal(Number(courseRows.rows[0].completed_hours),8);assert.equal(credentialRows.rowCount,1);
-  await repository.pool.query("UPDATE course_enrollments SET status='enrolled' WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  assert.equal(courseRows.rowCount,2);const completedProjection=courseRows.rows.find(row=>row.status==="completed");
+  assert.ok(completedProjection);assert.equal(Number(completedProjection.completed_hours),8);assert.equal(credentialRows.rowCount,1);
+  await repository.pool.query("UPDATE course_enrollments SET status='enrolled' WHERE enrollment_id=$1",[retryEnrollment.enrollmentId]);
   const drift=await repository.auditCharacterProjections(accountId,characterId);
   assert.equal(drift.consistent,false);assert.ok(drift.drift.some(x=>x.kind==="course_enrollment"&&x.issue==="state_mismatch"));
   const rebuilt=await repository.rebuildCharacterProjections(accountId,characterId,{pruneOrphans:true});
   assert.equal(rebuilt.charactersRebuilt,1);
   const repaired=await repository.auditCharacterProjections(accountId,characterId);
   assert.equal(repaired.consistent,true,JSON.stringify(repaired.drift));
+  const removeBody={enrollmentId:retryEnrollment.enrollmentId};
+  await repository.executeCharacterCommand({
+   accountId,characterId,idempotencyKey:"projection-prune-"+suffix.slice(0,12),scope:"integration:projection:prune",requestHash:requestHash(removeBody)
+  },previous=>({character:{...previous,courseEnrollments:previous.courseEnrollments.filter(x=>x.enrollmentId!==retryEnrollment.enrollmentId)}}));
+  const remainingCourses=await repository.pool.query("SELECT enrollment_id FROM course_enrollments WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  assert.equal(remainingCourses.rowCount,1);
+  const prunedAudit=await repository.auditCharacterProjections(accountId,characterId);
+  assert.equal(prunedAudit.consistent,true,JSON.stringify(prunedAudit.drift));
 
   const hireBody={jobId:"job_food_service"};
   const hired=await repository.executeCharacterWorldCommand({

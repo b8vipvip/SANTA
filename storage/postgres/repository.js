@@ -13,7 +13,7 @@ export class PostgresRepository{
  }
  async ping(){await this.pool.query("SELECT 1");return true;}
  async close(){await this.pool.end();}
- async migrate(){for(const file of ["001_initial_schema.sql","002_world_leases.sql"]){const sql=await readFile(new URL("./migrations/"+file,import.meta.url),"utf8");await this.pool.query(sql);}return {version:2,applied:true};}
+ async migrate(){for(const file of ["001_initial_schema.sql","002_world_leases.sql","003_career_projection_lifecycle.sql"]){const sql=await readFile(new URL("./migrations/"+file,import.meta.url),"utf8");await this.pool.query(sql);}return {version:3,applied:true};}
  async transaction(work){const client=await this.pool.connect();try{await client.query("BEGIN");const result=await work(client);await client.query("COMMIT");return result;}catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}}
  async createAccount({accountId=randomUUID(),email,passwordHash}){if(typeof email!=="string"||!email.includes("@")||typeof passwordHash!=="string"||passwordHash.length<20)throw fail("valid email and password hash are required");const r=await this.pool.query("INSERT INTO accounts(account_id,email_normalized,password_hash) VALUES($1,$2,$3) RETURNING account_id,email_normalized,status,created_at",[accountId,email.trim().toLowerCase(),passwordHash]);return r.rows[0];}
  async findAccountByEmail(email){const r=await this.pool.query("SELECT account_id,email_normalized,password_hash,status,created_at FROM accounts WHERE email_normalized=$1",[String(email).trim().toLowerCase()]);return r.rows[0]??null;}
@@ -67,21 +67,45 @@ export class PostgresRepository{
   await client.query("INSERT INTO wallet_accounts(account_id,character_id,currency_id,balance_minor) VALUES($1,$2,$3,$4)",[accountId,character.characterId,character.wallet.currencyId,character.wallet.balanceMinor]);
   const response={character,slot};await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response});return {replayed:false,status,response};
  });}
- async syncCharacterProjections(client,accountId,characterId,character){
-  for(const enrollment of character.courseEnrollments??[]){
-   if(!enrollment.enrollmentId||!enrollment.courseId||!["enrolled","completed","cancelled"].includes(enrollment.status))throw fail("invalid course enrollment projection",409);
-   await client.query("INSERT INTO course_enrollments(enrollment_id,account_id,character_id,course_id,status,completed_hours,state) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(account_id,character_id,course_id) DO UPDATE SET enrollment_id=EXCLUDED.enrollment_id,status=EXCLUDED.status,completed_hours=EXCLUDED.completed_hours,state=EXCLUDED.state,updated_at=NOW()",[enrollment.enrollmentId,accountId,characterId,enrollment.courseId,enrollment.status,enrollment.completedHours??0,JSON.stringify(enrollment)]);
+ async syncCharacterProjections(client,accountId,characterId,character,{pruneOrphans=false}={}){
+  const courses=character.courseEnrollments??[],certificates=character.certificates??[],contracts=character.employmentContracts??[];
+  const validateIds=(items,kind,idProperty)=>{
+   if(!Array.isArray(items))throw fail("invalid "+kind+" projection collection",409);
+   const seen=new Set();
+   for(const item of items){
+    if(!item||typeof item!=="object"||Array.isArray(item))throw fail("invalid "+kind+" projection record",409);
+    const id=item[idProperty];
+    if(typeof id!=="string"||!id.trim())throw fail("invalid "+kind+" projection identifier",409);
+    if(seen.has(id))throw fail("duplicate "+kind+" projection identifier",409);
+    seen.add(id);
+   }
+  };
+  validateIds(courses,"course enrollment","enrollmentId");
+  validateIds(certificates,"certificate credential","credentialId");
+  validateIds(contracts,"employment contract","contractId");
+  for(const enrollment of courses){
+   if(!enrollment.courseId||!["enrolled","completed","cancelled"].includes(enrollment.status)||!Number.isFinite(enrollment.completedHours??0)||(enrollment.completedHours??0)<0)throw fail("invalid course enrollment projection",409);
+   const saved=await client.query("INSERT INTO course_enrollments(enrollment_id,account_id,character_id,course_id,status,completed_hours,state) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(enrollment_id) DO UPDATE SET status=EXCLUDED.status,completed_hours=EXCLUDED.completed_hours,state=EXCLUDED.state,updated_at=NOW() WHERE course_enrollments.account_id=EXCLUDED.account_id AND course_enrollments.character_id=EXCLUDED.character_id AND course_enrollments.course_id=EXCLUDED.course_id RETURNING enrollment_id",[enrollment.enrollmentId,accountId,characterId,enrollment.courseId,enrollment.status,enrollment.completedHours??0,JSON.stringify(enrollment)]);
+   if(saved.rowCount!==1)throw fail("course enrollment ownership or identity conflict",409);
   }
-  for(const credential of character.certificates??[]){
-   if(!credential.credentialId||!credential.certificateId||!["valid","expired","revoked"].includes(credential.status))throw fail("invalid certificate credential projection",409);
-   const saved=await client.query("INSERT INTO certificate_credentials(credential_id,account_id,character_id,certificate_id,status,issued_at_world_tick,state) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(credential_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE certificate_credentials.account_id=EXCLUDED.account_id AND certificate_credentials.character_id=EXCLUDED.character_id RETURNING credential_id",[credential.credentialId,accountId,characterId,credential.certificateId,credential.status,credential.issuedAtWorldTick,JSON.stringify(credential)]);
-   if(saved.rowCount!==1)throw fail("certificate credential ownership conflict",409);
+  for(const credential of certificates){
+   if(!credential.certificateId||!["valid","expired","revoked"].includes(credential.status)||!Number.isInteger(credential.issuedAtWorldTick)||credential.issuedAtWorldTick<0)throw fail("invalid certificate credential projection",409);
+   const saved=await client.query("INSERT INTO certificate_credentials(credential_id,account_id,character_id,certificate_id,status,issued_at_world_tick,state) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(credential_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE certificate_credentials.account_id=EXCLUDED.account_id AND certificate_credentials.character_id=EXCLUDED.character_id AND certificate_credentials.certificate_id=EXCLUDED.certificate_id RETURNING credential_id",[credential.credentialId,accountId,characterId,credential.certificateId,credential.status,credential.issuedAtWorldTick,JSON.stringify(credential)]);
+   if(saved.rowCount!==1)throw fail("certificate credential ownership or identity conflict",409);
   }
-  for(const contract of character.employmentContracts??[]){
-   if(!contract.contractId||!contract.jobId||!contract.employerId||!contract.cityId||!["active","ended","suspended"].includes(contract.status))throw fail("invalid employment contract projection",409);
-   const saved=await client.query("INSERT INTO employment_contracts(contract_id,account_id,character_id,job_id,employer_id,city_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(contract_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE employment_contracts.account_id=EXCLUDED.account_id AND employment_contracts.character_id=EXCLUDED.character_id RETURNING contract_id",[contract.contractId,accountId,characterId,contract.jobId,contract.employerId,contract.cityId,contract.status,JSON.stringify(contract)]);
-   if(saved.rowCount!==1)throw fail("employment contract ownership conflict",409);
+  for(const contract of contracts){
+   if(!contract.jobId||!contract.employerId||!contract.cityId||!["active","ended","suspended"].includes(contract.status))throw fail("invalid employment contract projection",409);
+   const saved=await client.query("INSERT INTO employment_contracts(contract_id,account_id,character_id,job_id,employer_id,city_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(contract_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE employment_contracts.account_id=EXCLUDED.account_id AND employment_contracts.character_id=EXCLUDED.character_id AND employment_contracts.job_id=EXCLUDED.job_id RETURNING contract_id",[contract.contractId,accountId,characterId,contract.jobId,contract.employerId,contract.cityId,contract.status,JSON.stringify(contract)]);
+   if(saved.rowCount!==1)throw fail("employment contract ownership or identity conflict",409);
   }
+  let orphansPruned=0;
+  if(pruneOrphans){
+   for(const [table,column,ids] of [["course_enrollments","enrollment_id",courses.map(x=>x.enrollmentId)],["certificate_credentials","credential_id",certificates.map(x=>x.credentialId)],["employment_contracts","contract_id",contracts.map(x=>x.contractId)]]){
+    const removed=await client.query("DELETE FROM "+table+" WHERE account_id=$1 AND character_id=$2 AND NOT ("+column+"=ANY($3::text[]))",[accountId,characterId,ids]);
+    orphansPruned+=removed.rowCount;
+   }
+  }
+  return {orphansPruned};
  }
  async auditCharacterProjections(accountId,characterId=null){
   assertAccount(accountId);
@@ -94,11 +118,18 @@ export class PostgresRepository{
   ];
   for(const character of characters.rows){
    for(const definition of definitions){
-    const expected=character.state[definition.property]??[];
+    const raw=character.state?.[definition.property];
+    const expected=raw==null?[]:Array.isArray(raw)?raw:[];
+    if(raw!=null&&!Array.isArray(raw))drift.push({characterId:character.character_id,kind:definition.kind,issue:"invalid_source_collection"});
     const rows=await this.pool.query("SELECT "+definition.idColumn+",status,state FROM "+definition.table+" WHERE account_id=$1 AND character_id=$2",[accountId,character.character_id]);
-    const normalized=new Map(rows.rows.map(row=>[row[definition.idColumn],row]));
+    const normalized=new Map(rows.rows.map(row=>[row[definition.idColumn],row])),seen=new Set();
     for(const item of expected){
-     const id=item[definition.idProperty],row=normalized.get(id);
+     if(!item||typeof item!=="object"||Array.isArray(item)){drift.push({characterId:character.character_id,kind:definition.kind,issue:"invalid_source_record"});continue;}
+     const id=item[definition.idProperty];
+     if(typeof id!=="string"||!id.trim()){drift.push({characterId:character.character_id,kind:definition.kind,issue:"missing_source_id"});continue;}
+     if(seen.has(id)){drift.push({characterId:character.character_id,kind:definition.kind,id,issue:"duplicate_source_id"});continue;}
+     seen.add(id);
+     const row=normalized.get(id);
      if(!row){drift.push({characterId:character.character_id,kind:definition.kind,id,issue:"missing_projection"});continue;}
      normalized.delete(id);
      if(row.status!==item.status||canonicalJson(row.state)!==canonicalJson(item))drift.push({characterId:character.character_id,kind:definition.kind,id,issue:"state_mismatch"});
@@ -115,17 +146,9 @@ export class PostgresRepository{
    let projectionsWritten=0,orphansPruned=0;
    for(const character of characters.rows){
     const state=character.state,id=character.character_id;
-    await this.syncCharacterProjections(client,accountId,id,state);
+    const sync=await this.syncCharacterProjections(client,accountId,id,state,{pruneOrphans});
     projectionsWritten+=(state.courseEnrollments??[]).length+(state.certificates??[]).length+(state.employmentContracts??[]).length;
-    if(pruneOrphans){
-     const courseIds=(state.courseEnrollments??[]).map(x=>x.enrollmentId);
-     const credentialIds=(state.certificates??[]).map(x=>x.credentialId);
-     const contractIds=(state.employmentContracts??[]).map(x=>x.contractId);
-     for(const [table,column,ids] of [["course_enrollments","enrollment_id",courseIds],["certificate_credentials","credential_id",credentialIds],["employment_contracts","contract_id",contractIds]]){
-      const removed=await client.query("DELETE FROM "+table+" WHERE account_id=$1 AND character_id=$2 AND NOT ("+column+"=ANY($3::text[]))",[accountId,id,ids]);
-      orphansPruned+=removed.rowCount;
-     }
-    }
+    orphansPruned+=sync.orphansPruned;
    }
    return {accountId,charactersRebuilt:characters.rowCount,projectionsWritten,orphansPruned,prunedOrphans:pruneOrphans};
   });
@@ -138,7 +161,7 @@ export class PostgresRepository{
   if(previous.wallet.currencyId!==next.wallet.currencyId)throw fail("wallet currency changes require a dedicated FX transfer command",409);
   if(!Number.isSafeInteger(next.wallet.balanceMinor)||next.wallet.balanceMinor<0)throw fail("invalid character wallet balance",409);
   await client.query("UPDATE characters SET age_at_creation=$3,birthplace_city_id=$4,birthplace_country_id=$5,current_city_id=$6,current_country_id=$7,state=$8::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,next.ageAtCreation,next.birthplaceCityId,next.birthplaceCountryId,next.currentCityId,next.currentCountryId,JSON.stringify(next)]);
-  await this.syncCharacterProjections(client,accountId,characterId,next);
+  await this.syncCharacterProjections(client,accountId,characterId,next,{pruneOrphans:true});
   const delta=next.wallet.balanceMinor-previous.wallet.balanceMinor;
   if(delta!==0){const wallet=await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);if(wallet.rowCount!==1)throw fail("character wallet account is missing",409);await client.query("INSERT INTO wallet_ledger(transaction_id,account_id,character_id,currency_id,amount_minor,direction,reason,source_type,source_id,idempotency_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",[randomUUID(),accountId,characterId,next.wallet.currencyId,Math.abs(delta),delta>0?"credit":"debit",scope,scope,idempotencyKey,idempotencyKey]);}
   await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response:result});return {replayed:false,status,response:result};
@@ -160,7 +183,7 @@ export class PostgresRepository{
    if(!next||next.characterId!==characterId||!nextWorld||nextWorld.worldId!==worldId||nextWorld.worldTick!==previousWorld.worldTick)throw fail("world command returned invalid state",500);
    if(previous.wallet.currencyId!==next.wallet.currencyId||!Number.isSafeInteger(next.wallet.balanceMinor)||next.wallet.balanceMinor<0)throw fail("invalid world command wallet result",409);
    await client.query("UPDATE characters SET age_at_creation=$3,birthplace_city_id=$4,birthplace_country_id=$5,current_city_id=$6,current_country_id=$7,state=$8::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,next.ageAtCreation,next.birthplaceCityId,next.birthplaceCountryId,next.currentCityId,next.currentCountryId,JSON.stringify(next)]);
-   await this.syncCharacterProjections(client,accountId,characterId,next);
+   await this.syncCharacterProjections(client,accountId,characterId,next,{pruneOrphans:true});
    const delta=next.wallet.balanceMinor-previous.wallet.balanceMinor;
    if(delta!==0){
     const wallet=await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);

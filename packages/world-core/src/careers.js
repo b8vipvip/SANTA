@@ -84,11 +84,19 @@ export function getCertificateExamQuestions(certificateId){
 }
 export function enrollCourse(character,courseId,world){
  const course=COURSES.find(x=>x.id===courseId);if(!course)throw new Error("unknown course");
- if(character.courseEnrollments.some(x=>x.courseId===courseId&&x.status!=="cancelled"))throw new Error("course already enrolled");
+ const existing=character.courseEnrollments??[];
+ if(existing.some(x=>x.courseId===courseId&&x.status!=="cancelled"))throw new Error("course already enrolled");
  const fee=localMinor(course.feeGcu,character,world);if(character.wallet.balanceMinor<fee)throw new Error("insufficient funds for course");
- const updated=structuredClone(character);updated.wallet.balanceMinor-=fee;
- const enrollment={enrollmentId:"enrollment_"+character.characterId+"_"+courseId,courseId,status:"enrolled",paidMinor:fee,currencyId:character.wallet.currencyId,enrolledAtWorldTick:world.worldTick,completedHours:0,studyHoursAtTick:0,studyWorldTick:world.worldTick};
+ const attempt=existing.filter(x=>x.courseId===courseId).length+1;
+ const updated=structuredClone(character);updated.wallet.balanceMinor-=fee;updated.courseEnrollments??=[];
+ const enrollment={enrollmentId:"enrollment_"+character.characterId+"_"+courseId+"_"+attempt,courseId,status:"enrolled",paidMinor:fee,currencyId:character.wallet.currencyId,enrolledAtWorldTick:world.worldTick,completedHours:0,studyHoursAtTick:0,studyWorldTick:world.worldTick};
  updated.courseEnrollments.push(enrollment);return {character:updated,enrollment:structuredClone(enrollment)};
+}
+export function cancelCourse(character,courseId,world){
+ const updated=structuredClone(character),enrollment=updated.courseEnrollments?.find(x=>x.courseId===courseId&&x.status==="enrolled");
+ if(!enrollment)throw new Error("active course enrollment not found");
+ enrollment.status="cancelled";enrollment.cancelledAtWorldTick=world.worldTick;
+ return {character:updated,enrollment:structuredClone(enrollment),refundedMinor:0};
 }
 export function studyCourse(character,courseId,hours,world){
  const course=COURSES.find(x=>x.id===courseId);if(!course)throw new Error("unknown course");
@@ -112,7 +120,7 @@ export function completeCourse(character,courseId,world){
 }
 export function attemptCertificateExam(character,certificateId,world,answers){
  const cert=CERTIFICATES.find(x=>x.id===certificateId);if(!cert)throw new Error("unknown certificate");
- if(character.certificates.some(x=>x.certificateId===certificateId&&x.status==="valid"))throw new Error("certificate already held");
+ if((character.certificates??[]).some(x=>x.certificateId===certificateId&&x.status==="valid"))throw new Error("certificate already held");
  const course=COURSES.find(x=>x.certificateId===certificateId);
  if(course&&!character.courseEnrollments.some(x=>x.courseId===course.id&&x.status==="completed"))throw new Error("required course not completed");
  const levels=Object.entries(cert.requiredSkills).map(([skill,min])=>({level:character.skills[skill]?.level??0,min}));
@@ -122,10 +130,11 @@ export function attemptCertificateExam(character,certificateId,world,answers){
  const expected=new Set(questions.map(x=>x.id)),provided=Object.keys(answers);
  if(provided.length!==questions.length||provided.some(id=>!expected.has(id)))throw new Error("all exam questions must be answered exactly once");
  const correct=questions.reduce((n,q)=>n+(answers[q.id]===q.answer?1:0),0),score=Math.round(correct/questions.length*100),passed=score>=cert.passScore;
- const updated=structuredClone(character);updated.examAttempts??=[];
+ const updated=structuredClone(character);updated.examAttempts??=[];updated.certificates??=[];
  updated.examAttempts.push({certificateId,score,passed,attemptedAtWorldTick:world.worldTick});
  if(!passed)return {passed:false,score,character:updated};
- updated.certificates.push({credentialId:"credential_"+character.characterId+"_"+certificateId,certificateId,name:cert.name,issuerId:"authority_"+character.currentCountryId,issuedAtWorldTick:world.worldTick,examScore:score,recognizedCountryIds:cert.recognizedInAllCountries?"all":cert.recognizedCountryIds,status:"valid"});
+ const credentialAttempt=updated.certificates.filter(x=>x.certificateId===certificateId).length+1;
+ updated.certificates.push({credentialId:"credential_"+character.characterId+"_"+certificateId+"_"+credentialAttempt,certificateId,name:cert.name,issuerId:"authority_"+character.currentCountryId,issuedAtWorldTick:world.worldTick,examScore:score,recognizedCountryIds:cert.recognizedInAllCountries?"all":cert.recognizedCountryIds,status:"valid"});
  return {passed:true,score,character:updated};
 }
 export function evaluateJobApplication(character,jobId,world){
@@ -146,13 +155,26 @@ export function evaluateJobApplication(character,jobId,world){
 }
 export function acceptJobOffer(character,jobId,world){
  const evaluation=evaluateJobApplication(character,jobId,world);if(!evaluation.eligible)throw new Error("job application rejected: "+evaluation.reasons.join("; "));
- if((character.employmentContracts??[]).some(x=>x.status==="active"))throw new Error("character already has an active employment contract");
+ const existingContracts=character.employmentContracts??[];
+ if(existingContracts.some(x=>x.status==="active"||x.status==="suspended"))throw new Error("character already has an active employment contract");
  const nextWorld=structuredClone(world),employer=nextWorld.employers?.find(x=>x.id===evaluation.employerId);if(!employer)throw new Error("employer payroll account is unavailable");
  const job=JOBS.find(x=>x.id===jobId),updated=structuredClone(character);
- const contract={contractId:"employment_"+character.characterId+"_"+jobId,jobId,employerId:job.employerId,cityId:evaluation.cityId,currencyId:evaluation.currencyId,wageGcuMinorPerHour:Math.round(evaluation.wageGcuPerHour*100),status:"active",acceptedAtWorldTick:world.worldTick,paidWorldTick:world.worldTick,paidHoursAtTick:0};
+ const contractAttempt=existingContracts.filter(x=>x.jobId===jobId).length+1;
+ const contract={contractId:"employment_"+character.characterId+"_"+jobId+"_"+contractAttempt,jobId,employerId:job.employerId,cityId:evaluation.cityId,currencyId:evaluation.currencyId,wageGcuMinorPerHour:Math.round(evaluation.wageGcuPerHour*100),status:"active",acceptedAtWorldTick:world.worldTick,paidWorldTick:world.worldTick,paidHoursAtTick:0};
  updated.employmentContracts??=[];updated.employmentContracts.push(contract);
  nextWorld.jobOpenings[jobId]=Math.max(0,(nextWorld.jobOpenings[jobId]??job.openings)-1);
  return {character:updated,contract:structuredClone(contract),world:nextWorld,worldEvent:{eventId:"employment_contract_accepted:"+contract.contractId,eventType:"employment_contract_accepted",payload:{characterId:character.characterId,contractId:contract.contractId,jobId,employerId:job.employerId,cityId:evaluation.cityId}}};
+}
+export function endEmploymentContract(character,contractId,world){
+ const updated=structuredClone(character),nextWorld=structuredClone(world);
+ const contract=updated.employmentContracts?.find(x=>x.contractId===contractId&&(x.status==="active"||x.status==="suspended"));
+ if(!contract)throw new Error("active employment contract not found");
+ const job=JOBS.find(x=>x.id===contract.jobId);if(!job)throw new Error("employment job definition is unavailable");
+ contract.status="ended";contract.endedAtWorldTick=world.worldTick;contract.endReason="resigned";
+ nextWorld.jobOpenings??={};
+ const openings=nextWorld.jobOpenings[job.id]??job.openings;
+ nextWorld.jobOpenings[job.id]=Math.min(job.openings,openings+1);
+ return {character:updated,contract:structuredClone(contract),world:nextWorld,worldEvent:{eventId:"employment_contract_ended:"+contractId+":"+world.worldTick,eventType:"employment_contract_ended",payload:{characterId:character.characterId,contractId,jobId:job.id,employerId:contract.employerId,cityId:contract.cityId,reason:"resigned"}}};
 }
 export function settleEmploymentShift(character,contractId,hours,world){
  if(!Number.isInteger(hours)||hours<1||hours>12)throw new RangeError("work shift must be between 1 and 12 whole hours");

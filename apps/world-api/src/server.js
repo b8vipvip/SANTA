@@ -2,7 +2,7 @@ import {createServer} from "node:http";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
-import {getWorldSeed,getBirthplaceCatalog,initializeWorld,hashWorldSnapshot,getGlobalMarketSnapshot,calculateCityEconomicImpact,createCharacter,listJobsForCity,evaluateJobApplication,listBusinessTypes,estimateBusinessLaunch,getWorldMap,getCityBlockout,listCourses,getCertificateExamQuestions,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,acceptJobOffer,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory} from "../../../packages/world-core/src/index.js";
+import {getWorldSeed,getBirthplaceCatalog,initializeWorld,hashWorldSnapshot,getGlobalMarketSnapshot,calculateCityEconomicImpact,createCharacter,listJobsForCity,evaluateJobApplication,listBusinessTypes,estimateBusinessLaunch,getWorldMap,getCityBlockout,listCourses,getCertificateExamQuestions,enrollCourse,cancelCourse,studyCourse,completeCourse,attemptCertificateExam,acceptJobOffer,endEmploymentContract,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory} from "../../../packages/world-core/src/index.js";
 import {MemoryGameRepository} from "./memory-repository.js";
 import {hashPassword,verifyPassword,hashSessionToken,createSessionToken,sessionExpiry,validateEmail} from "./auth.js";
 const MAX_BODY=1024*1024;
@@ -165,11 +165,13 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
     const character=await repository.getCharacter(principal.accountId,characterId);if(!character)return send(res,404,{error:"character not found"});
     let m;
     if(action==="courses/enroll")return await mutateCharacter(req,res,principal,characterId,characterId+":course:enroll",body,c=>enrollCourse(c,body.courseId,world));
+    if(action==="courses/cancel")return await mutateCharacter(req,res,principal,characterId,characterId+":course:cancel",body,c=>cancelCourse(c,body.courseId,world));
     if(action==="courses/study")return await mutateCharacter(req,res,principal,characterId,characterId+":course:study",body,c=>studyCourse(c,body.courseId,body.hours,world));
     if(action==="courses/complete")return await mutateCharacter(req,res,principal,characterId,characterId+":course:complete",body,c=>({character:completeCourse(c,body.courseId,world)}));
     if((m=action.match(/^certificates\/([^/]+)\/exam$/)))return await mutateCharacter(req,res,principal,characterId,characterId+":exam:"+m[1],body,c=>attemptCertificateExam(c,m[1],world,body.answers));
     if((m=action.match(/^jobs\/([^/]+)\/apply$/)))return send(res,200,evaluateJobApplication(character,m[1],world));
     if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return await mutateCharacterWorld(req,res,principal,characterId,characterId+":job:accept:"+m[1],body,(c,w)=>acceptJobOffer(c,m[1],w),201);
+    if((m=action.match(/^employment\/([^/]+)\/end$/)))return await mutateCharacterWorld(req,res,principal,characterId,characterId+":employment:end:"+m[1],body,(c,w)=>endEmploymentContract(c,m[1],w));
     if((m=action.match(/^employment\/([^/]+)\/settle$/)))return await mutateCharacterWorld(req,res,principal,characterId,characterId+":employment:settle:"+m[1],body,(c,w)=>settleEmploymentShift(c,m[1],body.hours,w));
     if(action==="businesses/license"){
      const key=idempotencyKey(req);

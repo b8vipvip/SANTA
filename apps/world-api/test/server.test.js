@@ -86,6 +86,12 @@ test("employment contract acceptance and payroll update shared world state atomi
   const created=await call(base,"/v1/characters",{method:"POST",token,key:"employment-char-0001",body:characterBody("Worker")});
   assert.equal(created.status,201,JSON.stringify(created.data));
   const characterId=created.data.character.characterId;
+  const optionalEnroll=await call(base,"/v1/characters/"+characterId+"/courses/enroll",{method:"POST",token,key:"employment-optional-enroll",body:{courseId:"course_customer_service"}});
+  assert.equal(optionalEnroll.status,200,JSON.stringify(optionalEnroll.data));
+  const optionalCancel=await call(base,"/v1/characters/"+characterId+"/courses/cancel",{method:"POST",token,key:"employment-optional-cancel",body:{courseId:"course_customer_service"}});
+  assert.equal(optionalCancel.status,200);assert.equal(optionalCancel.data.enrollment.status,"cancelled");
+  const optionalRetry=await call(base,"/v1/characters/"+characterId+"/courses/enroll",{method:"POST",token,key:"employment-optional-retry",body:{courseId:"course_customer_service"}});
+  assert.equal(optionalRetry.status,200);assert.notEqual(optionalRetry.data.enrollment.enrollmentId,optionalEnroll.data.enrollment.enrollmentId);
   const enroll=await call(base,"/v1/characters/"+characterId+"/courses/enroll",{method:"POST",token,key:"employment-enroll-001",body:{courseId:"course_food_safety"}});
   assert.equal(enroll.status,200,JSON.stringify(enroll.data));
   for(let i=1;i<=2;i++){
@@ -108,6 +114,14 @@ test("employment contract acceptance and payroll update shared world state atomi
   const nextShift=await call(base,"/v1/characters/"+characterId+"/employment/"+contractId+"/settle",{method:"POST",token,key:"employment-payroll-002",body:{hours:4}});
   assert.equal(nextShift.status,200,JSON.stringify(nextShift.data));
   assert.ok(nextShift.data.receipt.remainingEmployerPayrollGcuMinor<shift.data.receipt.remainingEmployerPayrollGcuMinor);
+  const ended=await call(base,"/v1/characters/"+characterId+"/employment/"+contractId+"/end",{method:"POST",token,key:"employment-end-0001",body:{}});
+  assert.equal(ended.status,200,JSON.stringify(ended.data));assert.equal(ended.data.contract.status,"ended");
+  const reopened=await call(base,"/v1/characters/"+characterId+"/jobs/job_food_service/apply",{method:"POST",token,body:{}});
+  assert.equal(reopened.data.openings,24);
+  const rehired=await call(base,"/v1/characters/"+characterId+"/jobs/job_food_service/accept",{method:"POST",token,key:"employment-rehire-01",body:{}});
+  assert.equal(rehired.status,201,JSON.stringify(rehired.data));assert.notEqual(rehired.data.contract.contractId,contractId);
+  const afterRehire=await call(base,"/v1/characters/"+characterId+"/jobs/job_food_service/apply",{method:"POST",token,body:{}});
+  assert.equal(afterRehire.data.openings,23);
  });
 });
 
