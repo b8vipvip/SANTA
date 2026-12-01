@@ -21,6 +21,7 @@ namespace Santa.Client.Bootstrap
         private bool inWorld;
         private Vector2 rosterScroll;
         private Font font;
+        private GUIStyle centeredStyle;
 
         private void Awake()
         {
@@ -193,8 +194,9 @@ namespace Santa.Client.Bootstrap
 
         private GUIStyle CenteredStyle()
         {
-            var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 30, wordWrap = true };
-            return style;
+            if (centeredStyle == null)
+                centeredStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 30, wordWrap = true };
+            return centeredStyle;
         }
     }
 }
