@@ -44,6 +44,24 @@ namespace Santa.Client.Editor
                 serialized.FindProperty("cityId").stringValue = city.cityId;
                 serialized.FindProperty("cityBlockouts").objectReferenceValue = data;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
+                var apiClient = builderObject.AddComponent<WorldApiClient>();
+                var authController = builderObject.AddComponent<AccountAuthController>();
+                var birthplaceController = builderObject.AddComponent<BirthplaceSelectionController>();
+                var rosterController = builderObject.AddComponent<CharacterRosterController>();
+                var worldEntryController = builderObject.AddComponent<CityWorldEntryController>();
+                var startupUi = builderObject.AddComponent<SantaMobileStartupUI>();
+                SetReference(authController, "apiClient", apiClient);
+                SetReference(birthplaceController, "apiClient", apiClient);
+                SetReference(rosterController, "apiClient", apiClient);
+                SetReference(rosterController, "authController", authController);
+                SetReference(rosterController, "birthplaceController", birthplaceController);
+                SetReference(worldEntryController, "apiClient", apiClient);
+                SetReference(worldEntryController, "sceneBuilder", builder);
+                SetReference(worldEntryController, "rosterController", rosterController);
+                SetReference(startupUi, "authController", authController);
+                SetReference(startupUi, "rosterController", rosterController);
+                SetReference(startupUi, "birthplaceController", birthplaceController);
+                SetReference(startupUi, "worldEntryController", worldEntryController);
                 var scenePath = "Assets/Scenes/CityBlockouts/" + city.cityId + ".unity";
                 EditorSceneManager.SaveScene(scene, scenePath);
                 buildScenes.Add(new EditorBuildSettingsScene(scenePath, true));
@@ -51,7 +69,16 @@ namespace Santa.Client.Editor
             EditorBuildSettings.scenes = buildScenes.ToArray();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("Generated five city greybox scenes. Open one and press Play.");
+            Debug.Log("Generated five city greybox scenes with account onboarding and city entry controllers. Open one and press Play.");
+        }
+
+        private static void SetReference(Object target, string propertyName, Object value)
+        {
+            var serialized = new SerializedObject(target);
+            var property = serialized.FindProperty(propertyName);
+            if (property == null) { Debug.LogError("Missing serialized field " + propertyName); return; }
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }
