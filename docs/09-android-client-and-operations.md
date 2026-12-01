@@ -19,6 +19,8 @@
 
 仓库已新增 `client-unity/` Unity 6.3 项目骨架、Android bootstrap、出生地目录/角色创建 API 客户端、五城灰盒场景生成器和 Android AAB 构建菜单。Unity 编辑器与 Android 设备尚未在 CI 中执行，不能把脚本已提交等同于已生成可发布 APK/AAB。
 
+API 已支持账户注册/登录、opaque session token、刷新轮换、登出和账户隔离。设置 `DATABASE_URL` 后账户、角色、钱包和企业由 PostgreSQL repository 持久化；未设置时仅允许 loopback 内存开发模式。全球 world tick 尚未接入持久化 Worker，health endpoint 因此仍报告 `productionReady=false`。
+
 ## 2. Android 目标档位（项目预算，尚未实机验证）
 
 | 档位 | 设备建议 | 画质/帧率目标 |

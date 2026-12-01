@@ -25,9 +25,10 @@
 - 创业：经营许可、启动资金、库存、销售、补货和现金流。
 - Android 客户端：Unity 6.3 LTS + URP 项目骨架、出生地 API 客户端、五城灰盒场景生成器和 Android AAB 构建配置。
 - GIS：已实现授权门槛、WGS84→UTM、本地米制 GeoJSON 导入工具。
-- 数据库：已提交 PostgreSQL schema 和 repository 基础；尚未接入 HTTP API 运行时。
+- API/数据库：已实现账户注册、登录、session 轮换、角色/企业账户隔离；配置 DATABASE_URL 后 HTTP API 使用 PostgreSQL repository，内存模式仅限 loopback。
+- 世界调度：PostgreSQL world snapshot、事件日志、fenced lease 和 tick compare-and-swap 已有基础，但全局模拟 Worker 尚未接入。
 
-**重要边界：** 当前五城地图是程序化灰盒，不是最终美术或真实 GIS；广府真实数据尚未导入。Unity 场景生成工具尚未在真实 Unity Editor/Android 设备上执行。开发 API 仍是内存态、无认证，不可公网运营。
+**重要边界：** 当前五城地图是程序化灰盒，不是最终美术或真实 GIS；广府真实数据尚未导入。Unity 场景生成工具尚未在真实 Unity Editor/Android 设备上执行。配置 PostgreSQL 可持久化账户/角色/企业，但全球 world tick 仍在进程内存中，实时多人同步、备份恢复和生产压测未完成，不可作为正式多人服务公开运营。
 
 ## 技术路线
 
@@ -67,7 +68,7 @@ npm install
 npm run db:migrate
 ```
 
-开发 API 默认监听 127.0.0.1:8080，当前角色/企业状态仍在进程内存中。PostgreSQL repository 已存在，但 API 尚未切换到持久化和账户认证。
+开发 API 默认监听 127.0.0.1:8080。未设置 DATABASE_URL 时仅启用 loopback 内存模式；配置 DATABASE_URL 后启动时自动执行迁移并使用 PostgreSQL 保存账户、session、角色、钱包和企业状态。world tick 当前仍为进程内存态。
 
 ## 规范文档
 
