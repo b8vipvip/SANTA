@@ -3,34 +3,94 @@ import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
 import {getWorldSeed,getBirthplaceCatalog,initializeWorld,getGlobalMarketSnapshot,calculateCityEconomicImpact,createCharacter,listJobsForCity,evaluateJobApplication,listBusinessTypes,estimateBusinessLaunch,getWorldMap,getCityBlockout,listCourses,getCertificateExamQuestions,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,acceptJobOffer,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory} from "../../../packages/world-core/src/index.js";
+import {MemoryGameRepository} from "./memory-repository.js";
+import {hashPassword,verifyPassword,hashSessionToken,createSessionToken,sessionExpiry,validateEmail} from "./auth.js";
 const MAX_BODY=1024*1024;
-function send(res,status,payload){res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});res.end(JSON.stringify(payload));}
+function send(res,status,payload){res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer"});res.end(JSON.stringify(payload));}
 async function readBody(req){
  let value="";for await(const chunk of req){value+=chunk;if(Buffer.byteLength(value)>MAX_BODY)throw Object.assign(new Error("request body too large"),{statusCode:413});}
  try{return value?JSON.parse(value):{};}catch{throw Object.assign(new Error("invalid JSON body"),{statusCode:400});}
 }
 function fingerprint(value){return createHash("sha256").update(JSON.stringify(value)).digest("hex");}
+function idempotencyKey(req){const key=req.headers["idempotency-key"];if(typeof key!=="string"||!/^[A-Za-z0-9._:-]{8,128}$/.test(key))throw Object.assign(new Error("Idempotency-Key header (8-128 safe characters) is required"),{statusCode:400});return key;}
 function domainStatus(error){
  if(error?.statusCode)return error.statusCode;
+ if(error?.code==="23505")return 409;
+ if(error?.code==="23503")return 409;
+ if(error?.code==="23514")return 400;
  const message=error instanceof Error?error.message:"unknown error";
  return /not found|unknown|not available|required|must|insufficient|invalid|too large|adult|course|certificate|license|already|limit|rejected|not active|no inventory|recognized|currency|payroll|exam|study|work shift|daily/.test(message)?400:500;
 }
-export function createApiServer(){
- const seed=getWorldSeed(),world=initializeWorld(),characters=new Map(),businesses=new Map(),idempotency=new Map();
- function getCharacter(id){const value=characters.get(id);if(!value)throw new Error("character not found");return structuredClone(value);}
- function saveCharacter(character){characters.set(character.characterId,structuredClone(character));return structuredClone(character);}
- function getBusiness(id){const value=businesses.get(id);if(!value)throw new Error("business not found");return structuredClone(value);}
- function mutate(req,res,scope,body,operation,status=200){
-  const key=req.headers["idempotency-key"];
-  if(typeof key!=="string"||!/^[A-Za-z0-9._:-]{8,128}$/.test(key))return send(res,400,{error:"Idempotency-Key header (8-128 safe characters) is required"});
-  const storageKey=scope+":"+key,hash=fingerprint(body),prior=idempotency.get(storageKey);
-  if(prior){if(prior.hash!==hash)return send(res,409,{error:"idempotency key was already used with a different request"});return send(res,prior.status,prior.payload);}
-  const result=operation();idempotency.set(storageKey,{hash,status,payload:structuredClone(result)});return send(res,status,result);
+function principalFromSession(session){
+ if(!session)return null;
+ return {accountId:session.accountId??session.account_id,sessionId:session.sessionId??session.session_id,email:session.email??session.email_normalized};
+}
+export function createApiServer({repository=new MemoryGameRepository()}={}){
+ const seed=getWorldSeed(),world=initializeWorld(),loginAttempts=new Map();
+ async function authenticate(req){
+  const header=req.headers.authorization;
+  if(typeof header!=="string"||!/^Bearer\s+\S+$/i.test(header))return null;
+  const token=header.replace(/^Bearer\s+/i,"");
+  const session=await repository.findActiveSession(hashSessionToken(token));
+  return principalFromSession(session);
+ }
+ async function issueSession(accountId){
+  const token=createSessionToken(),expiresAt=sessionExpiry(30);
+  const saved=await repository.createSession({accountId,tokenHash:hashSessionToken(token),expiresAt});
+  return {token,expiresAt,sessionId:saved.sessionId??saved.session_id};
+ }
+ function loginAllowed(ip){
+  const now=Date.now(),prior=loginAttempts.get(ip);
+  if(!prior||now-prior.startedAt>15*60*1000){loginAttempts.set(ip,{startedAt:now,count:1});return true;}
+  if(prior.count>=10)return false;
+  prior.count++;return true;
+ }
+ async function requirePrincipal(req,res){
+  const principal=await authenticate(req);
+  if(!principal)send(res,401,{error:"authentication required"});
+  return principal;
+ }
+ async function mutateCharacter(req,res,principal,characterId,scope,body,operation,status=200){
+  const result=await repository.executeCharacterCommand({accountId:principal.accountId,characterId,idempotencyKey:idempotencyKey(req),scope,requestHash:fingerprint(body),status},operation);
+  return send(res,result.status,result.response);
  }
  return createServer(async(req,res)=>{
   try{
    const url=new URL(req.url||"/","http://localhost"),path=url.pathname,prefix="/v1/worlds/"+world.worldId;
-   if(req.method==="GET"&&path==="/health")return send(res,200,{status:"ok",service:"santa-world-api",worldId:world.worldId,worldTick:world.worldTick,storage:"ephemeral",authentication:"disabled",productionReady:false});
+   if(req.method==="POST"&&path==="/v1/auth/register"){
+    const input=await readBody(req);
+    if(!validateEmail(input.email))return send(res,400,{error:"valid email is required"});
+    const passwordHash=await hashPassword(input.password);
+    const account=await repository.createAccount({email:input.email,passwordHash});
+    const accountId=account.accountId??account.account_id,session=await issueSession(accountId);
+    return send(res,201,{account:{accountId,email:account.email??account.email_normalized},session});
+   }
+   if(req.method==="POST"&&path==="/v1/auth/login"){
+    const ip=req.socket.remoteAddress||"unknown";
+    if(!loginAllowed(ip))return send(res,429,{error:"too many login attempts; try again later"});
+    const input=await readBody(req),account=await repository.findAccountByEmail(input.email??"");
+    const valid=account?await verifyPassword(input.password,account.passwordHash??account.password_hash):false;
+    if(!valid||account.status!=="active")return send(res,401,{error:"email or password is incorrect"});
+    loginAttempts.delete(ip);
+    const accountId=account.accountId??account.account_id,session=await issueSession(accountId);
+    return send(res,200,{account:{accountId,email:account.email??account.email_normalized},session});
+   }
+   if(req.method==="POST"&&path==="/v1/auth/refresh"){
+    const principal=await authenticate(req);if(!principal)return send(res,401,{error:"valid session required"});
+    const revoked=await repository.revokeSession(principal.sessionId,principal.accountId);
+    if(!revoked)return send(res,401,{error:"session has already expired or been revoked"});
+    return send(res,200,{session:await issueSession(principal.accountId)});
+   }
+   if(req.method==="POST"&&path==="/v1/auth/logout"){
+    const principal=await authenticate(req);if(!principal)return send(res,401,{error:"valid session required"});
+    await repository.revokeSession(principal.sessionId,principal.accountId);
+    return send(res,200,{success:true});
+   }
+   if(req.method==="GET"&&path==="/v1/auth/me"){
+    const principal=await authenticate(req);if(!principal)return send(res,401,{error:"authentication required"});
+    return send(res,200,{account:{accountId:principal.accountId,email:principal.email}});
+   }
+   if(req.method==="GET"&&path==="/health")return send(res,200,{status:"ok",service:"santa-world-api",worldId:world.worldId,worldTick:world.worldTick,storage:repository.isPersistent?"postgresql":"memory",authentication:"enabled",worldSimulationStorage:"memory",productionReady:false});
    if(req.method==="GET"&&path===prefix+"/catalog")return send(res,200,{worldId:world.worldId,counts:{countries:world.countries.length,regions:world.regions.length,cities:world.cities.length,playableCities:world.cities.filter(c=>c.playable).length},birthplaceOptions:getBirthplaceCatalog(seed)});
    if(req.method==="GET"&&path===prefix+"/countries")return send(res,200,{items:world.countries});
    if(req.method==="GET"&&path===prefix+"/cities")return send(res,200,{items:world.cities});
@@ -42,47 +102,94 @@ export function createApiServer(){
    const impactMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/economic-impact$/);
    if(req.method==="GET"&&impactMatch&&impactMatch[1]===world.worldId)return send(res,200,calculateCityEconomicImpact(world,impactMatch[2]));
    if(req.method==="GET"&&path==="/v1/careers/courses")return send(res,200,{items:listCourses()});
-   if(req.method==="GET"&&path==="/v1/careers/jobs"){const cityId=url.searchParams.get("cityId");if(!cityId)return send(res,400,{error:"cityId is required"});return send(res,200,{items:listJobsForCity(cityId)});}
+   if(req.method==="GET"&&path==="/v1/careers/jobs"){
+    const cityId=url.searchParams.get("cityId");if(!cityId)return send(res,400,{error:"cityId is required"});
+    return send(res,200,{items:listJobsForCity(cityId)});
+   }
    if(req.method==="GET"&&path==="/v1/businesses/types")return send(res,200,{items:listBusinessTypes()});
    const examMatch=path.match(/^\/v1\/certificates\/([^/]+)\/exam$/);
    if(req.method==="GET"&&examMatch)return send(res,200,{certificateId:examMatch[1],questions:getCertificateExamQuestions(examMatch[1])});
-   const characterMatch=path.match(/^\/v1\/characters\/([^/]+)(?:\/(.*))?$/);
-   if(req.method==="GET"&&characterMatch&&!characterMatch[2])return send(res,200,{character:getCharacter(characterMatch[1])});
-   if(req.method==="GET"&&characterMatch&&characterMatch[2]==="businesses")return send(res,200,{items:[...businesses.values()].filter(x=>x.ownerCharacterId===characterMatch[1])});
-   if(req.method==="POST"&&path==="/v1/characters/preview"){const input=await readBody(req);return send(res,200,{character:createCharacter(input,world),mode:"preview_only"});}
+   if(req.method==="GET"&&path==="/v1/characters"){
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    return send(res,200,{items:await repository.listCharacters(principal.accountId)});
+   }
+   if(req.method==="POST"&&path==="/v1/characters/preview"){
+    const input=await readBody(req);return send(res,200,{character:createCharacter(input,world),mode:"preview_only"});
+   }
    if(req.method==="POST"&&path==="/v1/characters"){
-    const input=await readBody(req);return mutate(req,res,"character:create",input,()=>{const character=createCharacter(input,world);if(characters.has(character.characterId))throw new Error("character id already exists");saveCharacter(character);return {character};},201);
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const input=await readBody(req),character=createCharacter(input,world),result=await repository.createCharacter({accountId:principal.accountId,character,idempotencyKey:idempotencyKey(req),scope:"character:create",requestHash:fingerprint(input),status:201});
+    return send(res,result.status,result.response);
+   }
+   const characterMatch=path.match(/^\/v1\/characters\/([^/]+)(?:\/(.*))?$/);
+   if(req.method==="GET"&&characterMatch&&!characterMatch[2]){
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const character=await repository.getCharacter(principal.accountId,characterMatch[1]);
+    return character?send(res,200,{character}):send(res,404,{error:"character not found"});
+   }
+   if(req.method==="GET"&&characterMatch&&characterMatch[2]==="businesses"){
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const character=await repository.getCharacter(principal.accountId,characterMatch[1]);if(!character)return send(res,404,{error:"character not found"});
+    return send(res,200,{items:await repository.listBusinesses(principal.accountId,characterMatch[1])});
    }
    if(req.method==="POST"&&characterMatch){
-    const characterId=characterMatch[1],action=characterMatch[2]||"",body=await readBody(req),character=getCharacter(characterId);
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const characterId=characterMatch[1],action=characterMatch[2]||"",body=await readBody(req);
+    const character=await repository.getCharacter(principal.accountId,characterId);if(!character)return send(res,404,{error:"character not found"});
     let m;
-    if(action==="courses/enroll")return mutate(req,res,characterId+":course:enroll",body,()=>{const result=enrollCourse(character,body.courseId,world);saveCharacter(result.character);return result;});
-    if(action==="courses/study")return mutate(req,res,characterId+":course:study",body,()=>{const result=studyCourse(character,body.courseId,body.hours,world);saveCharacter(result.character);return result;});
-    if(action==="courses/complete")return mutate(req,res,characterId+":course:complete",body,()=>{const updated=completeCourse(character,body.courseId,world);saveCharacter(updated);return {character:updated};});
-    if((m=action.match(/^certificates\/([^/]+)\/exam$/)))return mutate(req,res,characterId+":exam:"+m[1],body,()=>{const result=attemptCertificateExam(character,m[1],world,body.answers);saveCharacter(result.character);return result;});
+    if(action==="courses/enroll")return mutateCharacter(req,res,principal,characterId,characterId+":course:enroll",body,c=>enrollCourse(c,body.courseId,world));
+    if(action==="courses/study")return mutateCharacter(req,res,principal,characterId,characterId+":course:study",body,c=>studyCourse(c,body.courseId,body.hours,world));
+    if(action==="courses/complete")return mutateCharacter(req,res,principal,characterId,characterId+":course:complete",body,c=>({character:completeCourse(c,body.courseId,world)}));
+    if((m=action.match(/^certificates\/([^/]+)\/exam$/)))return mutateCharacter(req,res,principal,characterId,characterId+":exam:"+m[1],body,c=>attemptCertificateExam(c,m[1],world,body.answers));
     if((m=action.match(/^jobs\/([^/]+)\/apply$/)))return send(res,200,evaluateJobApplication(character,m[1],world));
-    if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return mutate(req,res,characterId+":job:accept:"+m[1],body,()=>{const result=acceptJobOffer(character,m[1],world);saveCharacter(result.character);return result;},201);
-    if((m=action.match(/^employment\/([^/]+)\/settle$/)))return mutate(req,res,characterId+":employment:settle:"+m[1],body,()=>{const result=settleEmploymentShift(character,m[1],body.hours,world);saveCharacter(result.character);return result;});
-    if(action==="businesses/license")return mutate(req,res,characterId+":business:license",body,()=>{const updated=obtainBusinessLicense(character,body.businessTypeId,world);saveCharacter(updated);return {character:updated};});
-    if(action==="businesses")return mutate(req,res,characterId+":business:create",body,()=>{const result=createBusiness(character,body.cityId,body.businessTypeId,world,body.businessId);if(businesses.has(result.business.businessId))throw new Error("business id already exists");saveCharacter(result.character);businesses.set(result.business.businessId,structuredClone(result.business));return result;},201);
+    if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return mutateCharacter(req,res,principal,characterId,characterId+":job:accept:"+m[1],body,c=>acceptJobOffer(c,m[1],world),201);
+    if((m=action.match(/^employment\/([^/]+)\/settle$/)))return mutateCharacter(req,res,principal,characterId,characterId+":employment:settle:"+m[1],body,c=>settleEmploymentShift(c,m[1],body.hours,world));
+    if(action==="businesses/license")return mutateCharacter(req,res,principal,characterId,characterId+":business:license",body,c=>({character:obtainBusinessLicense(c,body.businessTypeId,world)}));
+    if(action==="businesses"){
+     const result=await repository.createBusinessAtomic({accountId:principal.accountId,characterId,idempotencyKey:idempotencyKey(req),scope:characterId+":business:create",requestHash:fingerprint(body),status:201},c=>createBusiness(c,body.cityId,body.businessTypeId,world,body.businessId));
+     return send(res,result.status,result.response);
+    }
    }
    if(req.method==="POST"&&path==="/v1/businesses/estimate"){
-    const body=await readBody(req),character=getCharacter(body.characterId);return send(res,200,estimateBusinessLaunch(character,body.cityId,body.businessTypeId,world));
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const body=await readBody(req),character=await repository.getCharacter(principal.accountId,body.characterId);
+    if(!character)return send(res,404,{error:"character not found"});
+    return send(res,200,estimateBusinessLaunch(character,body.cityId,body.businessTypeId,world));
    }
    const businessMatch=path.match(/^\/v1\/businesses\/([^/]+)\/(sell|restock)$/);
    if(req.method==="POST"&&businessMatch){
-    const body=await readBody(req),business=getBusiness(businessMatch[1]);
-    return mutate(req,res,"business:"+business.businessId+":"+businessMatch[2],body,()=>{
-     const result=businessMatch[2]==="sell"?sellBusinessGoods(business,body.units,world):restockBusinessInventory(business,body.units,world);
-     businesses.set(result.business.businessId,structuredClone(result.business));return result;
-    });
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const businessId=businessMatch[1],body=await readBody(req),business=await repository.getBusiness(principal.accountId,businessId);
+    if(!business)return send(res,404,{error:"business not found"});
+    const action=businessMatch[2],result=await repository.executeBusinessCommand({accountId:principal.accountId,businessId,idempotencyKey:idempotencyKey(req),scope:"business:"+businessId+":"+action,requestHash:fingerprint(body)},b=>action==="sell"?sellBusinessGoods(b,body.units,world):restockBusinessInventory(b,body.units,world));
+    return send(res,result.status,result.response);
    }
-   if(req.method==="GET"&&(m=path.match(/^\/v1\/businesses\/([^/]+)$/)))return send(res,200,{business:getBusiness(m[1])});
+   const businessRead=path.match(/^\/v1\/businesses\/([^/]+)$/);
+   if(req.method==="GET"&&businessRead){
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const business=await repository.getBusiness(principal.accountId,businessRead[1]);
+    return business?send(res,200,{business}):send(res,404,{error:"business not found"});
+   }
    return send(res,404,{error:"route not found"});
   }catch(error){return send(res,domainStatus(error),{error:error instanceof Error?error.message:"unknown error"});}
  });
 }
+export async function startApiServer({env=process.env}={}){
+ const databaseUrl=env.DATABASE_URL,host=env.SANTA_API_HOST||(databaseUrl?"0.0.0.0":"127.0.0.1"),port=Number(env.PORT||8080);
+ let repository;
+ if(databaseUrl){
+  const {PostgresRepository}=await import("../../../storage/postgres/repository.js");
+  repository=await PostgresRepository.connect({connectionString:databaseUrl});
+  await repository.migrate();
+ }else{
+  if(!["127.0.0.1","::1","localhost"].includes(host))throw new Error("ephemeral memory storage may only bind to loopback; configure DATABASE_URL for network deployment");
+  repository=new MemoryGameRepository();
+ }
+ const server=createApiServer({repository});
+ await new Promise((resolveListen,reject)=>{server.once("error",reject);server.listen(port,host,resolveListen);});
+ return {server,repository,host,port};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- const port=Number(process.env.PORT||8080),host=process.env.SANTA_API_HOST||"127.0.0.1";
- createApiServer().listen(port,host,()=>process.stdout.write("SANTA development API listening on "+host+":"+port+"; ephemeral state, no authentication or production persistence\n"));
+ startApiServer().then(({host,port,repository})=>process.stdout.write("SANTA API listening on "+host+":"+port+"; storage="+(repository.isPersistent?"postgresql":"memory")+"; account authentication enabled; world snapshot remains in process memory\n"))
+ .catch(error=>{process.stderr.write("SANTA API startup failed: "+error.message+"\n");process.exitCode=1;});
 }
