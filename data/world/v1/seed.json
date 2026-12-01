@@ -1,0 +1,4133 @@
+{
+  "schemaVersion": 1,
+  "worldId": "santa-world-v1",
+  "worldName": "SANTA现代平行世界",
+  "worldVersion": 1,
+  "initialWorldTime": "2030-01-01T00:00:00.000Z",
+  "accountingCurrency": "GCU",
+  "continents": [
+    {
+      "id": "continent_east",
+      "name": "东陆"
+    },
+    {
+      "id": "continent_north",
+      "name": "北岬洲"
+    },
+    {
+      "id": "continent_west",
+      "name": "西陆"
+    },
+    {
+      "id": "continent_south",
+      "name": "南陆"
+    },
+    {
+      "id": "continent_islands",
+      "name": "群岛洲"
+    },
+    {
+      "id": "continent_dawn",
+      "name": "曙洲"
+    }
+  ],
+  "countries": [
+    {
+      "id": "country_linghai",
+      "name": "岭海联邦",
+      "continentId": "continent_east",
+      "capitalCityId": "city_guangfu",
+      "government": {
+        "type": "federal_parliamentary",
+        "headOfStateNpcId": "npc_head_country_linghai",
+        "rulingCoalitionId": "coalition_country_linghai",
+        "confidenceIndex": 57
+      },
+      "currencyId": "currency_lhc",
+      "population": 86200000,
+      "gdpGcuBillion": 920,
+      "industries": [
+        "advanced_manufacturing",
+        "finance",
+        "software",
+        "logistics"
+      ],
+      "resources": [
+        "electronics",
+        "machinery",
+        "ports"
+      ],
+      "languages": [
+        "lang_linghai",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 3.1,
+        "inflationPct": 2.4,
+        "unemploymentPct": 4.8,
+        "policyRatePct": 2.8,
+        "debtToGdpPct": 48,
+        "tradeBalanceGcuBillion": 22,
+        "foreignReservesGcuBillion": 185,
+        "riskIndex": 18,
+        "energyImportShare": 0.34,
+        "importShare": 0.31
+      },
+      "regionIds": [
+        "region_linghai_capital",
+        "region_linghai_east",
+        "region_linghai_industry"
+      ],
+      "cityIds": [
+        "city_guangfu"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_chenghai",
+      "name": "澄海共和国",
+      "continentId": "continent_east",
+      "capitalCityId": "city_chenghai_capital",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_chenghai",
+        "rulingCoalitionId": "coalition_country_chenghai",
+        "confidenceIndex": 54
+      },
+      "currencyId": "currency_chr",
+      "population": 54100000,
+      "gdpGcuBillion": 510,
+      "industries": [
+        "electronics",
+        "shipbuilding",
+        "chemicals"
+      ],
+      "resources": [
+        "copper",
+        "deepwater_ports"
+      ],
+      "languages": [
+        "lang_chenghai",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.2,
+        "inflationPct": 2.8,
+        "unemploymentPct": 5.2,
+        "policyRatePct": 3.1,
+        "debtToGdpPct": 55,
+        "tradeBalanceGcuBillion": 8,
+        "foreignReservesGcuBillion": 96,
+        "riskIndex": 24,
+        "energyImportShare": 0.48,
+        "importShare": 0.39
+      },
+      "regionIds": [
+        "region_chenghai_capital",
+        "region_chenghai_east",
+        "region_chenghai_industry"
+      ],
+      "cityIds": [
+        "city_chenghai_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_lanyue",
+      "name": "岚岳合众国",
+      "continentId": "continent_east",
+      "capitalCityId": "city_lanyue_capital",
+      "government": {
+        "type": "federal_republic",
+        "headOfStateNpcId": "npc_head_country_lanyue",
+        "rulingCoalitionId": "coalition_country_lanyue",
+        "confidenceIndex": 59
+      },
+      "currencyId": "currency_lyn",
+      "population": 42700000,
+      "gdpGcuBillion": 680,
+      "industries": [
+        "finance",
+        "biotech",
+        "precision_industry"
+      ],
+      "resources": [
+        "rare_earth",
+        "hydropower"
+      ],
+      "languages": [
+        "lang_lanyue",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.7,
+        "inflationPct": 1.9,
+        "unemploymentPct": 4.1,
+        "policyRatePct": 3.4,
+        "debtToGdpPct": 39,
+        "tradeBalanceGcuBillion": 15,
+        "foreignReservesGcuBillion": 142,
+        "riskIndex": 15,
+        "energyImportShare": 0.22,
+        "importShare": 0.25
+      },
+      "regionIds": [
+        "region_lanyue_capital",
+        "region_lanyue_east",
+        "region_lanyue_industry"
+      ],
+      "cityIds": [
+        "city_lanyue_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_qinglan",
+      "name": "青岚王国",
+      "continentId": "continent_east",
+      "capitalCityId": "city_qinglan_capital",
+      "government": {
+        "type": "constitutional_monarchy",
+        "headOfStateNpcId": "npc_head_country_qinglan",
+        "rulingCoalitionId": "coalition_country_qinglan",
+        "confidenceIndex": 51
+      },
+      "currencyId": "currency_qlk",
+      "population": 31500000,
+      "gdpGcuBillion": 245,
+      "industries": [
+        "agriculture",
+        "textiles",
+        "food_processing"
+      ],
+      "resources": [
+        "grain",
+        "timber"
+      ],
+      "languages": [
+        "lang_qinglan",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 1.8,
+        "inflationPct": 3.2,
+        "unemploymentPct": 6.3,
+        "policyRatePct": 3.7,
+        "debtToGdpPct": 62,
+        "tradeBalanceGcuBillion": -4,
+        "foreignReservesGcuBillion": 51,
+        "riskIndex": 31,
+        "energyImportShare": 0.57,
+        "importShare": 0.46
+      },
+      "regionIds": [
+        "region_qinglan_capital",
+        "region_qinglan_east",
+        "region_qinglan_industry"
+      ],
+      "cityIds": [
+        "city_qinglan_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_aster",
+      "name": "阿斯特联邦",
+      "continentId": "continent_north",
+      "capitalCityId": "city_lanport",
+      "government": {
+        "type": "federal_republic",
+        "headOfStateNpcId": "npc_head_country_aster",
+        "rulingCoalitionId": "coalition_country_aster",
+        "confidenceIndex": 58
+      },
+      "currencyId": "currency_ast",
+      "population": 74800000,
+      "gdpGcuBillion": 1680,
+      "industries": [
+        "finance",
+        "technology",
+        "media",
+        "healthcare"
+      ],
+      "resources": [
+        "software",
+        "natural_gas",
+        "agriculture"
+      ],
+      "languages": [
+        "lang_aster",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.6,
+        "inflationPct": 2.6,
+        "unemploymentPct": 4.4,
+        "policyRatePct": 4.1,
+        "debtToGdpPct": 71,
+        "tradeBalanceGcuBillion": -18,
+        "foreignReservesGcuBillion": 260,
+        "riskIndex": 16,
+        "energyImportShare": 0.18,
+        "importShare": 0.28
+      },
+      "regionIds": [
+        "region_aster_capital",
+        "region_aster_east",
+        "region_aster_industry"
+      ],
+      "cityIds": [
+        "city_lanport"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_northwind",
+      "name": "诺森共和国",
+      "continentId": "continent_north",
+      "capitalCityId": "city_northwind_capital",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_northwind",
+        "rulingCoalitionId": "coalition_country_northwind",
+        "confidenceIndex": 60
+      },
+      "currencyId": "currency_nor",
+      "population": 28600000,
+      "gdpGcuBillion": 420,
+      "industries": [
+        "renewables",
+        "shipping",
+        "software"
+      ],
+      "resources": [
+        "hydropower",
+        "timber",
+        "offshore_wind"
+      ],
+      "languages": [
+        "lang_northwind",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 1.7,
+        "inflationPct": 2.1,
+        "unemploymentPct": 5.1,
+        "policyRatePct": 3.2,
+        "debtToGdpPct": 44,
+        "tradeBalanceGcuBillion": 11,
+        "foreignReservesGcuBillion": 88,
+        "riskIndex": 13,
+        "energyImportShare": 0.12,
+        "importShare": 0.22
+      },
+      "regionIds": [
+        "region_northwind_capital",
+        "region_northwind_east",
+        "region_northwind_industry"
+      ],
+      "cityIds": [
+        "city_northwind_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_granvale",
+      "name": "格兰维联邦",
+      "continentId": "continent_north",
+      "capitalCityId": "city_granvale_capital",
+      "government": {
+        "type": "federal_parliamentary",
+        "headOfStateNpcId": "npc_head_country_granvale",
+        "rulingCoalitionId": "coalition_country_granvale",
+        "confidenceIndex": 56
+      },
+      "currencyId": "currency_gvl",
+      "population": 39200000,
+      "gdpGcuBillion": 590,
+      "industries": [
+        "automotive",
+        "aerospace",
+        "education"
+      ],
+      "resources": [
+        "iron",
+        "lithium"
+      ],
+      "languages": [
+        "lang_granvale",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2,
+        "inflationPct": 2.9,
+        "unemploymentPct": 5.6,
+        "policyRatePct": 3.8,
+        "debtToGdpPct": 59,
+        "tradeBalanceGcuBillion": 3,
+        "foreignReservesGcuBillion": 102,
+        "riskIndex": 21,
+        "energyImportShare": 0.29,
+        "importShare": 0.33
+      },
+      "regionIds": [
+        "region_granvale_capital",
+        "region_granvale_east",
+        "region_granvale_industry"
+      ],
+      "cityIds": [
+        "city_granvale_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_whitespruce",
+      "name": "白松共和国",
+      "continentId": "continent_north",
+      "capitalCityId": "city_whitespruce_capital",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_whitespruce",
+        "rulingCoalitionId": "coalition_country_whitespruce",
+        "confidenceIndex": 60
+      },
+      "currencyId": "currency_bsp",
+      "population": 19400000,
+      "gdpGcuBillion": 210,
+      "industries": [
+        "forestry",
+        "food",
+        "clean_energy"
+      ],
+      "resources": [
+        "timber",
+        "freshwater",
+        "nickel"
+      ],
+      "languages": [
+        "lang_whitespruce",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 1.3,
+        "inflationPct": 2.5,
+        "unemploymentPct": 6,
+        "policyRatePct": 3,
+        "debtToGdpPct": 36,
+        "tradeBalanceGcuBillion": 6,
+        "foreignReservesGcuBillion": 61,
+        "riskIndex": 12,
+        "energyImportShare": 0.09,
+        "importShare": 0.19
+      },
+      "regionIds": [
+        "region_whitespruce_capital",
+        "region_whitespruce_east",
+        "region_whitespruce_industry"
+      ],
+      "cityIds": [
+        "city_whitespruce_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_vesta",
+      "name": "维斯塔共和国",
+      "continentId": "continent_west",
+      "capitalCityId": "city_vesta",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_vesta",
+        "rulingCoalitionId": "coalition_country_vesta",
+        "confidenceIndex": 59
+      },
+      "currencyId": "currency_vsc",
+      "population": 63500000,
+      "gdpGcuBillion": 1320,
+      "industries": [
+        "engineering",
+        "design",
+        "education",
+        "pharma"
+      ],
+      "resources": [
+        "precision_machinery",
+        "wind_power"
+      ],
+      "languages": [
+        "lang_vestan",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 1.9,
+        "inflationPct": 2.2,
+        "unemploymentPct": 5,
+        "policyRatePct": 3.3,
+        "debtToGdpPct": 64,
+        "tradeBalanceGcuBillion": 17,
+        "foreignReservesGcuBillion": 210,
+        "riskIndex": 14,
+        "energyImportShare": 0.27,
+        "importShare": 0.3
+      },
+      "regionIds": [
+        "region_vesta_capital",
+        "region_vesta_east",
+        "region_vesta_industry"
+      ],
+      "cityIds": [
+        "city_vesta"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_oren",
+      "name": "奥伦联邦",
+      "continentId": "continent_west",
+      "capitalCityId": "city_oren_capital",
+      "government": {
+        "type": "federal_republic",
+        "headOfStateNpcId": "npc_head_country_oren",
+        "rulingCoalitionId": "coalition_country_oren",
+        "confidenceIndex": 57
+      },
+      "currencyId": "currency_orn",
+      "population": 47300000,
+      "gdpGcuBillion": 880,
+      "industries": [
+        "chemicals",
+        "automotive",
+        "logistics"
+      ],
+      "resources": [
+        "potash",
+        "industrial_gases"
+      ],
+      "languages": [
+        "lang_oren",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 1.5,
+        "inflationPct": 2.7,
+        "unemploymentPct": 5.4,
+        "policyRatePct": 3.6,
+        "debtToGdpPct": 69,
+        "tradeBalanceGcuBillion": 9,
+        "foreignReservesGcuBillion": 144,
+        "riskIndex": 19,
+        "energyImportShare": 0.38,
+        "importShare": 0.35
+      },
+      "regionIds": [
+        "region_oren_capital",
+        "region_oren_east",
+        "region_oren_industry"
+      ],
+      "cityIds": [
+        "city_oren_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_castilia",
+      "name": "卡斯提亚共和国",
+      "continentId": "continent_west",
+      "capitalCityId": "city_castilia_capital",
+      "government": {
+        "type": "semi_presidential_republic",
+        "headOfStateNpcId": "npc_head_country_castilia",
+        "rulingCoalitionId": "coalition_country_castilia",
+        "confidenceIndex": 54
+      },
+      "currencyId": "currency_cst",
+      "population": 35600000,
+      "gdpGcuBillion": 460,
+      "industries": [
+        "tourism",
+        "agriculture",
+        "renewables"
+      ],
+      "resources": [
+        "olive_oil",
+        "solar_energy",
+        "copper"
+      ],
+      "languages": [
+        "lang_castilian",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.4,
+        "inflationPct": 3,
+        "unemploymentPct": 7.1,
+        "policyRatePct": 3.9,
+        "debtToGdpPct": 58,
+        "tradeBalanceGcuBillion": -2,
+        "foreignReservesGcuBillion": 77,
+        "riskIndex": 25,
+        "energyImportShare": 0.43,
+        "importShare": 0.41
+      },
+      "regionIds": [
+        "region_castilia_capital",
+        "region_castilia_east",
+        "region_castilia_industry"
+      ],
+      "cityIds": [
+        "city_castilia_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_elden",
+      "name": "艾尔登公国",
+      "continentId": "continent_west",
+      "capitalCityId": "city_elden_capital",
+      "government": {
+        "type": "constitutional_monarchy",
+        "headOfStateNpcId": "npc_head_country_elden",
+        "rulingCoalitionId": "coalition_country_elden",
+        "confidenceIndex": 61
+      },
+      "currencyId": "currency_eld",
+      "population": 8800000,
+      "gdpGcuBillion": 390,
+      "industries": [
+        "private_banking",
+        "insurance",
+        "luxury_goods"
+      ],
+      "resources": [
+        "hydropower",
+        "specialty_metals"
+      ],
+      "languages": [
+        "lang_elden",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 1.2,
+        "inflationPct": 1.8,
+        "unemploymentPct": 3.9,
+        "policyRatePct": 2.9,
+        "debtToGdpPct": 31,
+        "tradeBalanceGcuBillion": 26,
+        "foreignReservesGcuBillion": 126,
+        "riskIndex": 10,
+        "energyImportShare": 0.14,
+        "importShare": 0.24
+      },
+      "regionIds": [
+        "region_elden_capital",
+        "region_elden_east",
+        "region_elden_industry"
+      ],
+      "cityIds": [
+        "city_elden_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_southstar",
+      "name": "南星共和国",
+      "continentId": "continent_south",
+      "capitalCityId": "city_southstar",
+      "government": {
+        "type": "presidential_republic",
+        "headOfStateNpcId": "npc_head_country_southstar",
+        "rulingCoalitionId": "coalition_country_southstar",
+        "confidenceIndex": 47
+      },
+      "currencyId": "currency_snr",
+      "population": 58400000,
+      "gdpGcuBillion": 370,
+      "industries": [
+        "agriculture",
+        "mining",
+        "food_processing",
+        "renewables"
+      ],
+      "resources": [
+        "copper",
+        "lithium",
+        "grain"
+      ],
+      "languages": [
+        "lang_southstar",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.8,
+        "inflationPct": 4.3,
+        "unemploymentPct": 7.8,
+        "policyRatePct": 5.2,
+        "debtToGdpPct": 73,
+        "tradeBalanceGcuBillion": -11,
+        "foreignReservesGcuBillion": 43,
+        "riskIndex": 38,
+        "energyImportShare": 0.31,
+        "importShare": 0.38
+      },
+      "regionIds": [
+        "region_southstar_capital",
+        "region_southstar_east",
+        "region_southstar_industry"
+      ],
+      "cityIds": [
+        "city_southstar"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_palo",
+      "name": "帕洛联邦",
+      "continentId": "continent_south",
+      "capitalCityId": "city_palo_capital",
+      "government": {
+        "type": "federal_republic",
+        "headOfStateNpcId": "npc_head_country_palo",
+        "rulingCoalitionId": "coalition_country_palo",
+        "confidenceIndex": 45
+      },
+      "currencyId": "currency_pal",
+      "population": 41200000,
+      "gdpGcuBillion": 295,
+      "industries": [
+        "shipping",
+        "agriculture",
+        "textiles"
+      ],
+      "resources": [
+        "soy",
+        "copper",
+        "fishery"
+      ],
+      "languages": [
+        "lang_palo",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.1,
+        "inflationPct": 5,
+        "unemploymentPct": 8.2,
+        "policyRatePct": 5.8,
+        "debtToGdpPct": 81,
+        "tradeBalanceGcuBillion": -8,
+        "foreignReservesGcuBillion": 29,
+        "riskIndex": 43,
+        "energyImportShare": 0.49,
+        "importShare": 0.44
+      },
+      "regionIds": [
+        "region_palo_capital",
+        "region_palo_east",
+        "region_palo_industry"
+      ],
+      "cityIds": [
+        "city_palo_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_redplain",
+      "name": "赤原共和国",
+      "continentId": "continent_south",
+      "capitalCityId": "city_redplain_capital",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_redplain",
+        "rulingCoalitionId": "coalition_country_redplain",
+        "confidenceIndex": 53
+      },
+      "currencyId": "currency_rpl",
+      "population": 24700000,
+      "gdpGcuBillion": 215,
+      "industries": [
+        "mining",
+        "steel",
+        "hydropower"
+      ],
+      "resources": [
+        "iron",
+        "copper",
+        "hydropower"
+      ],
+      "languages": [
+        "lang_redplain",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 3.4,
+        "inflationPct": 3.8,
+        "unemploymentPct": 6.9,
+        "policyRatePct": 4.7,
+        "debtToGdpPct": 52,
+        "tradeBalanceGcuBillion": 5,
+        "foreignReservesGcuBillion": 56,
+        "riskIndex": 27,
+        "energyImportShare": 0.16,
+        "importShare": 0.26
+      },
+      "regionIds": [
+        "region_redplain_capital",
+        "region_redplain_east",
+        "region_redplain_industry"
+      ],
+      "cityIds": [
+        "city_redplain_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_andeya",
+      "name": "安第亚联盟",
+      "continentId": "continent_south",
+      "capitalCityId": "city_andeya_capital",
+      "government": {
+        "type": "confederal_republic",
+        "headOfStateNpcId": "npc_head_country_andeya",
+        "rulingCoalitionId": "coalition_country_andeya",
+        "confidenceIndex": 48
+      },
+      "currencyId": "currency_and",
+      "population": 17900000,
+      "gdpGcuBillion": 142,
+      "industries": [
+        "tourism",
+        "mining",
+        "crafts"
+      ],
+      "resources": [
+        "silver",
+        "lithium",
+        "freshwater"
+      ],
+      "languages": [
+        "lang_andeyan",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 1.6,
+        "inflationPct": 4.7,
+        "unemploymentPct": 8.8,
+        "policyRatePct": 5.4,
+        "debtToGdpPct": 67,
+        "tradeBalanceGcuBillion": -3,
+        "foreignReservesGcuBillion": 24,
+        "riskIndex": 36,
+        "energyImportShare": 0.52,
+        "importShare": 0.47
+      },
+      "regionIds": [
+        "region_andeya_capital",
+        "region_andeya_east",
+        "region_andeya_industry"
+      ],
+      "cityIds": [
+        "city_andeya_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_palm",
+      "name": "棕榈群岛联邦",
+      "continentId": "continent_islands",
+      "capitalCityId": "city_new_palm",
+      "government": {
+        "type": "federal_parliamentary",
+        "headOfStateNpcId": "npc_head_country_palm",
+        "rulingCoalitionId": "coalition_country_palm",
+        "confidenceIndex": 55
+      },
+      "currencyId": "currency_pld",
+      "population": 49800000,
+      "gdpGcuBillion": 330,
+      "industries": [
+        "port_logistics",
+        "tourism",
+        "electronics_assembly",
+        "hospitality"
+      ],
+      "resources": [
+        "deepwater_ports",
+        "fishery",
+        "geothermal"
+      ],
+      "languages": [
+        "lang_palm",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 4,
+        "inflationPct": 3.1,
+        "unemploymentPct": 5.9,
+        "policyRatePct": 3.9,
+        "debtToGdpPct": 46,
+        "tradeBalanceGcuBillion": 13,
+        "foreignReservesGcuBillion": 82,
+        "riskIndex": 23,
+        "energyImportShare": 0.42,
+        "importShare": 0.35
+      },
+      "regionIds": [
+        "region_palm_capital",
+        "region_palm_east",
+        "region_palm_industry"
+      ],
+      "cityIds": [
+        "city_new_palm"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_haiyao",
+      "name": "海曜共和国",
+      "continentId": "continent_islands",
+      "capitalCityId": "city_haiyao_capital",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_haiyao",
+        "rulingCoalitionId": "coalition_country_haiyao",
+        "confidenceIndex": 58
+      },
+      "currencyId": "currency_hyo",
+      "population": 22600000,
+      "gdpGcuBillion": 280,
+      "industries": [
+        "shipbuilding",
+        "marine_biotech",
+        "finance"
+      ],
+      "resources": [
+        "fishery",
+        "offshore_wind",
+        "rare_marine_minerals"
+      ],
+      "languages": [
+        "lang_haiyao",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 3.5,
+        "inflationPct": 2.8,
+        "unemploymentPct": 4.7,
+        "policyRatePct": 3.4,
+        "debtToGdpPct": 42,
+        "tradeBalanceGcuBillion": 19,
+        "foreignReservesGcuBillion": 91,
+        "riskIndex": 17,
+        "energyImportShare": 0.24,
+        "importShare": 0.29
+      },
+      "regionIds": [
+        "region_haiyao_capital",
+        "region_haiyao_east",
+        "region_haiyao_industry"
+      ],
+      "cityIds": [
+        "city_haiyao_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_bluereef",
+      "name": "蓝礁联邦",
+      "continentId": "continent_islands",
+      "capitalCityId": "city_bluereef_capital",
+      "government": {
+        "type": "federal_republic",
+        "headOfStateNpcId": "npc_head_country_bluereef",
+        "rulingCoalitionId": "coalition_country_bluereef",
+        "confidenceIndex": 52
+      },
+      "currencyId": "currency_blr",
+      "population": 14800000,
+      "gdpGcuBillion": 96,
+      "industries": [
+        "fisheries",
+        "tourism",
+        "food_processing"
+      ],
+      "resources": [
+        "fishery",
+        "coconut",
+        "solar_energy"
+      ],
+      "languages": [
+        "lang_bluereef",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.9,
+        "inflationPct": 3.7,
+        "unemploymentPct": 6.6,
+        "policyRatePct": 4.2,
+        "debtToGdpPct": 54,
+        "tradeBalanceGcuBillion": -1,
+        "foreignReservesGcuBillion": 18,
+        "riskIndex": 29,
+        "energyImportShare": 0.61,
+        "importShare": 0.52
+      },
+      "regionIds": [
+        "region_bluereef_capital",
+        "region_bluereef_east",
+        "region_bluereef_industry"
+      ],
+      "cityIds": [
+        "city_bluereef_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_sailwind",
+      "name": "风帆共和国",
+      "continentId": "continent_islands",
+      "capitalCityId": "city_sailwind_capital",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_sailwind",
+        "rulingCoalitionId": "coalition_country_sailwind",
+        "confidenceIndex": 59
+      },
+      "currencyId": "currency_sai",
+      "population": 11300000,
+      "gdpGcuBillion": 188,
+      "industries": [
+        "shipping",
+        "marine_services",
+        "renewables"
+      ],
+      "resources": [
+        "offshore_wind",
+        "deepwater_ports"
+      ],
+      "languages": [
+        "lang_sailwind",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.5,
+        "inflationPct": 2.1,
+        "unemploymentPct": 4.3,
+        "policyRatePct": 3,
+        "debtToGdpPct": 37,
+        "tradeBalanceGcuBillion": 12,
+        "foreignReservesGcuBillion": 58,
+        "riskIndex": 14,
+        "energyImportShare": 0.19,
+        "importShare": 0.23
+      },
+      "regionIds": [
+        "region_sailwind_capital",
+        "region_sailwind_east",
+        "region_sailwind_industry"
+      ],
+      "cityIds": [
+        "city_sailwind_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_dawn",
+      "name": "曙光联邦",
+      "continentId": "continent_dawn",
+      "capitalCityId": "city_dawn_capital",
+      "government": {
+        "type": "federal_republic",
+        "headOfStateNpcId": "npc_head_country_dawn",
+        "rulingCoalitionId": "coalition_country_dawn",
+        "confidenceIndex": 46
+      },
+      "currencyId": "currency_dwa",
+      "population": 67100000,
+      "gdpGcuBillion": 255,
+      "industries": [
+        "energy",
+        "agriculture",
+        "construction",
+        "telecom"
+      ],
+      "resources": [
+        "solar_energy",
+        "natural_gas",
+        "phosphate"
+      ],
+      "languages": [
+        "lang_dawn",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 3.2,
+        "inflationPct": 4.9,
+        "unemploymentPct": 9.1,
+        "policyRatePct": 5.6,
+        "debtToGdpPct": 76,
+        "tradeBalanceGcuBillion": -15,
+        "foreignReservesGcuBillion": 31,
+        "riskIndex": 41,
+        "energyImportShare": 0.23,
+        "importShare": 0.36
+      },
+      "regionIds": [
+        "region_dawn_capital",
+        "region_dawn_east",
+        "region_dawn_industry"
+      ],
+      "cityIds": [
+        "city_dawn_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_kara",
+      "name": "卡拉共和国",
+      "continentId": "continent_dawn",
+      "capitalCityId": "city_kara_capital",
+      "government": {
+        "type": "presidential_republic",
+        "headOfStateNpcId": "npc_head_country_kara",
+        "rulingCoalitionId": "coalition_country_kara",
+        "confidenceIndex": 42
+      },
+      "currencyId": "currency_kar",
+      "population": 33900000,
+      "gdpGcuBillion": 188,
+      "industries": [
+        "mining",
+        "textiles",
+        "food"
+      ],
+      "resources": [
+        "gold",
+        "phosphate",
+        "cotton"
+      ],
+      "languages": [
+        "lang_kara",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.7,
+        "inflationPct": 5.4,
+        "unemploymentPct": 10.2,
+        "policyRatePct": 6.1,
+        "debtToGdpPct": 83,
+        "tradeBalanceGcuBillion": -7,
+        "foreignReservesGcuBillion": 19,
+        "riskIndex": 48,
+        "energyImportShare": 0.38,
+        "importShare": 0.49
+      },
+      "regionIds": [
+        "region_kara_capital",
+        "region_kara_east",
+        "region_kara_industry"
+      ],
+      "cityIds": [
+        "city_kara_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_seren",
+      "name": "塞伦共和国",
+      "continentId": "continent_dawn",
+      "capitalCityId": "city_seren_capital",
+      "government": {
+        "type": "parliamentary_republic",
+        "headOfStateNpcId": "npc_head_country_seren",
+        "rulingCoalitionId": "coalition_country_seren",
+        "confidenceIndex": 52
+      },
+      "currencyId": "currency_ser",
+      "population": 27400000,
+      "gdpGcuBillion": 164,
+      "industries": [
+        "agriculture",
+        "digital_services",
+        "education"
+      ],
+      "resources": [
+        "cocoa",
+        "bauxite",
+        "solar_energy"
+      ],
+      "languages": [
+        "lang_seren",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 3.8,
+        "inflationPct": 3.6,
+        "unemploymentPct": 7.5,
+        "policyRatePct": 4.5,
+        "debtToGdpPct": 49,
+        "tradeBalanceGcuBillion": 4,
+        "foreignReservesGcuBillion": 38,
+        "riskIndex": 28,
+        "energyImportShare": 0.17,
+        "importShare": 0.28
+      },
+      "regionIds": [
+        "region_seren_capital",
+        "region_seren_east",
+        "region_seren_industry"
+      ],
+      "cityIds": [
+        "city_seren_capital"
+      ],
+      "contentVersion": 1
+    },
+    {
+      "id": "country_goldfield",
+      "name": "金原联邦",
+      "continentId": "continent_dawn",
+      "capitalCityId": "city_goldfield_capital",
+      "government": {
+        "type": "federal_parliamentary",
+        "headOfStateNpcId": "npc_head_country_goldfield",
+        "rulingCoalitionId": "coalition_country_goldfield",
+        "confidenceIndex": 50
+      },
+      "currencyId": "currency_gfd",
+      "population": 19800000,
+      "gdpGcuBillion": 132,
+      "industries": [
+        "mining",
+        "metals",
+        "logistics"
+      ],
+      "resources": [
+        "gold",
+        "iron",
+        "manganese"
+      ],
+      "languages": [
+        "lang_goldfield",
+        "lang_common"
+      ],
+      "macro": {
+        "growthPct": 2.2,
+        "inflationPct": 4.1,
+        "unemploymentPct": 8.6,
+        "policyRatePct": 5,
+        "debtToGdpPct": 61,
+        "tradeBalanceGcuBillion": 2,
+        "foreignReservesGcuBillion": 26,
+        "riskIndex": 33,
+        "energyImportShare": 0.33,
+        "importShare": 0.34
+      },
+      "regionIds": [
+        "region_goldfield_capital",
+        "region_goldfield_east",
+        "region_goldfield_industry"
+      ],
+      "cityIds": [
+        "city_goldfield_capital"
+      ],
+      "contentVersion": 1
+    }
+  ],
+  "regions": [
+    {
+      "id": "region_linghai_capital",
+      "countryId": "country_linghai",
+      "name": "岭海联邦首府区",
+      "administrativeLevel": 1,
+      "population": 36204000,
+      "regionalGdpGcuBillion": 441.6,
+      "employmentRate": 95.8,
+      "wageIndex": 117.2,
+      "housingCostIndex": 127,
+      "infrastructureIndex": 91.5,
+      "industryFocus": [
+        "advanced_manufacturing",
+        "finance"
+      ],
+      "resourceProfile": [
+        "electronics",
+        "machinery"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_linghai_east",
+      "countryId": "country_linghai",
+      "name": "岭海联邦东部区",
+      "administrativeLevel": 1,
+      "population": 28446000,
+      "regionalGdpGcuBillion": 276,
+      "employmentRate": 95,
+      "wageIndex": 109.2,
+      "housingCostIndex": 104,
+      "infrastructureIndex": 83.5,
+      "industryFocus": [
+        "advanced_manufacturing",
+        "finance"
+      ],
+      "resourceProfile": [
+        "electronics",
+        "machinery"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_linghai_industry",
+      "countryId": "country_linghai",
+      "name": "岭海联邦产业区",
+      "administrativeLevel": 1,
+      "population": 21550000,
+      "regionalGdpGcuBillion": 202.4,
+      "employmentRate": 94.8,
+      "wageIndex": 112.2,
+      "housingCostIndex": 110,
+      "infrastructureIndex": 87.5,
+      "industryFocus": [
+        "advanced_manufacturing",
+        "finance",
+        "software"
+      ],
+      "resourceProfile": [
+        "electronics",
+        "machinery"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_chenghai_capital",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国首府区",
+      "administrativeLevel": 1,
+      "population": 22722000,
+      "regionalGdpGcuBillion": 244.8,
+      "employmentRate": 95.4,
+      "wageIndex": 113.1,
+      "housingCostIndex": 86,
+      "infrastructureIndex": 86.38,
+      "industryFocus": [
+        "electronics",
+        "shipbuilding"
+      ],
+      "resourceProfile": [
+        "copper",
+        "deepwater_ports"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_chenghai_east",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国东部区",
+      "administrativeLevel": 1,
+      "population": 17853000,
+      "regionalGdpGcuBillion": 153,
+      "employmentRate": 94.6,
+      "wageIndex": 105.1,
+      "housingCostIndex": 63,
+      "infrastructureIndex": 78.38,
+      "industryFocus": [
+        "electronics",
+        "shipbuilding"
+      ],
+      "resourceProfile": [
+        "copper",
+        "deepwater_ports"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_chenghai_industry",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国产业区",
+      "administrativeLevel": 1,
+      "population": 13525000,
+      "regionalGdpGcuBillion": 112.2,
+      "employmentRate": 94.4,
+      "wageIndex": 108.1,
+      "housingCostIndex": 69,
+      "infrastructureIndex": 82.38,
+      "industryFocus": [
+        "electronics",
+        "shipbuilding",
+        "chemicals"
+      ],
+      "resourceProfile": [
+        "copper",
+        "deepwater_ports"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_lanyue_capital",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国首府区",
+      "administrativeLevel": 1,
+      "population": 17934000,
+      "regionalGdpGcuBillion": 326.4,
+      "employmentRate": 96.5,
+      "wageIndex": 114.8,
+      "housingCostIndex": 103,
+      "infrastructureIndex": 88.5,
+      "industryFocus": [
+        "finance",
+        "biotech"
+      ],
+      "resourceProfile": [
+        "rare_earth",
+        "hydropower"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_lanyue_east",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国东部区",
+      "administrativeLevel": 1,
+      "population": 14091000,
+      "regionalGdpGcuBillion": 204,
+      "employmentRate": 95.7,
+      "wageIndex": 106.8,
+      "housingCostIndex": 80,
+      "infrastructureIndex": 80.5,
+      "industryFocus": [
+        "finance",
+        "biotech"
+      ],
+      "resourceProfile": [
+        "rare_earth",
+        "hydropower"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_lanyue_industry",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国产业区",
+      "administrativeLevel": 1,
+      "population": 10675000,
+      "regionalGdpGcuBillion": 149.6,
+      "employmentRate": 95.5,
+      "wageIndex": 109.8,
+      "housingCostIndex": 86,
+      "infrastructureIndex": 84.5,
+      "industryFocus": [
+        "finance",
+        "biotech",
+        "precision_industry"
+      ],
+      "resourceProfile": [
+        "rare_earth",
+        "hydropower"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_qinglan_capital",
+      "countryId": "country_qinglan",
+      "name": "青岚王国首府区",
+      "administrativeLevel": 1,
+      "population": 13230000,
+      "regionalGdpGcuBillion": 117.6,
+      "employmentRate": 94.3,
+      "wageIndex": 110.45,
+      "housingCostIndex": 59.5,
+      "infrastructureIndex": 83.06,
+      "industryFocus": [
+        "agriculture",
+        "textiles"
+      ],
+      "resourceProfile": [
+        "grain",
+        "timber"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_qinglan_east",
+      "countryId": "country_qinglan",
+      "name": "青岚王国东部区",
+      "administrativeLevel": 1,
+      "population": 10395000,
+      "regionalGdpGcuBillion": 73.5,
+      "employmentRate": 93.5,
+      "wageIndex": 102.45,
+      "housingCostIndex": 36.5,
+      "infrastructureIndex": 75.06,
+      "industryFocus": [
+        "agriculture",
+        "textiles"
+      ],
+      "resourceProfile": [
+        "grain",
+        "timber"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_qinglan_industry",
+      "countryId": "country_qinglan",
+      "name": "青岚王国产业区",
+      "administrativeLevel": 1,
+      "population": 7875000,
+      "regionalGdpGcuBillion": 53.9,
+      "employmentRate": 93.3,
+      "wageIndex": 105.45,
+      "housingCostIndex": 42.5,
+      "infrastructureIndex": 79.06,
+      "industryFocus": [
+        "agriculture",
+        "textiles",
+        "food_processing"
+      ],
+      "resourceProfile": [
+        "grain",
+        "timber"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_aster_capital",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦首府区",
+      "administrativeLevel": 1,
+      "population": 31416000,
+      "regionalGdpGcuBillion": 806.4,
+      "employmentRate": 96.2,
+      "wageIndex": 124.8,
+      "housingCostIndex": 203,
+      "infrastructureIndex": 101,
+      "industryFocus": [
+        "finance",
+        "technology"
+      ],
+      "resourceProfile": [
+        "software",
+        "natural_gas"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_aster_east",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦东部区",
+      "administrativeLevel": 1,
+      "population": 24684000,
+      "regionalGdpGcuBillion": 504,
+      "employmentRate": 95.4,
+      "wageIndex": 116.8,
+      "housingCostIndex": 180,
+      "infrastructureIndex": 93,
+      "industryFocus": [
+        "finance",
+        "technology"
+      ],
+      "resourceProfile": [
+        "software",
+        "natural_gas"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_aster_industry",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦产业区",
+      "administrativeLevel": 1,
+      "population": 18700000,
+      "regionalGdpGcuBillion": 369.6,
+      "employmentRate": 95.2,
+      "wageIndex": 119.8,
+      "housingCostIndex": 186,
+      "infrastructureIndex": 97,
+      "industryFocus": [
+        "finance",
+        "technology",
+        "media"
+      ],
+      "resourceProfile": [
+        "software",
+        "natural_gas"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_northwind_capital",
+      "countryId": "country_northwind",
+      "name": "诺森共和国首府区",
+      "administrativeLevel": 1,
+      "population": 12012000,
+      "regionalGdpGcuBillion": 201.6,
+      "employmentRate": 95.5,
+      "wageIndex": 112.2,
+      "housingCostIndex": 77,
+      "infrastructureIndex": 85.25,
+      "industryFocus": [
+        "renewables",
+        "shipping"
+      ],
+      "resourceProfile": [
+        "hydropower",
+        "timber"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_northwind_east",
+      "countryId": "country_northwind",
+      "name": "诺森共和国东部区",
+      "administrativeLevel": 1,
+      "population": 9438000,
+      "regionalGdpGcuBillion": 126,
+      "employmentRate": 94.7,
+      "wageIndex": 104.2,
+      "housingCostIndex": 54,
+      "infrastructureIndex": 77.25,
+      "industryFocus": [
+        "renewables",
+        "shipping"
+      ],
+      "resourceProfile": [
+        "hydropower",
+        "timber"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_northwind_industry",
+      "countryId": "country_northwind",
+      "name": "诺森共和国产业区",
+      "administrativeLevel": 1,
+      "population": 7150000,
+      "regionalGdpGcuBillion": 92.4,
+      "employmentRate": 94.5,
+      "wageIndex": 107.2,
+      "housingCostIndex": 60,
+      "infrastructureIndex": 81.25,
+      "industryFocus": [
+        "renewables",
+        "shipping",
+        "software"
+      ],
+      "resourceProfile": [
+        "hydropower",
+        "timber"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_granvale_capital",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦首府区",
+      "administrativeLevel": 1,
+      "population": 16464000,
+      "regionalGdpGcuBillion": 283.2,
+      "employmentRate": 95,
+      "wageIndex": 113.9,
+      "housingCostIndex": 94,
+      "infrastructureIndex": 87.38,
+      "industryFocus": [
+        "automotive",
+        "aerospace"
+      ],
+      "resourceProfile": [
+        "iron",
+        "lithium"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_granvale_east",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦东部区",
+      "administrativeLevel": 1,
+      "population": 12936000,
+      "regionalGdpGcuBillion": 177,
+      "employmentRate": 94.2,
+      "wageIndex": 105.9,
+      "housingCostIndex": 71,
+      "infrastructureIndex": 79.38,
+      "industryFocus": [
+        "automotive",
+        "aerospace"
+      ],
+      "resourceProfile": [
+        "iron",
+        "lithium"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_granvale_industry",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦产业区",
+      "administrativeLevel": 1,
+      "population": 9800000,
+      "regionalGdpGcuBillion": 129.8,
+      "employmentRate": 94,
+      "wageIndex": 108.9,
+      "housingCostIndex": 77,
+      "infrastructureIndex": 83.38,
+      "industryFocus": [
+        "automotive",
+        "aerospace",
+        "education"
+      ],
+      "resourceProfile": [
+        "iron",
+        "lithium"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_whitespruce_capital",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国首府区",
+      "administrativeLevel": 1,
+      "population": 8148000,
+      "regionalGdpGcuBillion": 100.8,
+      "employmentRate": 94.6,
+      "wageIndex": 110.1,
+      "housingCostIndex": 56,
+      "infrastructureIndex": 82.63,
+      "industryFocus": [
+        "forestry",
+        "food"
+      ],
+      "resourceProfile": [
+        "timber",
+        "freshwater"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_whitespruce_east",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国东部区",
+      "administrativeLevel": 1,
+      "population": 6402000,
+      "regionalGdpGcuBillion": 63,
+      "employmentRate": 93.8,
+      "wageIndex": 102.1,
+      "housingCostIndex": 33,
+      "infrastructureIndex": 74.63,
+      "industryFocus": [
+        "forestry",
+        "food"
+      ],
+      "resourceProfile": [
+        "timber",
+        "freshwater"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_whitespruce_industry",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国产业区",
+      "administrativeLevel": 1,
+      "population": 4850000,
+      "regionalGdpGcuBillion": 46.2,
+      "employmentRate": 93.6,
+      "wageIndex": 105.1,
+      "housingCostIndex": 39,
+      "infrastructureIndex": 78.63,
+      "industryFocus": [
+        "forestry",
+        "food",
+        "clean_energy"
+      ],
+      "resourceProfile": [
+        "timber",
+        "freshwater"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_vesta_capital",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国首府区",
+      "administrativeLevel": 1,
+      "population": 26670000,
+      "regionalGdpGcuBillion": 633.6,
+      "employmentRate": 95.6,
+      "wageIndex": 121.2,
+      "housingCostIndex": 167,
+      "infrastructureIndex": 96.5,
+      "industryFocus": [
+        "engineering",
+        "design"
+      ],
+      "resourceProfile": [
+        "precision_machinery",
+        "wind_power"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_vesta_east",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国东部区",
+      "administrativeLevel": 1,
+      "population": 20955000,
+      "regionalGdpGcuBillion": 396,
+      "employmentRate": 94.8,
+      "wageIndex": 113.2,
+      "housingCostIndex": 144,
+      "infrastructureIndex": 88.5,
+      "industryFocus": [
+        "engineering",
+        "design"
+      ],
+      "resourceProfile": [
+        "precision_machinery",
+        "wind_power"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_vesta_industry",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国产业区",
+      "administrativeLevel": 1,
+      "population": 15875000,
+      "regionalGdpGcuBillion": 290.4,
+      "employmentRate": 94.6,
+      "wageIndex": 116.2,
+      "housingCostIndex": 150,
+      "infrastructureIndex": 92.5,
+      "industryFocus": [
+        "engineering",
+        "design",
+        "education"
+      ],
+      "resourceProfile": [
+        "precision_machinery",
+        "wind_power"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_oren_capital",
+      "countryId": "country_oren",
+      "name": "奥伦联邦首府区",
+      "administrativeLevel": 1,
+      "population": 19866000,
+      "regionalGdpGcuBillion": 422.4,
+      "employmentRate": 95.2,
+      "wageIndex": 116.8,
+      "housingCostIndex": 123,
+      "infrastructureIndex": 91,
+      "industryFocus": [
+        "chemicals",
+        "automotive"
+      ],
+      "resourceProfile": [
+        "potash",
+        "industrial_gases"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_oren_east",
+      "countryId": "country_oren",
+      "name": "奥伦联邦东部区",
+      "administrativeLevel": 1,
+      "population": 15609000,
+      "regionalGdpGcuBillion": 264,
+      "employmentRate": 94.4,
+      "wageIndex": 108.8,
+      "housingCostIndex": 100,
+      "infrastructureIndex": 83,
+      "industryFocus": [
+        "chemicals",
+        "automotive"
+      ],
+      "resourceProfile": [
+        "potash",
+        "industrial_gases"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_oren_industry",
+      "countryId": "country_oren",
+      "name": "奥伦联邦产业区",
+      "administrativeLevel": 1,
+      "population": 11825000,
+      "regionalGdpGcuBillion": 193.6,
+      "employmentRate": 94.2,
+      "wageIndex": 111.8,
+      "housingCostIndex": 106,
+      "infrastructureIndex": 87,
+      "industryFocus": [
+        "chemicals",
+        "automotive",
+        "logistics"
+      ],
+      "resourceProfile": [
+        "potash",
+        "industrial_gases"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_castilia_capital",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国首府区",
+      "administrativeLevel": 1,
+      "population": 14952000,
+      "regionalGdpGcuBillion": 220.8,
+      "employmentRate": 93.5,
+      "wageIndex": 112.6,
+      "housingCostIndex": 81,
+      "infrastructureIndex": 85.75,
+      "industryFocus": [
+        "tourism",
+        "agriculture"
+      ],
+      "resourceProfile": [
+        "olive_oil",
+        "solar_energy"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_castilia_east",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国东部区",
+      "administrativeLevel": 1,
+      "population": 11748000,
+      "regionalGdpGcuBillion": 138,
+      "employmentRate": 92.7,
+      "wageIndex": 104.6,
+      "housingCostIndex": 58,
+      "infrastructureIndex": 77.75,
+      "industryFocus": [
+        "tourism",
+        "agriculture"
+      ],
+      "resourceProfile": [
+        "olive_oil",
+        "solar_energy"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_castilia_industry",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国产业区",
+      "administrativeLevel": 1,
+      "population": 8900000,
+      "regionalGdpGcuBillion": 101.2,
+      "employmentRate": 92.5,
+      "wageIndex": 107.6,
+      "housingCostIndex": 64,
+      "infrastructureIndex": 81.75,
+      "industryFocus": [
+        "tourism",
+        "agriculture",
+        "renewables"
+      ],
+      "resourceProfile": [
+        "olive_oil",
+        "solar_energy"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_elden_capital",
+      "countryId": "country_elden",
+      "name": "艾尔登公国首府区",
+      "administrativeLevel": 1,
+      "population": 3696000,
+      "regionalGdpGcuBillion": 187.2,
+      "employmentRate": 96.7,
+      "wageIndex": 111.9,
+      "housingCostIndex": 74,
+      "infrastructureIndex": 84.88,
+      "industryFocus": [
+        "private_banking",
+        "insurance"
+      ],
+      "resourceProfile": [
+        "hydropower",
+        "specialty_metals"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_elden_east",
+      "countryId": "country_elden",
+      "name": "艾尔登公国东部区",
+      "administrativeLevel": 1,
+      "population": 2904000,
+      "regionalGdpGcuBillion": 117,
+      "employmentRate": 95.9,
+      "wageIndex": 103.9,
+      "housingCostIndex": 51,
+      "infrastructureIndex": 76.88,
+      "industryFocus": [
+        "private_banking",
+        "insurance"
+      ],
+      "resourceProfile": [
+        "hydropower",
+        "specialty_metals"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_elden_industry",
+      "countryId": "country_elden",
+      "name": "艾尔登公国产业区",
+      "administrativeLevel": 1,
+      "population": 2200000,
+      "regionalGdpGcuBillion": 85.8,
+      "employmentRate": 95.7,
+      "wageIndex": 106.9,
+      "housingCostIndex": 57,
+      "infrastructureIndex": 80.88,
+      "industryFocus": [
+        "private_banking",
+        "insurance",
+        "luxury_goods"
+      ],
+      "resourceProfile": [
+        "hydropower",
+        "specialty_metals"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_southstar_capital",
+      "countryId": "country_southstar",
+      "name": "南星共和国首府区",
+      "administrativeLevel": 1,
+      "population": 24528000,
+      "regionalGdpGcuBillion": 177.6,
+      "employmentRate": 92.8,
+      "wageIndex": 111.7,
+      "housingCostIndex": 72,
+      "infrastructureIndex": 84.63,
+      "industryFocus": [
+        "agriculture",
+        "mining"
+      ],
+      "resourceProfile": [
+        "copper",
+        "lithium"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_southstar_east",
+      "countryId": "country_southstar",
+      "name": "南星共和国东部区",
+      "administrativeLevel": 1,
+      "population": 19272000,
+      "regionalGdpGcuBillion": 111,
+      "employmentRate": 92,
+      "wageIndex": 103.7,
+      "housingCostIndex": 49,
+      "infrastructureIndex": 76.63,
+      "industryFocus": [
+        "agriculture",
+        "mining"
+      ],
+      "resourceProfile": [
+        "copper",
+        "lithium"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_southstar_industry",
+      "countryId": "country_southstar",
+      "name": "南星共和国产业区",
+      "administrativeLevel": 1,
+      "population": 14600000,
+      "regionalGdpGcuBillion": 81.4,
+      "employmentRate": 91.8,
+      "wageIndex": 106.7,
+      "housingCostIndex": 55,
+      "infrastructureIndex": 80.63,
+      "industryFocus": [
+        "agriculture",
+        "mining",
+        "food_processing"
+      ],
+      "resourceProfile": [
+        "copper",
+        "lithium"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_palo_capital",
+      "countryId": "country_palo",
+      "name": "帕洛联邦首府区",
+      "administrativeLevel": 1,
+      "population": 17304000,
+      "regionalGdpGcuBillion": 141.6,
+      "employmentRate": 92.4,
+      "wageIndex": 110.95,
+      "housingCostIndex": 64.5,
+      "infrastructureIndex": 83.69,
+      "industryFocus": [
+        "shipping",
+        "agriculture"
+      ],
+      "resourceProfile": [
+        "soy",
+        "copper"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_palo_east",
+      "countryId": "country_palo",
+      "name": "帕洛联邦东部区",
+      "administrativeLevel": 1,
+      "population": 13596000,
+      "regionalGdpGcuBillion": 88.5,
+      "employmentRate": 91.6,
+      "wageIndex": 102.95,
+      "housingCostIndex": 41.5,
+      "infrastructureIndex": 75.69,
+      "industryFocus": [
+        "shipping",
+        "agriculture"
+      ],
+      "resourceProfile": [
+        "soy",
+        "copper"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_palo_industry",
+      "countryId": "country_palo",
+      "name": "帕洛联邦产业区",
+      "administrativeLevel": 1,
+      "population": 10300000,
+      "regionalGdpGcuBillion": 64.9,
+      "employmentRate": 91.4,
+      "wageIndex": 105.95,
+      "housingCostIndex": 47.5,
+      "infrastructureIndex": 79.69,
+      "industryFocus": [
+        "shipping",
+        "agriculture",
+        "textiles"
+      ],
+      "resourceProfile": [
+        "soy",
+        "copper"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_redplain_capital",
+      "countryId": "country_redplain",
+      "name": "赤原共和国首府区",
+      "administrativeLevel": 1,
+      "population": 10374000,
+      "regionalGdpGcuBillion": 103.2,
+      "employmentRate": 93.7,
+      "wageIndex": 110.15,
+      "housingCostIndex": 56.5,
+      "infrastructureIndex": 82.69,
+      "industryFocus": [
+        "mining",
+        "steel"
+      ],
+      "resourceProfile": [
+        "iron",
+        "copper"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_redplain_east",
+      "countryId": "country_redplain",
+      "name": "赤原共和国东部区",
+      "administrativeLevel": 1,
+      "population": 8151000,
+      "regionalGdpGcuBillion": 64.5,
+      "employmentRate": 92.9,
+      "wageIndex": 102.15,
+      "housingCostIndex": 33.5,
+      "infrastructureIndex": 74.69,
+      "industryFocus": [
+        "mining",
+        "steel"
+      ],
+      "resourceProfile": [
+        "iron",
+        "copper"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_redplain_industry",
+      "countryId": "country_redplain",
+      "name": "赤原共和国产业区",
+      "administrativeLevel": 1,
+      "population": 6175000,
+      "regionalGdpGcuBillion": 47.3,
+      "employmentRate": 92.7,
+      "wageIndex": 105.15,
+      "housingCostIndex": 39.5,
+      "infrastructureIndex": 78.69,
+      "industryFocus": [
+        "mining",
+        "steel",
+        "hydropower"
+      ],
+      "resourceProfile": [
+        "iron",
+        "copper"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_andeya_capital",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟首府区",
+      "administrativeLevel": 1,
+      "population": 7518000,
+      "regionalGdpGcuBillion": 68.16,
+      "employmentRate": 91.8,
+      "wageIndex": 109.42,
+      "housingCostIndex": 49.2,
+      "infrastructureIndex": 81.78,
+      "industryFocus": [
+        "tourism",
+        "mining"
+      ],
+      "resourceProfile": [
+        "silver",
+        "lithium"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_andeya_east",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟东部区",
+      "administrativeLevel": 1,
+      "population": 5907000,
+      "regionalGdpGcuBillion": 42.6,
+      "employmentRate": 91,
+      "wageIndex": 101.42,
+      "housingCostIndex": 26.2,
+      "infrastructureIndex": 73.78,
+      "industryFocus": [
+        "tourism",
+        "mining"
+      ],
+      "resourceProfile": [
+        "silver",
+        "lithium"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_andeya_industry",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟产业区",
+      "administrativeLevel": 1,
+      "population": 4475000,
+      "regionalGdpGcuBillion": 31.24,
+      "employmentRate": 90.8,
+      "wageIndex": 104.42,
+      "housingCostIndex": 32.2,
+      "infrastructureIndex": 77.78,
+      "industryFocus": [
+        "tourism",
+        "mining",
+        "crafts"
+      ],
+      "resourceProfile": [
+        "silver",
+        "lithium"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_palm_capital",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦首府区",
+      "administrativeLevel": 1,
+      "population": 20916000,
+      "regionalGdpGcuBillion": 158.4,
+      "employmentRate": 94.7,
+      "wageIndex": 111.3,
+      "housingCostIndex": 68,
+      "infrastructureIndex": 84.13,
+      "industryFocus": [
+        "port_logistics",
+        "tourism"
+      ],
+      "resourceProfile": [
+        "deepwater_ports",
+        "fishery"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_palm_east",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦东部区",
+      "administrativeLevel": 1,
+      "population": 16434000,
+      "regionalGdpGcuBillion": 99,
+      "employmentRate": 93.9,
+      "wageIndex": 103.3,
+      "housingCostIndex": 45,
+      "infrastructureIndex": 76.13,
+      "industryFocus": [
+        "port_logistics",
+        "tourism"
+      ],
+      "resourceProfile": [
+        "deepwater_ports",
+        "fishery"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_palm_industry",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦产业区",
+      "administrativeLevel": 1,
+      "population": 12450000,
+      "regionalGdpGcuBillion": 72.6,
+      "employmentRate": 93.7,
+      "wageIndex": 106.3,
+      "housingCostIndex": 51,
+      "infrastructureIndex": 80.13,
+      "industryFocus": [
+        "port_logistics",
+        "tourism",
+        "electronics_assembly"
+      ],
+      "resourceProfile": [
+        "deepwater_ports",
+        "fishery"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_haiyao_capital",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国首府区",
+      "administrativeLevel": 1,
+      "population": 9492000,
+      "regionalGdpGcuBillion": 134.4,
+      "employmentRate": 95.9,
+      "wageIndex": 110.8,
+      "housingCostIndex": 63,
+      "infrastructureIndex": 83.5,
+      "industryFocus": [
+        "shipbuilding",
+        "marine_biotech"
+      ],
+      "resourceProfile": [
+        "fishery",
+        "offshore_wind"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_haiyao_east",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国东部区",
+      "administrativeLevel": 1,
+      "population": 7458000,
+      "regionalGdpGcuBillion": 84,
+      "employmentRate": 95.1,
+      "wageIndex": 102.8,
+      "housingCostIndex": 40,
+      "infrastructureIndex": 75.5,
+      "industryFocus": [
+        "shipbuilding",
+        "marine_biotech"
+      ],
+      "resourceProfile": [
+        "fishery",
+        "offshore_wind"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_haiyao_industry",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国产业区",
+      "administrativeLevel": 1,
+      "population": 5650000,
+      "regionalGdpGcuBillion": 61.6,
+      "employmentRate": 94.9,
+      "wageIndex": 105.8,
+      "housingCostIndex": 46,
+      "infrastructureIndex": 79.5,
+      "industryFocus": [
+        "shipbuilding",
+        "marine_biotech",
+        "finance"
+      ],
+      "resourceProfile": [
+        "fishery",
+        "offshore_wind"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_bluereef_capital",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦首府区",
+      "administrativeLevel": 1,
+      "population": 6216000,
+      "regionalGdpGcuBillion": 46.08,
+      "employmentRate": 94,
+      "wageIndex": 108.96,
+      "housingCostIndex": 44.6,
+      "infrastructureIndex": 81.2,
+      "industryFocus": [
+        "fisheries",
+        "tourism"
+      ],
+      "resourceProfile": [
+        "fishery",
+        "coconut"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_bluereef_east",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦东部区",
+      "administrativeLevel": 1,
+      "population": 4884000,
+      "regionalGdpGcuBillion": 28.8,
+      "employmentRate": 93.2,
+      "wageIndex": 100.96,
+      "housingCostIndex": 21.6,
+      "infrastructureIndex": 73.2,
+      "industryFocus": [
+        "fisheries",
+        "tourism"
+      ],
+      "resourceProfile": [
+        "fishery",
+        "coconut"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_bluereef_industry",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦产业区",
+      "administrativeLevel": 1,
+      "population": 3700000,
+      "regionalGdpGcuBillion": 21.12,
+      "employmentRate": 93,
+      "wageIndex": 103.96,
+      "housingCostIndex": 27.6,
+      "infrastructureIndex": 77.2,
+      "industryFocus": [
+        "fisheries",
+        "tourism",
+        "food_processing"
+      ],
+      "resourceProfile": [
+        "fishery",
+        "coconut"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_sailwind_capital",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国首府区",
+      "administrativeLevel": 1,
+      "population": 4746000,
+      "regionalGdpGcuBillion": 90.24,
+      "employmentRate": 96.3,
+      "wageIndex": 109.88,
+      "housingCostIndex": 53.8,
+      "infrastructureIndex": 82.35,
+      "industryFocus": [
+        "shipping",
+        "marine_services"
+      ],
+      "resourceProfile": [
+        "offshore_wind",
+        "deepwater_ports"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_sailwind_east",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国东部区",
+      "administrativeLevel": 1,
+      "population": 3729000,
+      "regionalGdpGcuBillion": 56.4,
+      "employmentRate": 95.5,
+      "wageIndex": 101.88,
+      "housingCostIndex": 30.8,
+      "infrastructureIndex": 74.35,
+      "industryFocus": [
+        "shipping",
+        "marine_services"
+      ],
+      "resourceProfile": [
+        "offshore_wind",
+        "deepwater_ports"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_sailwind_industry",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国产业区",
+      "administrativeLevel": 1,
+      "population": 2825000,
+      "regionalGdpGcuBillion": 41.36,
+      "employmentRate": 95.3,
+      "wageIndex": 104.88,
+      "housingCostIndex": 36.8,
+      "infrastructureIndex": 78.35,
+      "industryFocus": [
+        "shipping",
+        "marine_services",
+        "renewables"
+      ],
+      "resourceProfile": [
+        "offshore_wind",
+        "deepwater_ports"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_dawn_capital",
+      "countryId": "country_dawn",
+      "name": "曙光联邦首府区",
+      "administrativeLevel": 1,
+      "population": 28182000,
+      "regionalGdpGcuBillion": 122.4,
+      "employmentRate": 91.5,
+      "wageIndex": 110.55,
+      "housingCostIndex": 60.5,
+      "infrastructureIndex": 83.19,
+      "industryFocus": [
+        "energy",
+        "agriculture"
+      ],
+      "resourceProfile": [
+        "solar_energy",
+        "natural_gas"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_dawn_east",
+      "countryId": "country_dawn",
+      "name": "曙光联邦东部区",
+      "administrativeLevel": 1,
+      "population": 22143000,
+      "regionalGdpGcuBillion": 76.5,
+      "employmentRate": 90.7,
+      "wageIndex": 102.55,
+      "housingCostIndex": 37.5,
+      "infrastructureIndex": 75.19,
+      "industryFocus": [
+        "energy",
+        "agriculture"
+      ],
+      "resourceProfile": [
+        "solar_energy",
+        "natural_gas"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_dawn_industry",
+      "countryId": "country_dawn",
+      "name": "曙光联邦产业区",
+      "administrativeLevel": 1,
+      "population": 16775000,
+      "regionalGdpGcuBillion": 56.1,
+      "employmentRate": 90.5,
+      "wageIndex": 105.55,
+      "housingCostIndex": 43.5,
+      "infrastructureIndex": 79.19,
+      "industryFocus": [
+        "energy",
+        "agriculture",
+        "construction"
+      ],
+      "resourceProfile": [
+        "solar_energy",
+        "natural_gas"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_kara_capital",
+      "countryId": "country_kara",
+      "name": "卡拉共和国首府区",
+      "administrativeLevel": 1,
+      "population": 14238000,
+      "regionalGdpGcuBillion": 90.24,
+      "employmentRate": 90.4,
+      "wageIndex": 109.88,
+      "housingCostIndex": 53.8,
+      "infrastructureIndex": 82.35,
+      "industryFocus": [
+        "mining",
+        "textiles"
+      ],
+      "resourceProfile": [
+        "gold",
+        "phosphate"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_kara_east",
+      "countryId": "country_kara",
+      "name": "卡拉共和国东部区",
+      "administrativeLevel": 1,
+      "population": 11187000,
+      "regionalGdpGcuBillion": 56.4,
+      "employmentRate": 89.6,
+      "wageIndex": 101.88,
+      "housingCostIndex": 30.8,
+      "infrastructureIndex": 74.35,
+      "industryFocus": [
+        "mining",
+        "textiles"
+      ],
+      "resourceProfile": [
+        "gold",
+        "phosphate"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_kara_industry",
+      "countryId": "country_kara",
+      "name": "卡拉共和国产业区",
+      "administrativeLevel": 1,
+      "population": 8475000,
+      "regionalGdpGcuBillion": 41.36,
+      "employmentRate": 89.4,
+      "wageIndex": 104.88,
+      "housingCostIndex": 36.8,
+      "infrastructureIndex": 78.35,
+      "industryFocus": [
+        "mining",
+        "textiles",
+        "food"
+      ],
+      "resourceProfile": [
+        "gold",
+        "phosphate"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_seren_capital",
+      "countryId": "country_seren",
+      "name": "塞伦共和国首府区",
+      "administrativeLevel": 1,
+      "population": 11508000,
+      "regionalGdpGcuBillion": 78.72,
+      "employmentRate": 93.1,
+      "wageIndex": 109.64,
+      "housingCostIndex": 51.4,
+      "infrastructureIndex": 82.05,
+      "industryFocus": [
+        "agriculture",
+        "digital_services"
+      ],
+      "resourceProfile": [
+        "cocoa",
+        "bauxite"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_seren_east",
+      "countryId": "country_seren",
+      "name": "塞伦共和国东部区",
+      "administrativeLevel": 1,
+      "population": 9042000,
+      "regionalGdpGcuBillion": 49.2,
+      "employmentRate": 92.3,
+      "wageIndex": 101.64,
+      "housingCostIndex": 28.4,
+      "infrastructureIndex": 74.05,
+      "industryFocus": [
+        "agriculture",
+        "digital_services"
+      ],
+      "resourceProfile": [
+        "cocoa",
+        "bauxite"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_seren_industry",
+      "countryId": "country_seren",
+      "name": "塞伦共和国产业区",
+      "administrativeLevel": 1,
+      "population": 6850000,
+      "regionalGdpGcuBillion": 36.08,
+      "employmentRate": 92.1,
+      "wageIndex": 104.64,
+      "housingCostIndex": 34.4,
+      "infrastructureIndex": 78.05,
+      "industryFocus": [
+        "agriculture",
+        "digital_services",
+        "education"
+      ],
+      "resourceProfile": [
+        "cocoa",
+        "bauxite"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_goldfield_capital",
+      "countryId": "country_goldfield",
+      "name": "金原联邦首府区",
+      "administrativeLevel": 1,
+      "population": 8316000,
+      "regionalGdpGcuBillion": 63.36,
+      "employmentRate": 92,
+      "wageIndex": 109.32,
+      "housingCostIndex": 48.2,
+      "infrastructureIndex": 81.65,
+      "industryFocus": [
+        "mining",
+        "metals"
+      ],
+      "resourceProfile": [
+        "gold",
+        "iron"
+      ],
+      "populationShare": 0.42,
+      "gdpShare": 0.48,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_goldfield_east",
+      "countryId": "country_goldfield",
+      "name": "金原联邦东部区",
+      "administrativeLevel": 1,
+      "population": 6534000,
+      "regionalGdpGcuBillion": 39.6,
+      "employmentRate": 91.2,
+      "wageIndex": 101.32,
+      "housingCostIndex": 25.2,
+      "infrastructureIndex": 73.65,
+      "industryFocus": [
+        "mining",
+        "metals"
+      ],
+      "resourceProfile": [
+        "gold",
+        "iron"
+      ],
+      "populationShare": 0.33,
+      "gdpShare": 0.3,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    },
+    {
+      "id": "region_goldfield_industry",
+      "countryId": "country_goldfield",
+      "name": "金原联邦产业区",
+      "administrativeLevel": 1,
+      "population": 4950000,
+      "regionalGdpGcuBillion": 29.04,
+      "employmentRate": 91,
+      "wageIndex": 104.32,
+      "housingCostIndex": 31.2,
+      "infrastructureIndex": 77.65,
+      "industryFocus": [
+        "mining",
+        "metals",
+        "logistics"
+      ],
+      "resourceProfile": [
+        "gold",
+        "iron"
+      ],
+      "populationShare": 0.25,
+      "gdpShare": 0.22,
+      "mapBoundaryRef": null,
+      "contentVersion": 1
+    }
+  ],
+  "cities": [
+    {
+      "id": "city_guangfu",
+      "name": "广府",
+      "countryId": "country_linghai",
+      "regionId": "region_linghai_capital",
+      "currencyId": "currency_lhc",
+      "population": 26722000,
+      "gdpGcuBillion": 358.8,
+      "playable": true,
+      "birthplaceSelectable": true,
+      "simulationLevel": "city_slice",
+      "cityArchetype": "delta_finance_manufacturing",
+      "industries": [
+        "finance",
+        "advanced_manufacturing",
+        "software",
+        "logistics"
+      ],
+      "languages": [
+        "lang_linghai",
+        "lang_common"
+      ],
+      "localCostIndex": 106,
+      "wageIndex": 112,
+      "energyIntensity": 0.82,
+      "importShare": 0.34,
+      "mapProfileId": "map_guangfu",
+      "districts": [
+        {
+          "id": "city_guangfu_district_1",
+          "name": "核心商务区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_guangfu_district_2",
+          "name": "滨水居住区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_guangfu_district_3",
+          "name": "产业创新区",
+          "simulationLevel": "district"
+        }
+      ]
+    },
+    {
+      "id": "city_chenghai_capital",
+      "name": "澄京",
+      "countryId": "country_chenghai",
+      "regionId": "region_chenghai_capital",
+      "currencyId": "currency_chr",
+      "population": 16771000,
+      "gdpGcuBillion": 198.9,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "industrial_port",
+      "industries": [
+        "electronics",
+        "shipbuilding",
+        "chemicals"
+      ],
+      "languages": [
+        "lang_chenghai",
+        "lang_common"
+      ],
+      "localCostIndex": 97.8,
+      "wageIndex": 99.6,
+      "energyIntensity": 0.48,
+      "importShare": 0.39,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_lanyue_capital",
+      "name": "岳川",
+      "countryId": "country_lanyue",
+      "regionId": "region_lanyue_capital",
+      "currencyId": "currency_lyn",
+      "population": 13237000,
+      "gdpGcuBillion": 265.2,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "technology_capital",
+      "industries": [
+        "finance",
+        "biotech",
+        "precision_industry"
+      ],
+      "languages": [
+        "lang_lanyue",
+        "lang_common"
+      ],
+      "localCostIndex": 102,
+      "wageIndex": 104.4,
+      "energyIntensity": 0.22,
+      "importShare": 0.25,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_qinglan_capital",
+      "name": "青原",
+      "countryId": "country_qinglan",
+      "regionId": "region_qinglan_capital",
+      "currencyId": "currency_qlk",
+      "population": 9765000,
+      "gdpGcuBillion": 95.55,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "agri_industry",
+      "industries": [
+        "agriculture",
+        "textiles",
+        "food_processing"
+      ],
+      "languages": [
+        "lang_qinglan",
+        "lang_common"
+      ],
+      "localCostIndex": 91.1,
+      "wageIndex": 92,
+      "energyIntensity": 0.57,
+      "importShare": 0.46,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_lanport",
+      "name": "岚港",
+      "countryId": "country_aster",
+      "regionId": "region_aster_capital",
+      "currencyId": "currency_ast",
+      "population": 23188000,
+      "gdpGcuBillion": 655.2,
+      "playable": true,
+      "birthplaceSelectable": true,
+      "simulationLevel": "city_slice",
+      "cityArchetype": "north_american_finance_technology",
+      "industries": [
+        "finance",
+        "technology",
+        "media",
+        "professional_services"
+      ],
+      "languages": [
+        "lang_aster",
+        "lang_common"
+      ],
+      "localCostIndex": 128,
+      "wageIndex": 138,
+      "energyIntensity": 0.71,
+      "importShare": 0.32,
+      "mapProfileId": "map_lanport",
+      "districts": [
+        {
+          "id": "city_lanport_district_1",
+          "name": "中央金融区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_lanport_district_2",
+          "name": "科技园区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_lanport_district_3",
+          "name": "滨海生活区",
+          "simulationLevel": "district"
+        }
+      ]
+    },
+    {
+      "id": "city_northwind_capital",
+      "name": "诺维尔",
+      "countryId": "country_northwind",
+      "regionId": "region_northwind_capital",
+      "currencyId": "currency_nor",
+      "population": 8866000,
+      "gdpGcuBillion": 163.8,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "green_port",
+      "industries": [
+        "renewables",
+        "shipping",
+        "software"
+      ],
+      "languages": [
+        "lang_northwind",
+        "lang_common"
+      ],
+      "localCostIndex": 95.5,
+      "wageIndex": 97,
+      "energyIntensity": 0.12,
+      "importShare": 0.22,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_granvale_capital",
+      "name": "格兰城",
+      "countryId": "country_granvale",
+      "regionId": "region_granvale_capital",
+      "currencyId": "currency_gvl",
+      "population": 12152000,
+      "gdpGcuBillion": 230.1,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "advanced_industry",
+      "industries": [
+        "automotive",
+        "aerospace",
+        "education"
+      ],
+      "languages": [
+        "lang_granvale",
+        "lang_common"
+      ],
+      "localCostIndex": 99.8,
+      "wageIndex": 101.9,
+      "energyIntensity": 0.29,
+      "importShare": 0.33,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_whitespruce_capital",
+      "name": "松湾",
+      "countryId": "country_whitespruce",
+      "regionId": "region_whitespruce_capital",
+      "currencyId": "currency_bsp",
+      "population": 6014000,
+      "gdpGcuBillion": 81.9,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "resource_and_clean_energy",
+      "industries": [
+        "forestry",
+        "food",
+        "clean_energy"
+      ],
+      "languages": [
+        "lang_whitespruce",
+        "lang_common"
+      ],
+      "localCostIndex": 90.3,
+      "wageIndex": 91,
+      "energyIntensity": 0.09,
+      "importShare": 0.19,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_vesta",
+      "name": "维斯塔",
+      "countryId": "country_vesta",
+      "regionId": "region_vesta_capital",
+      "currencyId": "currency_vsc",
+      "population": 19685000,
+      "gdpGcuBillion": 514.8,
+      "playable": true,
+      "birthplaceSelectable": true,
+      "simulationLevel": "city_slice",
+      "cityArchetype": "western_europe_industry_education",
+      "industries": [
+        "engineering",
+        "design",
+        "education",
+        "pharma"
+      ],
+      "languages": [
+        "lang_vestan",
+        "lang_common"
+      ],
+      "localCostIndex": 118,
+      "wageIndex": 126,
+      "energyIntensity": 0.76,
+      "importShare": 0.3,
+      "mapProfileId": "map_vesta",
+      "districts": [
+        {
+          "id": "city_vesta_district_1",
+          "name": "历史商务区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_vesta_district_2",
+          "name": "大学文化区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_vesta_district_3",
+          "name": "现代工业区",
+          "simulationLevel": "district"
+        }
+      ]
+    },
+    {
+      "id": "city_oren_capital",
+      "name": "奥伦堡",
+      "countryId": "country_oren",
+      "regionId": "region_oren_capital",
+      "currencyId": "currency_orn",
+      "population": 14663000,
+      "gdpGcuBillion": 343.2,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "industrial_hub",
+      "industries": [
+        "chemicals",
+        "automotive",
+        "logistics"
+      ],
+      "languages": [
+        "lang_oren",
+        "lang_common"
+      ],
+      "localCostIndex": 107,
+      "wageIndex": 110.1,
+      "energyIntensity": 0.38,
+      "importShare": 0.35,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_castilia_capital",
+      "name": "卡斯提亚城",
+      "countryId": "country_castilia",
+      "regionId": "region_castilia_capital",
+      "currencyId": "currency_cst",
+      "population": 11036000,
+      "gdpGcuBillion": 179.4,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "tourism_agriculture",
+      "industries": [
+        "tourism",
+        "agriculture",
+        "renewables"
+      ],
+      "languages": [
+        "lang_castilian",
+        "lang_common"
+      ],
+      "localCostIndex": 96.5,
+      "wageIndex": 98.1,
+      "energyIntensity": 0.43,
+      "importShare": 0.41,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_elden_capital",
+      "name": "艾尔登",
+      "countryId": "country_elden",
+      "regionId": "region_elden_capital",
+      "currencyId": "currency_eld",
+      "population": 2728000,
+      "gdpGcuBillion": 152.1,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "financial_services",
+      "industries": [
+        "private_banking",
+        "insurance",
+        "luxury_goods"
+      ],
+      "languages": [
+        "lang_elden",
+        "lang_common"
+      ],
+      "localCostIndex": 94.8,
+      "wageIndex": 96.1,
+      "energyIntensity": 0.14,
+      "importShare": 0.24,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_southstar",
+      "name": "南星城",
+      "countryId": "country_southstar",
+      "regionId": "region_southstar_capital",
+      "currencyId": "currency_snr",
+      "population": 18104000,
+      "gdpGcuBillion": 144.3,
+      "playable": true,
+      "birthplaceSelectable": true,
+      "simulationLevel": "city_slice",
+      "cityArchetype": "latin_america_resources_agriculture",
+      "industries": [
+        "agriculture",
+        "mining",
+        "food_processing",
+        "renewables"
+      ],
+      "languages": [
+        "lang_southstar",
+        "lang_common"
+      ],
+      "localCostIndex": 82,
+      "wageIndex": 79,
+      "energyIntensity": 0.88,
+      "importShare": 0.37,
+      "mapProfileId": "map_southstar",
+      "districts": [
+        {
+          "id": "city_southstar_district_1",
+          "name": "中央市场区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_southstar_district_2",
+          "name": "工业物流区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_southstar_district_3",
+          "name": "山麓居住区",
+          "simulationLevel": "district"
+        }
+      ]
+    },
+    {
+      "id": "city_palo_capital",
+      "name": "帕洛港",
+      "countryId": "country_palo",
+      "regionId": "region_palo_capital",
+      "currencyId": "currency_pal",
+      "population": 12772000,
+      "gdpGcuBillion": 115.05,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "agri_export",
+      "industries": [
+        "shipping",
+        "agriculture",
+        "textiles"
+      ],
+      "languages": [
+        "lang_palo",
+        "lang_common"
+      ],
+      "localCostIndex": 92.4,
+      "wageIndex": 93.4,
+      "energyIntensity": 0.49,
+      "importShare": 0.44,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_redplain_capital",
+      "name": "赤原都",
+      "countryId": "country_redplain",
+      "regionId": "region_redplain_capital",
+      "currencyId": "currency_rpl",
+      "population": 7657000,
+      "gdpGcuBillion": 83.85,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "mining_industry",
+      "industries": [
+        "mining",
+        "steel",
+        "hydropower"
+      ],
+      "languages": [
+        "lang_redplain",
+        "lang_common"
+      ],
+      "localCostIndex": 90.4,
+      "wageIndex": 91.1,
+      "energyIntensity": 0.16,
+      "importShare": 0.26,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_andeya_capital",
+      "name": "安第亚城",
+      "countryId": "country_andeya",
+      "regionId": "region_andeya_capital",
+      "currencyId": "currency_and",
+      "population": 5549000,
+      "gdpGcuBillion": 55.38,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "mountain_trade",
+      "industries": [
+        "tourism",
+        "mining",
+        "crafts"
+      ],
+      "languages": [
+        "lang_andeyan",
+        "lang_common"
+      ],
+      "localCostIndex": 88.5,
+      "wageIndex": 89.1,
+      "energyIntensity": 0.52,
+      "importShare": 0.47,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_new_palm",
+      "name": "新棕榈",
+      "countryId": "country_palm",
+      "regionId": "region_palm_capital",
+      "currencyId": "currency_pld",
+      "population": 15438000,
+      "gdpGcuBillion": 128.7,
+      "playable": true,
+      "birthplaceSelectable": true,
+      "simulationLevel": "city_slice",
+      "cityArchetype": "southeast_asia_trade_tourism",
+      "industries": [
+        "port_logistics",
+        "tourism",
+        "hospitality",
+        "electronics_assembly"
+      ],
+      "languages": [
+        "lang_palm",
+        "lang_common"
+      ],
+      "localCostIndex": 91,
+      "wageIndex": 86,
+      "energyIntensity": 0.93,
+      "importShare": 0.41,
+      "mapProfileId": "map_new_palm",
+      "districts": [
+        {
+          "id": "city_new_palm_district_1",
+          "name": "国际港区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_new_palm_district_2",
+          "name": "旅游商业区",
+          "simulationLevel": "district"
+        },
+        {
+          "id": "city_new_palm_district_3",
+          "name": "滨海居住区",
+          "simulationLevel": "district"
+        }
+      ]
+    },
+    {
+      "id": "city_haiyao_capital",
+      "name": "海曜市",
+      "countryId": "country_haiyao",
+      "regionId": "region_haiyao_capital",
+      "currencyId": "currency_hyo",
+      "population": 7006000,
+      "gdpGcuBillion": 109.2,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "maritime_technology",
+      "industries": [
+        "shipbuilding",
+        "marine_biotech",
+        "finance"
+      ],
+      "languages": [
+        "lang_haiyao",
+        "lang_common"
+      ],
+      "localCostIndex": 92,
+      "wageIndex": 93,
+      "energyIntensity": 0.24,
+      "importShare": 0.29,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_bluereef_capital",
+      "name": "蓝礁城",
+      "countryId": "country_bluereef",
+      "regionId": "region_bluereef_capital",
+      "currencyId": "currency_blr",
+      "population": 4588000,
+      "gdpGcuBillion": 37.44,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "island_tourism",
+      "industries": [
+        "fisheries",
+        "tourism",
+        "food_processing"
+      ],
+      "languages": [
+        "lang_bluereef",
+        "lang_common"
+      ],
+      "localCostIndex": 87.4,
+      "wageIndex": 87.7,
+      "energyIntensity": 0.61,
+      "importShare": 0.52,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_sailwind_capital",
+      "name": "风帆港",
+      "countryId": "country_sailwind",
+      "regionId": "region_sailwind_capital",
+      "currencyId": "currency_sai",
+      "population": 3503000,
+      "gdpGcuBillion": 73.32,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "shipping_services",
+      "industries": [
+        "shipping",
+        "marine_services",
+        "renewables"
+      ],
+      "languages": [
+        "lang_sailwind",
+        "lang_common"
+      ],
+      "localCostIndex": 89.7,
+      "wageIndex": 90.4,
+      "energyIntensity": 0.19,
+      "importShare": 0.23,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_dawn_capital",
+      "name": "曙光城",
+      "countryId": "country_dawn",
+      "regionId": "region_dawn_capital",
+      "currencyId": "currency_dwa",
+      "population": 20801000,
+      "gdpGcuBillion": 99.45,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "energy_infrastructure",
+      "industries": [
+        "energy",
+        "agriculture",
+        "construction"
+      ],
+      "languages": [
+        "lang_dawn",
+        "lang_common"
+      ],
+      "localCostIndex": 91.4,
+      "wageIndex": 92.3,
+      "energyIntensity": 0.23,
+      "importShare": 0.36,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_kara_capital",
+      "name": "卡拉湾",
+      "countryId": "country_kara",
+      "regionId": "region_kara_capital",
+      "currencyId": "currency_kar",
+      "population": 10509000,
+      "gdpGcuBillion": 73.32,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "resource_trade",
+      "industries": [
+        "mining",
+        "textiles",
+        "food"
+      ],
+      "languages": [
+        "lang_kara",
+        "lang_common"
+      ],
+      "localCostIndex": 89.7,
+      "wageIndex": 90.4,
+      "energyIntensity": 0.38,
+      "importShare": 0.49,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_seren_capital",
+      "name": "塞伦都",
+      "countryId": "country_seren",
+      "regionId": "region_seren_capital",
+      "currencyId": "currency_ser",
+      "population": 8494000,
+      "gdpGcuBillion": 63.96,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "agri_digital_services",
+      "industries": [
+        "agriculture",
+        "digital_services",
+        "education"
+      ],
+      "languages": [
+        "lang_seren",
+        "lang_common"
+      ],
+      "localCostIndex": 89.1,
+      "wageIndex": 89.7,
+      "energyIntensity": 0.17,
+      "importShare": 0.28,
+      "mapProfileId": null,
+      "districts": []
+    },
+    {
+      "id": "city_goldfield_capital",
+      "name": "金原城",
+      "countryId": "country_goldfield",
+      "regionId": "region_goldfield_capital",
+      "currencyId": "currency_gfd",
+      "population": 6138000,
+      "gdpGcuBillion": 51.48,
+      "playable": false,
+      "birthplaceSelectable": false,
+      "simulationLevel": "aggregate",
+      "cityArchetype": "mining_logistics",
+      "industries": [
+        "mining",
+        "metals",
+        "logistics"
+      ],
+      "languages": [
+        "lang_goldfield",
+        "lang_common"
+      ],
+      "localCostIndex": 88.3,
+      "wageIndex": 88.8,
+      "energyIntensity": 0.33,
+      "importShare": 0.34,
+      "mapProfileId": null,
+      "districts": []
+    }
+  ],
+  "currencies": [
+    {
+      "id": "currency_lhc",
+      "countryId": "country_linghai",
+      "name": "岭海元",
+      "code": "LHC",
+      "minorUnit": 100,
+      "fxToGcu": 0.82,
+      "monetaryAuthorityId": "authority_country_linghai",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_chr",
+      "countryId": "country_chenghai",
+      "name": "澄海币",
+      "code": "CHR",
+      "minorUnit": 100,
+      "fxToGcu": 0.64,
+      "monetaryAuthorityId": "authority_country_chenghai",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_lyn",
+      "countryId": "country_lanyue",
+      "name": "岚岳券",
+      "code": "LYN",
+      "minorUnit": 100,
+      "fxToGcu": 1.12,
+      "monetaryAuthorityId": "authority_country_lanyue",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_qlk",
+      "countryId": "country_qinglan",
+      "name": "青岚克",
+      "code": "QLK",
+      "minorUnit": 100,
+      "fxToGcu": 0.47,
+      "monetaryAuthorityId": "authority_country_qinglan",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_ast",
+      "countryId": "country_aster",
+      "name": "阿斯特元",
+      "code": "AST",
+      "minorUnit": 100,
+      "fxToGcu": 1.36,
+      "monetaryAuthorityId": "authority_country_aster",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_nor",
+      "countryId": "country_northwind",
+      "name": "诺森克朗",
+      "code": "NOR",
+      "minorUnit": 100,
+      "fxToGcu": 0.93,
+      "monetaryAuthorityId": "authority_country_northwind",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_gvl",
+      "countryId": "country_granvale",
+      "name": "格兰维元",
+      "code": "GVL",
+      "minorUnit": 100,
+      "fxToGcu": 0.76,
+      "monetaryAuthorityId": "authority_country_granvale",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_bsp",
+      "countryId": "country_whitespruce",
+      "name": "白松币",
+      "code": "BSP",
+      "minorUnit": 100,
+      "fxToGcu": 0.58,
+      "monetaryAuthorityId": "authority_country_whitespruce",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_vsc",
+      "countryId": "country_vesta",
+      "name": "维斯塔克朗",
+      "code": "VSC",
+      "minorUnit": 100,
+      "fxToGcu": 1.08,
+      "monetaryAuthorityId": "authority_country_vesta",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_orn",
+      "countryId": "country_oren",
+      "name": "奥伦马克",
+      "code": "ORN",
+      "minorUnit": 100,
+      "fxToGcu": 0.88,
+      "monetaryAuthorityId": "authority_country_oren",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_cst",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚欧",
+      "code": "CST",
+      "minorUnit": 100,
+      "fxToGcu": 0.71,
+      "monetaryAuthorityId": "authority_country_castilia",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_eld",
+      "countryId": "country_elden",
+      "name": "艾尔登弗",
+      "code": "ELD",
+      "minorUnit": 100,
+      "fxToGcu": 1.74,
+      "monetaryAuthorityId": "authority_country_elden",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_snr",
+      "countryId": "country_southstar",
+      "name": "南星雷",
+      "code": "SNR",
+      "minorUnit": 100,
+      "fxToGcu": 0.53,
+      "monetaryAuthorityId": "authority_country_southstar",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_pal",
+      "countryId": "country_palo",
+      "name": "帕洛比索",
+      "code": "PAL",
+      "minorUnit": 100,
+      "fxToGcu": 0.39,
+      "monetaryAuthorityId": "authority_country_palo",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_rpl",
+      "countryId": "country_redplain",
+      "name": "赤原索",
+      "code": "RPL",
+      "minorUnit": 100,
+      "fxToGcu": 0.66,
+      "monetaryAuthorityId": "authority_country_redplain",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_and",
+      "countryId": "country_andeya",
+      "name": "安第亚新索",
+      "code": "AND",
+      "minorUnit": 100,
+      "fxToGcu": 0.44,
+      "monetaryAuthorityId": "authority_country_andeya",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_pld",
+      "countryId": "country_palm",
+      "name": "棕榈盾",
+      "code": "PLD",
+      "minorUnit": 100,
+      "fxToGcu": 0.62,
+      "monetaryAuthorityId": "authority_country_palm",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_hyo",
+      "countryId": "country_haiyao",
+      "name": "海曜元",
+      "code": "HYO",
+      "minorUnit": 100,
+      "fxToGcu": 0.91,
+      "monetaryAuthorityId": "authority_country_haiyao",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_blr",
+      "countryId": "country_bluereef",
+      "name": "蓝礁卢",
+      "code": "BLR",
+      "minorUnit": 100,
+      "fxToGcu": 0.35,
+      "monetaryAuthorityId": "authority_country_bluereef",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_sai",
+      "countryId": "country_sailwind",
+      "name": "风帆币",
+      "code": "SAI",
+      "minorUnit": 100,
+      "fxToGcu": 1.21,
+      "monetaryAuthorityId": "authority_country_sailwind",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_dwa",
+      "countryId": "country_dawn",
+      "name": "曙光第纳",
+      "code": "DWA",
+      "minorUnit": 100,
+      "fxToGcu": 0.27,
+      "monetaryAuthorityId": "authority_country_dawn",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_kar",
+      "countryId": "country_kara",
+      "name": "卡拉镑",
+      "code": "KAR",
+      "minorUnit": 100,
+      "fxToGcu": 0.49,
+      "monetaryAuthorityId": "authority_country_kara",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_ser",
+      "countryId": "country_seren",
+      "name": "塞伦先令",
+      "code": "SER",
+      "minorUnit": 100,
+      "fxToGcu": 0.73,
+      "monetaryAuthorityId": "authority_country_seren",
+      "policyRuleSet": "fx-macro-v1"
+    },
+    {
+      "id": "currency_gfd",
+      "countryId": "country_goldfield",
+      "name": "金原元",
+      "code": "GFD",
+      "minorUnit": 100,
+      "fxToGcu": 0.57,
+      "monetaryAuthorityId": "authority_country_goldfield",
+      "policyRuleSet": "fx-macro-v1"
+    }
+  ],
+  "markets": [
+    {
+      "id": "market_energy",
+      "type": "energy",
+      "name": "综合能源",
+      "unit": "GCU/energy_unit",
+      "basePriceGcu": 1.25,
+      "supplyUnits": 980000,
+      "demandUnits": 1010000,
+      "inventoryUnits": 180000,
+      "targetInventoryUnits": 220000,
+      "volatility": 0.012
+    },
+    {
+      "id": "market_food",
+      "type": "food",
+      "name": "基础粮食",
+      "unit": "GCU/tonne",
+      "basePriceGcu": 210,
+      "supplyUnits": 740000,
+      "demandUnits": 725000,
+      "inventoryUnits": 145000,
+      "targetInventoryUnits": 130000,
+      "volatility": 0.009
+    },
+    {
+      "id": "market_raw_materials",
+      "type": "raw_materials",
+      "name": "工业原材料",
+      "unit": "GCU/tonne",
+      "basePriceGcu": 480,
+      "supplyUnits": 520000,
+      "demandUnits": 548000,
+      "inventoryUnits": 95000,
+      "targetInventoryUnits": 115000,
+      "volatility": 0.014
+    },
+    {
+      "id": "market_freight",
+      "type": "freight",
+      "name": "国际综合运价",
+      "unit": "GCU/container",
+      "basePriceGcu": 920,
+      "supplyUnits": 24000,
+      "demandUnits": 25200,
+      "inventoryUnits": 4500,
+      "targetInventoryUnits": 5000,
+      "volatility": 0.018
+    },
+    {
+      "id": "market_electronics",
+      "type": "industrial_goods",
+      "name": "电子设备",
+      "unit": "GCU/unit",
+      "basePriceGcu": 340,
+      "supplyUnits": 310000,
+      "demandUnits": 298000,
+      "inventoryUnits": 62000,
+      "targetInventoryUnits": 58000,
+      "volatility": 0.011
+    }
+  ],
+  "tradeFlows": [
+    {
+      "id": "trade_linghai_aster_electronics",
+      "exporterCountryId": "country_linghai",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_electronics",
+      "quantityUnits": 48000,
+      "settlementCurrencyId": "currency_lhc",
+      "tariffBps": 250,
+      "freightIndex": 1
+    },
+    {
+      "id": "trade_palm_linghai_food",
+      "exporterCountryId": "country_palm",
+      "importerCountryId": "country_linghai",
+      "commodityMarketId": "market_food",
+      "quantityUnits": 36000,
+      "settlementCurrencyId": "currency_pld",
+      "tariffBps": 100,
+      "freightIndex": 1.1
+    },
+    {
+      "id": "trade_vesta_aster_machinery",
+      "exporterCountryId": "country_vesta",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_raw_materials",
+      "quantityUnits": 22000,
+      "settlementCurrencyId": "currency_vsc",
+      "tariffBps": 180,
+      "freightIndex": 0.9
+    },
+    {
+      "id": "trade_southstar_linghai_metals",
+      "exporterCountryId": "country_southstar",
+      "importerCountryId": "country_linghai",
+      "commodityMarketId": "market_raw_materials",
+      "quantityUnits": 41000,
+      "settlementCurrencyId": "currency_snr",
+      "tariffBps": 320,
+      "freightIndex": 1.2
+    },
+    {
+      "id": "trade_dawn_aster_energy",
+      "exporterCountryId": "country_dawn",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_energy",
+      "quantityUnits": 53000,
+      "settlementCurrencyId": "currency_dwa",
+      "tariffBps": 200,
+      "freightIndex": 1.3
+    },
+    {
+      "id": "trade_northwind_vesta_energy",
+      "exporterCountryId": "country_northwind",
+      "importerCountryId": "country_vesta",
+      "commodityMarketId": "market_energy",
+      "quantityUnits": 27000,
+      "settlementCurrencyId": "currency_nor",
+      "tariffBps": 80,
+      "freightIndex": 0.7
+    },
+    {
+      "id": "trade_haiyao_palm_electronics",
+      "exporterCountryId": "country_haiyao",
+      "importerCountryId": "country_palm",
+      "commodityMarketId": "market_electronics",
+      "quantityUnits": 18000,
+      "settlementCurrencyId": "currency_hyo",
+      "tariffBps": 120,
+      "freightIndex": 0.8
+    },
+    {
+      "id": "trade_redplain_aster_raw",
+      "exporterCountryId": "country_redplain",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_raw_materials",
+      "quantityUnits": 31000,
+      "settlementCurrencyId": "currency_rpl",
+      "tariffBps": 220,
+      "freightIndex": 1.1
+    }
+  ]
+}
