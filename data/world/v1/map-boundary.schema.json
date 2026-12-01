@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SANTA fictional world map boundary feature",
+  "type": "object",
+  "required": [
+    "featureId",
+    "featureType",
+    "geometryType",
+    "coordinates",
+    "coordinateReferenceSystem",
+    "worldId",
+    "countryId",
+    "contentVersion",
+    "approvalStatus"
+  ],
+  "properties": {
+    "featureId": {
+      "type": "string"
+    },
+    "featureType": {
+      "enum": [
+        "continent",
+        "country",
+        "region",
+        "city",
+        "district",
+        "road",
+        "waterway",
+        "poi"
+      ]
+    },
+    "geometryType": {
+      "enum": [
+        "Polygon",
+        "MultiPolygon",
+        "LineString",
+        "MultiLineString",
+        "Point",
+        "MultiPoint"
+      ]
+    },
+    "coordinates": {
+      "type": "array"
+    },
+    "coordinateReferenceSystem": {
+      "const": "SANTA_LOCAL_METRIC_GRID_V1"
+    },
+    "worldId": {
+      "type": "string"
+    },
+    "countryId": {
+      "type": "string"
+    },
+    "regionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cityId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contentVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sourceDatasetRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "licenseId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "commercialUseVerified": {
+      "type": "boolean"
+    },
+    "modificationRightsVerified": {
+      "type": "boolean"
+    },
+    "redistributionRightsVerified": {
+      "type": "boolean"
+    },
+    "approvalStatus": {
+      "enum": [
+        "draft",
+        "pending_review",
+        "approved",
+        "blocked_pending_license",
+        "rejected"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
