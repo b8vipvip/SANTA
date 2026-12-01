@@ -17,9 +17,9 @@
 - 角色、车辆和建筑采用 LOD、对象池、GPU Instancing 和可见性管理。
 - 远距离 NPC 只使用服务端/本地聚合状态，不创建大量实时 Actor。
 
-仓库已新增 `client-unity/` Unity 6.3 项目骨架、Android bootstrap、出生地目录/角色创建 API 客户端、五城灰盒场景生成器和 Android AAB 构建菜单。Unity 编辑器与 Android 设备尚未在 CI 中执行，不能把脚本已提交等同于已生成可发布 APK/AAB。
+仓库已新增 `client-unity/` Unity 6.3 项目骨架、Android bootstrap、账户认证控制器、出生地目录/角色创建 API 客户端、五城灰盒场景生成器和 Android AAB 构建菜单。Unity 编辑器与 Android 设备尚未在 CI 中执行，不能把脚本已提交等同于已生成可发布 APK/AAB。
 
-API 已支持账户注册/登录、opaque session token、刷新轮换、登出和账户隔离。设置 `DATABASE_URL` 后账户、角色、钱包和企业由 PostgreSQL repository 持久化；未设置时仅允许 loopback 内存开发模式。全球 world tick 尚未接入持久化 Worker，health endpoint 因此仍报告 `productionReady=false`。
+API 已支持账户注册/登录、opaque session token、刷新轮换、登出和账户隔离。Unity 客户端现已接入注册/登录/登出、账户查询、角色列表和受保护的角色创建，并在 401 时尝试刷新 session 后重试。当前 token 仅保存在进程内存中；Android Keystore 持久化仍待实现。设置 `DATABASE_URL` 后账户、角色、钱包和企业由 PostgreSQL repository 持久化；未设置时仅允许 loopback 内存开发模式。全球 world tick 已接入带租约和 fencing token 的持久化 Worker；health endpoint 仍报告 `productionReady=false`，因为备份恢复、监控、安全审计和真实多人压测尚未完成。
 
 ## 2. Android 目标档位（项目预算，尚未实机验证）
 

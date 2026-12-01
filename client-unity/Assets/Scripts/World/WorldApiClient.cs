@@ -12,6 +12,68 @@ namespace Santa.Client.World
         [SerializeField] private string worldId = "santa-world-v1";
         [SerializeField] private int timeoutSeconds = 15;
 
+        // Session tokens are intentionally memory-only until Android Keystore storage is integrated.
+        private string sessionToken;
+        public bool IsAuthenticated => !string.IsNullOrWhiteSpace(sessionToken);
+        public string SessionExpiresAt { get; private set; }
+
+        public void Register(string email, string password, Action<AccountSessionEnvelope> onSuccess, Action<string> onError)
+        {
+            var payload = new AccountCredentialsRequest { email = email, password = password };
+            StartCoroutine(PostJson("/v1/auth/register", JsonUtility.ToJson(payload), null,
+                json => CompleteAuthentication(json, onSuccess, onError), onError, false));
+        }
+
+        public void Login(string email, string password, Action<AccountSessionEnvelope> onSuccess, Action<string> onError)
+        {
+            var payload = new AccountCredentialsRequest { email = email, password = password };
+            StartCoroutine(PostJson("/v1/auth/login", JsonUtility.ToJson(payload), null,
+                json => CompleteAuthentication(json, onSuccess, onError), onError, false));
+        }
+
+        public void RefreshSession(Action<SessionSnapshot> onSuccess, Action<string> onError)
+        {
+            if (!IsAuthenticated) { onError?.Invoke("No active session to refresh."); return; }
+            StartCoroutine(RefreshSessionRoutine(onSuccess, onError));
+        }
+
+        public void Logout(Action onSuccess, Action<string> onError)
+        {
+            if (!IsAuthenticated) { onSuccess?.Invoke(); return; }
+            StartCoroutine(PostJson("/v1/auth/logout", "{}", null, _ =>
+            {
+                ClearSession();
+                onSuccess?.Invoke();
+            }, onError));
+        }
+
+        public void GetCurrentAccount(Action<AccountSnapshot> onSuccess, Action<string> onError)
+        {
+            StartCoroutine(GetJson("/v1/auth/me", json =>
+            {
+                try
+                {
+                    var response = JsonUtility.FromJson<AccountEnvelope>(json);
+                    if (response == null || response.account == null) throw new InvalidOperationException("Account response is empty.");
+                    onSuccess?.Invoke(response.account);
+                }
+                catch (Exception exception) { onError?.Invoke("Account response parse failed: " + exception.Message); }
+            }, onError));
+        }
+
+        public void GetCharacters(Action<CharacterListResponse> onSuccess, Action<string> onError)
+        {
+            StartCoroutine(GetJson("/v1/characters", json =>
+            {
+                try
+                {
+                    var response = JsonUtility.FromJson<CharacterListResponse>(json);
+                    onSuccess?.Invoke(response ?? new CharacterListResponse());
+                }
+                catch (Exception exception) { onError?.Invoke("Character list parse failed: " + exception.Message); }
+            }, onError));
+        }
+
         public void GetBirthplaces(Action<BirthplaceOption[]> onSuccess, Action<string> onError)
         {
             StartCoroutine(GetJson("/v1/worlds/" + worldId + "/birthplaces", json =>
@@ -43,9 +105,9 @@ namespace Santa.Client.World
             }, onError));
         }
 
-        public void CreateCharacter(CharacterCreateRequest payload, string idempotencyKey,
-            Action<CharacterEnvelope> onSuccess, Action<string> onError)
+        public void CreateCharacter(CharacterCreateRequest payload, string idempotencyKey, Action<CharacterEnvelope> onSuccess, Action<string> onError)
         {
+            if (!IsAuthenticated) { onError?.Invoke("Sign in or register before creating a character."); return; }
             StartCoroutine(PostJson("/v1/characters", JsonUtility.ToJson(payload), idempotencyKey, json =>
             {
                 try { onSuccess?.Invoke(JsonUtility.FromJson<CharacterEnvelope>(json)); }
@@ -53,23 +115,91 @@ namespace Santa.Client.World
             }, onError));
         }
 
-        private IEnumerator GetJson(string path, Action<string> onSuccess, Action<string> onError)
+        private void CompleteAuthentication(string json, Action<AccountSessionEnvelope> onSuccess, Action<string> onError)
+        {
+            try
+            {
+                var response = JsonUtility.FromJson<AccountSessionEnvelope>(json);
+                if (response == null || response.session == null || string.IsNullOrWhiteSpace(response.session.token))
+                    throw new InvalidOperationException("Authentication response did not contain a session token.");
+                ApplySession(response.session);
+                onSuccess?.Invoke(response);
+            }
+            catch (Exception exception) { onError?.Invoke("Authentication response parse failed: " + exception.Message); }
+        }
+
+        private void ApplySession(SessionSnapshot session)
+        {
+            sessionToken = session.token;
+            SessionExpiresAt = session.expiresAt;
+        }
+
+        private void ClearSession()
+        {
+            sessionToken = null;
+            SessionExpiresAt = null;
+        }
+
+        private IEnumerator RefreshSessionRoutine(Action<SessionSnapshot> onSuccess, Action<string> onError)
+        {
+            if (!IsAuthenticated) { onError?.Invoke("No active session to refresh."); yield break; }
+            using (var request = new UnityWebRequest(baseUrl.TrimEnd('/') + "/v1/auth/refresh", "POST"))
+            {
+                request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("{}"));
+                request.downloadHandler = new DownloadHandlerBuffer();
+                request.timeout = timeoutSeconds;
+                request.SetRequestHeader("Content-Type", "application/json");
+                request.SetRequestHeader("Authorization", "Bearer " + sessionToken);
+                yield return request.SendWebRequest();
+                if (request.result != UnityWebRequest.Result.Success)
+                {
+                    var message = request.error + " (" + request.responseCode + "): " + request.downloadHandler.text;
+                    ClearSession();
+                    onError?.Invoke(message);
+                    yield break;
+                }
+                try
+                {
+                    var response = JsonUtility.FromJson<SessionEnvelope>(request.downloadHandler.text);
+                    if (response == null || response.session == null || string.IsNullOrWhiteSpace(response.session.token))
+                        throw new InvalidOperationException("Refresh response did not contain a session token.");
+                    ApplySession(response.session);
+                    onSuccess?.Invoke(response.session);
+                }
+                catch (Exception exception)
+                {
+                    ClearSession();
+                    onError?.Invoke("Session refresh parse failed: " + exception.Message);
+                }
+            }
+        }
+
+        private IEnumerator GetJson(string path, Action<string> onSuccess, Action<string> onError, bool allowRefresh = true)
         {
             using (var request = UnityWebRequest.Get(baseUrl.TrimEnd('/') + path))
             {
                 request.timeout = timeoutSeconds;
+                if (IsAuthenticated) request.SetRequestHeader("Authorization", "Bearer " + sessionToken);
                 yield return request.SendWebRequest();
+                if (request.responseCode == 401 && allowRefresh && IsAuthenticated)
+                {
+                    var refreshed = false;
+                    string refreshError = null;
+                    yield return RefreshSessionRoutine(_ => refreshed = true, message => refreshError = message);
+                    if (refreshed) { yield return GetJson(path, onSuccess, onError, false); yield break; }
+                    onError?.Invoke("Session expired. Please sign in again. " + refreshError);
+                    yield break;
+                }
                 if (request.result != UnityWebRequest.Result.Success)
                 {
-                    onError?.Invoke(request.error + " (" + request.responseCode + ")");
+                    onError?.Invoke(request.error + " (" + request.responseCode + "): " + request.downloadHandler.text);
                     yield break;
                 }
                 onSuccess?.Invoke(request.downloadHandler.text);
             }
         }
 
-        private IEnumerator PostJson(string path, string json, string idempotencyKey,
-            Action<string> onSuccess, Action<string> onError)
+        private IEnumerator PostJson(string path, string json, string idempotencyKey, Action<string> onSuccess, Action<string> onError, bool allowRefresh = true)
         {
             using (var request = new UnityWebRequest(baseUrl.TrimEnd('/') + path, "POST"))
             {
@@ -77,9 +207,18 @@ namespace Santa.Client.World
                 request.downloadHandler = new DownloadHandlerBuffer();
                 request.timeout = timeoutSeconds;
                 request.SetRequestHeader("Content-Type", "application/json");
-                if (!string.IsNullOrWhiteSpace(idempotencyKey))
-                    request.SetRequestHeader("Idempotency-Key", idempotencyKey);
+                if (!string.IsNullOrWhiteSpace(idempotencyKey)) request.SetRequestHeader("Idempotency-Key", idempotencyKey);
+                if (IsAuthenticated) request.SetRequestHeader("Authorization", "Bearer " + sessionToken);
                 yield return request.SendWebRequest();
+                if (request.responseCode == 401 && allowRefresh && IsAuthenticated)
+                {
+                    var refreshed = false;
+                    string refreshError = null;
+                    yield return RefreshSessionRoutine(_ => refreshed = true, message => refreshError = message);
+                    if (refreshed) { yield return PostJson(path, json, idempotencyKey, onSuccess, onError, false); yield break; }
+                    onError?.Invoke("Session expired. Please sign in again. " + refreshError);
+                    yield break;
+                }
                 if (request.result != UnityWebRequest.Result.Success)
                 {
                     onError?.Invoke(request.error + " (" + request.responseCode + "): " + request.downloadHandler.text);

@@ -26,13 +26,15 @@ The Android manifest currently allows cleartext HTTP only to simplify local deve
 
 Implemented:
 - Android bootstrap and device capability logging.
-- Birthplace catalog, character preview/create API client.
-- Downloadable city blockout API DTOs.
+- Account registration/login/logout, account lookup, character listing and authenticated character creation.
+- Bearer session handling with automatic refresh/retry after an expired session.
+- Birthplace catalog, character preview/create API client and downloadable city blockout DTOs.
 - Five procedural greybox scene generation.
 
 Not yet implemented:
 - Final five-city art, buildings/interiors, player controller and animation.
 - Complete character creation UI and gameplay HUD.
-- Production authentication, secure session/token handling and HTTPS-only manifest.
-- Persistent API/database integration, live multiplayer synchronization and anti-cheat.
+- Android Keystore-backed token persistence across app restarts; the current session token is memory-only and users must sign in again after a process restart.
+- HTTPS-only production manifest and certificate/pinning policy.
+- Persistent live multiplayer synchronization and anti-cheat.
 - Device compatibility certification and real Android profiling.

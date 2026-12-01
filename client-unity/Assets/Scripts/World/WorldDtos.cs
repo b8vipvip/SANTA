@@ -3,6 +3,27 @@ using System;
 namespace Santa.Client.World
 {
     [Serializable]
+    public sealed class AccountCredentialsRequest { public string email; public string password; }
+
+    [Serializable]
+    public sealed class AccountSnapshot { public string accountId; public string email; }
+
+    [Serializable]
+    public sealed class SessionSnapshot { public string token; public string expiresAt; public string sessionId; }
+
+    [Serializable]
+    public sealed class AccountSessionEnvelope { public AccountSnapshot account; public SessionSnapshot session; }
+
+    [Serializable]
+    public sealed class SessionEnvelope { public SessionSnapshot session; }
+
+    [Serializable]
+    public sealed class AccountEnvelope { public AccountSnapshot account; }
+
+    [Serializable]
+    public sealed class CharacterListResponse { public CharacterSnapshot[] items; }
+
+    [Serializable]
     public sealed class BirthplaceCatalogResponse { public BirthplaceOption[] items; }
 
     [Serializable]
