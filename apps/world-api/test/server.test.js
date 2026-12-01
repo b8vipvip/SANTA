@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createApiServer} from "../src/server.js";
+
+async function withServer(run){
+ const server=createApiServer();
+ await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
+ const address=server.address(),base="http://127.0.0.1:"+address.port;
+ try{await run(base);}
+ finally{await new Promise(resolve=>server.close(resolve));}
+}
+async function call(base,path,{method="GET",body,token,key}={}){
+ const headers={};if(body!==undefined)headers["content-type"]="application/json";
+ if(token)headers.authorization="Bearer "+token;if(key)headers["idempotency-key"]=key;
+ const response=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+ return {status:response.status,data:await response.json()};
+}
+async function register(base,email="player@example.test"){
+ const r=await call(base,"/v1/auth/register",{method:"POST",body:{email,password:"a-very-long-test-password-2026"}});
+ assert.equal(r.status,201,JSON.stringify(r.data));return r.data;
+}
+function characterBody(name="First Character",age=18){
+ return {birthplaceCityId:"city_guangfu",age,displayName:name,backgroundId:"secondary_graduate"};
+}
+test("account sessions, role ownership and idempotent character creation",async()=>{
+ await withServer(async base=>{
+  assert.equal((await call(base,"/v1/characters")).status,401);
+  const first=await register(base),token=first.session.token;
+  assert.equal((await call(base,"/v1/auth/me",{token})).status,200);
+  const input=characterBody();
+  const created=await call(base,"/v1/characters",{method:"POST",token,key:"character-create-0001",body:input});
+  assert.equal(created.status,201,JSON.stringify(created.data));
+  const characterId=created.data.character.characterId;
+  const replay=await call(base,"/v1/characters",{method:"POST",token,key:"character-create-0001",body:input});
+  assert.equal(replay.status,201);assert.equal(replay.data.character.characterId,characterId);
+  const conflict=await call(base,"/v1/characters",{method:"POST",token,key:"character-create-0001",body:characterBody("Changed")});
+  assert.equal(conflict.status,409);
+  assert.equal((await call(base,"/v1/characters/"+characterId,{token})).data.character.characterId,characterId);
+  const second=await register(base,"second-player@example.test");
+  assert.equal((await call(base,"/v1/characters/"+characterId,{token:second.session.token})).status,404);
+  const refresh=await call(base,"/v1/auth/refresh",{method:"POST",token});
+  assert.equal(refresh.status,200);
+  assert.equal((await call(base,"/v1/auth/me",{token})).status,401);
+  assert.equal((await call(base,"/v1/auth/me",{token:refresh.data.session.token})).status,200);
+  assert.equal((await call(base,"/v1/auth/logout",{method:"POST",token:refresh.data.session.token})).status,200);
+  assert.equal((await call(base,"/v1/auth/me",{token:refresh.data.session.token})).status,401);
+ });
+});
+test("adult-only characters and five permanent character slots",async()=>{
+ await withServer(async base=>{
+  const account=await register(base,"slots@example.test"),token=account.session.token;
+  const minor=await call(base,"/v1/characters/preview",{method:"POST",body:characterBody("Minor",17)});
+  assert.equal(minor.status,400);
+  for(let i=1;i<=5;i++){
+   const created=await call(base,"/v1/characters",{method:"POST",token,key:"slot-create-"+String(i).padStart(4,"0"),body:characterBody("Slot "+i)});
+   assert.equal(created.status,201,JSON.stringify(created.data));
+  }
+  const sixth=await call(base,"/v1/characters",{method:"POST",token,key:"slot-create-0006",body:characterBody("Slot 6")});
+  assert.equal(sixth.status,409);
+  assert.equal((await call(base,"/v1/characters",{token})).data.items.length,5);
+ });
+});
+test("business license, startup capital, inventory and sales are account-scoped",async()=>{
+ await withServer(async base=>{
+  const account=await register(base,"business-owner@example.test"),token=account.session.token;
+  const created=await call(base,"/v1/characters",{method:"POST",token,key:"business-char-0001",body:characterBody("Shop Owner")});
+  assert.equal(created.status,201);
+  const characterId=created.data.character.characterId;
+  const license=await call(base,"/v1/characters/"+characterId+"/businesses/license",{method:"POST",token,key:"business-license-01",body:{businessTypeId:"market_stall"}});
+  assert.equal(license.status,200,JSON.stringify(license.data));
+  const launched=await call(base,"/v1/characters/"+characterId+"/businesses",{method:"POST",token,key:"business-launch-001",body:{cityId:"city_guangfu",businessTypeId:"market_stall",businessId:"business_test_market"}});
+  assert.equal(launched.status,201,JSON.stringify(launched.data));
+  const sold=await call(base,"/v1/businesses/business_test_market/sell",{method:"POST",token,key:"business-sale-0001",body:{units:5}});
+  assert.equal(sold.status,200,JSON.stringify(sold.data));
+  const stored=await call(base,"/v1/businesses/business_test_market",{token});
+  assert.equal(stored.status,200);assert.equal(stored.data.business.inventoryUnits,55);
+  const other=await register(base,"other-owner@example.test");
+  assert.equal((await call(base,"/v1/businesses/business_test_market",{token:other.session.token})).status,404);
+ });
+});

@@ -6,7 +6,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "test": "node --test packages/world-core/test/*.test.js",
+    "test": "node --test packages/world-core/test/*.test.js apps/world-api/test/*.test.js",
     "validate:seed": "node packages/world-core/src/validate-seed.js",
     "start:api": "node apps/world-api/src/server.js",
     "import:city-geojson": "node tools/gis/import-city-geojson.js",

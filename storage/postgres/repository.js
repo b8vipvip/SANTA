@@ -4,7 +4,7 @@ function fail(message,statusCode=400){return Object.assign(new Error(message),{s
 function assertAccount(accountId){if(typeof accountId!=="string"||!/^[0-9a-f-]{36}$/i.test(accountId))throw fail("valid accountId is required");}
 function assertIdempotency(key,scope,hash){if(typeof key!=="string"||key.length<8||key.length>128||typeof scope!=="string"||!scope||typeof hash!=="string"||!/^[0-9a-f]{64}$/i.test(hash))throw fail("valid idempotency key, scope and SHA-256 request hash are required");}
 export class PostgresRepository{
- constructor(pool){this.pool=pool;}
+ constructor(pool){this.pool=pool;this.isPersistent=true;}
  static async connect({connectionString=process.env.DATABASE_URL,max=20,applicationName="santa-world"}={}){
   if(!connectionString)throw new Error("DATABASE_URL is required for PostgreSQL storage");
   const {Pool}=await import("pg"),pool=new Pool({connectionString,max,application_name:applicationName,statement_timeout:15000,idle_in_transaction_session_timeout:15000});
@@ -46,7 +46,7 @@ export class PostgresRepository{
   await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response:result});return {replayed:false,status,response:result};
  });}
  async saveBusiness({accountId,business}){assertAccount(accountId);const r=await this.pool.query("INSERT INTO businesses(business_id,account_id,owner_character_id,city_id,country_id,currency_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(business_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state,version=businesses.version+1,updated_at=NOW() WHERE businesses.account_id=EXCLUDED.account_id RETURNING business_id,version",[business.businessId,accountId,business.ownerCharacterId,business.cityId,business.countryId,business.currencyId,business.status,JSON.stringify(business)]);if(!r.rowCount)throw fail("business ownership conflict",409);return r.rows[0];}
- async getBusiness(accountId,businessId){assertAccount(accountId);const r=await this.pool.query("SELECT state,version FROM businesses WHERE account_id=$1 AND business_id=$2",[accountId,businessId]);return r.rows[0]??null;}
+ async getBusiness(accountId,businessId){assertAccount(accountId);const r=await this.pool.query("SELECT state FROM businesses WHERE account_id=$1 AND business_id=$2",[accountId,businessId]);return r.rows[0]?.state??null;}\n async listBusinesses(accountId,characterId){assertAccount(accountId);const r=await this.pool.query("SELECT state FROM businesses WHERE account_id=$1 AND ($2::text IS NULL OR owner_character_id=$2) ORDER BY created_at",[accountId,characterId??null]);return r.rows.map(x=>x.state);}
  async acquireWorldLease(worldId,ownerId,leaseSeconds=30){
   if(!worldId||!ownerId||!Number.isInteger(leaseSeconds)||leaseSeconds<5||leaseSeconds>120)throw fail("invalid world lease request");
   const r=await this.pool.query("INSERT INTO world_leases(world_id,owner_id,lease_until,fencing_token) VALUES($1,$2,NOW()+($3 * INTERVAL '1 second'),1) ON CONFLICT(world_id) DO UPDATE SET owner_id=EXCLUDED.owner_id,lease_until=EXCLUDED.lease_until,fencing_token=world_leases.fencing_token+1 WHERE world_leases.lease_until<NOW() OR world_leases.owner_id=EXCLUDED.owner_id RETURNING owner_id,lease_until,fencing_token",[worldId,ownerId,leaseSeconds]);
