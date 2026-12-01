@@ -13,6 +13,8 @@ const roster=read("client-unity/Assets/Scripts/World/CharacterRosterController.c
 const worldEntry=read("client-unity/Assets/Scripts/World/CityWorldEntryController.cs");
 const mobileController=read("client-unity/Assets/Scripts/World/MobileThirdPersonController.cs");
 const sceneBuilder=read("client-unity/Assets/Scripts/World/CityBlockoutSceneBuilder.cs");
+const startupUi=read("client-unity/Assets/Scripts/Bootstrap/SantaMobileStartupUI.cs");
+const sceneGenerator=read("client-unity/Assets/Editor/CityBlockoutSceneGenerator.cs");
 const secureManifest=read("client-unity/Assets/Plugins/Android/AndroidManifest.xml");
 
 test("Unity client exposes authenticated account lifecycle and protected character access",()=>{
@@ -43,6 +45,11 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(mobileController,/CharacterController/);
  assert.match(sceneBuilder,/public bool Build\(CityBlockout city\)/);
  assert.match(sceneBuilder,/localPosition/);
+ assert.match(startupUi,/OnGUI\(\)/);
+ assert.match(startupUi,/authController\?\.Login/);
+ assert.match(startupUi,/birthplaceController\.CreateAdultCharacter/);
+ assert.match(sceneGenerator,/AddComponent<SantaMobileStartupUI>/);
+ assert.match(sceneGenerator,/SetReference\(worldEntryController/);
  assert.match(secureManifest,/allowBackup="false"/);
  assert.doesNotMatch(apiClient,/PlayerPrefs/,"session tokens must not be stored in plaintext PlayerPrefs");
 });
