@@ -3,7 +3,7 @@
 - 项目：SANTA
 - 文档类型：领域模型与 API 契约草案
 - 状态：现代平行世界基线，字段和协议待实现时细化
-- 版本：3.2（全球世界模拟；首发城市广府）
+- 版本：3.3（全球世界模拟；首发五城；成年角色）
 
 本文档定义多人服务器与单机运行时共享的领域概念。它不是最终数据库 DDL/OpenAPI；实现时必须补充字段类型、索引、权限、分区、错误码和迁移策略。
 
@@ -81,7 +81,10 @@
 - save_id（单机适用）
 - display_name
 - gender_presentation
-- age_at_creation（不可变整数）
+- age_at_creation（不可变整数；首期 18–75 岁）
+- birthplace_city_id、birthplace_country_id、citizenship_country_id、current_city_id、current_country_id
+- work_authorization_country_ids、native_language_ids、education_level、education_records
+- skills、certificates、course_enrollments、business_licenses
 - appearance_profile_id
 - asset_id
 - character_state
