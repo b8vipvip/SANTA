@@ -29,10 +29,12 @@ Implemented:
 - Account registration/login/logout, account lookup, character listing and authenticated character creation.
 - Bearer session handling with automatic refresh/retry after an expired session.
 - Birthplace catalog, character preview/create API client and downloadable city blockout DTOs.
-- Five procedural greybox scene generation.
+- Five procedural greybox scene generation with server-fed runtime blockout loading and collision geometry.
+- Account-scoped character roster loading/selection with five permanent character slots.
+- Runtime city entry and a scaled third-person capsule controller with left-touch movement and right-touch camera look.
 
 Not yet implemented:
-- Final five-city art, buildings/interiors, player controller and animation.
+- Final five-city art, interiors, vehicles, NPCs, animation and production-grade movement/physics.
 - Complete character creation UI and gameplay HUD.
 - HTTPS-only production manifest and certificate/pinning policy; the current manifest still permits cleartext HTTP for local emulator development and must be changed in release builds.
 - Persistent live multiplayer synchronization and anti-cheat.

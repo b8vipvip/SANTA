@@ -9,6 +9,10 @@ const birthplaceController=read("client-unity/Assets/Scripts/World/BirthplaceSel
 const dtos=read("client-unity/Assets/Scripts/World/WorldDtos.cs");
 const secureStore=read("client-unity/Assets/Plugins/Android/SantaSecureStorage.androidlib/src/main/java/com/santa/client/SecureTokenStore.java");
 const secureProvider=read("client-unity/Assets/Plugins/Android/SantaSecureStorage.androidlib/src/main/java/com/santa/client/SantaSecureStorageInitProvider.java");
+const roster=read("client-unity/Assets/Scripts/World/CharacterRosterController.cs");
+const worldEntry=read("client-unity/Assets/Scripts/World/CityWorldEntryController.cs");
+const mobileController=read("client-unity/Assets/Scripts/World/MobileThirdPersonController.cs");
+const sceneBuilder=read("client-unity/Assets/Scripts/World/CityBlockoutSceneBuilder.cs");
 const secureManifest=read("client-unity/Assets/Plugins/Android/AndroidManifest.xml");
 
 test("Unity client exposes authenticated account lifecycle and protected character access",()=>{
@@ -31,6 +35,14 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(secureStore,/AES\/GCM\/NoPadding/);
  assert.match(secureStore,/GCMParameterSpec/);
  assert.match(secureProvider,/SecureTokenStore\.initialize/);
+ assert.match(roster,/apiClient\.GetCharacters/);
+ assert.match(roster,/MaximumCharacterSlots = 5/);
+ assert.match(worldEntry,/apiClient\.GetCityBlockout/);
+ assert.match(worldEntry,/MobileThirdPersonController/);
+ assert.match(mobileController,/Input\.touchCount/);
+ assert.match(mobileController,/CharacterController/);
+ assert.match(sceneBuilder,/public bool Build\(CityBlockout city\)/);
+ assert.match(sceneBuilder,/localPosition/);
  assert.match(secureManifest,/allowBackup="false"/);
  assert.doesNotMatch(apiClient,/PlayerPrefs/,"session tokens must not be stored in plaintext PlayerPrefs");
 });
