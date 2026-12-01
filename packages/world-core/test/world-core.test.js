@@ -4,7 +4,7 @@ import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,ad
 import {createApiServer} from "../../../apps/world-api/src/server.js";
 test("global seed contains 24 countries, 72 regions and five birthplaces",()=>{
  const result=validateWorldSeed(getWorldSeed());assert.equal(result.valid,true,result.errors.join("; "));
- assert.deepEqual(result.counts,{countries:24,regions:72,cities:24,playableCities:5,currencies:24,markets:5,tradeFlows:8});
+ assert.deepEqual(result.counts,{continents:6,countries:24,regions:72,cities:24,playableCities:5,currencies:24,markets:5,tradeFlows:8,monetaryAuthorities:24,fiscalAccounts:24,politicalParties:72,politicalCoalitions:48,politicalLeaders:24,electionSchedules:24});
 });
 test("five cities are selectable adult birthplaces",()=>{
  const world=initializeWorld();for(const city of world.cities.filter(x=>x.birthplaceSelectable)){
@@ -17,9 +17,9 @@ test("minors are rejected and age is fixed",()=>{
  const c=createCharacter({birthplaceCityId:"city_guangfu",age:26},world);assert.equal(c.ageAtCreation,26);assert.equal("currentAge" in c,false);
 });
 test("global supply shock changes deterministic city cost with source trace",()=>{
- const world=initializeWorld(),shocked=applyMarketSupplyShock(world,"market_energy",-.2,"event_energy_cut");
+ const world=initializeWorld();assert.equal(world.monetaryAuthorities.length,24);assert.equal(world.fiscalAccounts.length,24);assert.equal(world.politicalParties.length,72);assert.equal(world.electionSchedules.length,24);const shocked=applyMarketSupplyShock(world,"market_energy",-.2,"event_energy_cut");
  const a=advanceWorldTick(shocked,{hours:24}),b=advanceWorldTick(shocked,{hours:24});assert.deepEqual(a,b);
- const impact=calculateCityEconomicImpact(a,"city_guangfu");assert.equal(impact.worldTick,1);assert.ok(impact.components.some(x=>x.sourceId==="market_energy"));assert.ok(Number.isFinite(impact.localPriceIndex));
+ const impact=calculateCityEconomicImpact(a,"city_guangfu");assert.equal(impact.worldTick,1);assert.ok(impact.components.some(x=>x.sourceId==="market_energy"));assert.ok(Number.isFinite(impact.localPriceIndex));assert.ok(Number.isFinite(impact.macro.policyRatePct));assert.ok(Number.isFinite(impact.fiscal.debtGcuBillion));assert.ok(Number.isFinite(impact.trade.exportsGcuBillion));
 });
 test("course progress is server-counted, capped and required before completion",()=>{
  const world=initializeWorld(),initial=createCharacter({birthplaceCityId:"city_guangfu",characterId:"learner_1"},world);
@@ -82,7 +82,7 @@ test("world atlas and five city blockout layouts have valid references",async()=
  assert.equal(atlas.features.filter(x=>x.featureType==="country").length,24);
  assert.equal(atlas.features.filter(x=>x.featureType==="region").length,72);
  assert.equal(blockouts.length,5);
- assert.ok(blockouts.every(x=>x.parcels.length===16&&x.roads.length===10&&x.pois.length===8));
+ assert.ok(blockouts.every(x=>x.parcels.length===16&&x.roads.length===60&&x.roadNodes.length===36&&x.pois.length===8));
 });
 async function withApi(fn){
  const server=createApiServer();await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
@@ -109,4 +109,32 @@ test("API exposes city blockout and persists authoritative career/business state
   const publicSettlement=await fetch(base+"/v1/businesses/settle",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
   assert.equal(publicSettlement.status,404);
  });
+});
+
+test("every country has a linked central bank, treasury, election and political institutions",()=>{
+ const seed=getWorldSeed();
+ for(const country of seed.countries){
+  const bank=seed.monetaryAuthorities.find(x=>x.id===country.government.monetaryAuthorityId);
+  const treasury=seed.fiscalAccounts.find(x=>x.id===country.government.treasuryId);
+  const election=seed.electionSchedules.find(x=>x.id===country.government.electionScheduleId);
+  const leader=seed.politicalLeaders.find(x=>x.id===country.government.headOfStateNpcId);
+  const coalition=seed.politicalCoalitions.find(x=>x.id===country.government.rulingCoalitionId);
+  assert.ok(bank&&treasury&&election&&leader&&coalition,country.id);
+  assert.equal(bank.countryId,country.id);assert.equal(treasury.countryId,country.id);
+  assert.equal(election.countryId,country.id);assert.equal(leader.countryId,country.id);
+ }
+});
+test("trade, monetary policy, fiscal accounts and government confidence evolve deterministically",()=>{
+ const world=initializeWorld(),a=advanceWorldTick(world,{hours:24}),b=advanceWorldTick(world,{hours:24});
+ assert.deepEqual(a,b);
+ assert.ok(a.tradeAccounts.some(x=>x.lastExportsGcuBillion>0));
+ assert.ok(a.tradeAccounts.some(x=>x.lastImportsGcuBillion>0));
+ assert.ok(a.monetaryAuthorities.some(x=>x.policyRatePct!==world.monetaryAuthorities.find(y=>y.id===x.id).policyRatePct));
+ assert.ok(a.fiscalAccounts.some(x=>x.treasuryCashGcuBillion!==world.fiscalAccounts.find(y=>y.id===x.id).treasuryCashGcuBillion));
+ assert.ok(a.politicalCoalitions.some(x=>x.confidenceIndex!==world.politicalCoalitions.find(y=>y.id===x.id).confidenceIndex));
+});
+test("seed validator rejects missing central bank references",()=>{
+ const seed=getWorldSeed();seed.monetaryAuthorities=seed.monetaryAuthorities.slice(1);
+ const result=validateWorldSeed(seed);assert.equal(result.valid,false);
+ assert.ok(result.errors.some(x=>x.includes("monetary authority")));
 });
