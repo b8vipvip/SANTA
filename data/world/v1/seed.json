@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "worldId": "santa-world-v1",
   "worldName": "SANTA现代平行世界",
-  "worldVersion": 1,
+  "worldVersion": 2,
   "initialWorldTime": "2030-01-01T00:00:00.000Z",
   "accountingCurrency": "GCU",
   "continents": [
@@ -41,7 +41,14 @@
         "type": "federal_parliamentary",
         "headOfStateNpcId": "npc_head_country_linghai",
         "rulingCoalitionId": "coalition_country_linghai",
-        "confidenceIndex": 57
+        "confidenceIndex": 57,
+        "monetaryAuthorityId": "authority_country_linghai",
+        "treasuryId": "treasury_country_linghai",
+        "electionScheduleId": "election_country_linghai",
+        "legislatureId": "legislature_country_linghai",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2032-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 120
       },
       "currencyId": "currency_lhc",
       "population": 86200000,
@@ -92,7 +99,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_chenghai",
         "rulingCoalitionId": "coalition_country_chenghai",
-        "confidenceIndex": 54
+        "confidenceIndex": 54,
+        "monetaryAuthorityId": "authority_country_chenghai",
+        "treasuryId": "treasury_country_chenghai",
+        "electionScheduleId": "election_country_chenghai",
+        "legislatureId": "legislature_country_chenghai",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2033-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 160
       },
       "currencyId": "currency_chr",
       "population": 54100000,
@@ -141,7 +155,14 @@
         "type": "federal_republic",
         "headOfStateNpcId": "npc_head_country_lanyue",
         "rulingCoalitionId": "coalition_country_lanyue",
-        "confidenceIndex": 59
+        "confidenceIndex": 59,
+        "monetaryAuthorityId": "authority_country_lanyue",
+        "treasuryId": "treasury_country_lanyue",
+        "electionScheduleId": "election_country_lanyue",
+        "legislatureId": "legislature_country_lanyue",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2034-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 200
       },
       "currencyId": "currency_lyn",
       "population": 42700000,
@@ -190,7 +211,14 @@
         "type": "constitutional_monarchy",
         "headOfStateNpcId": "npc_head_country_qinglan",
         "rulingCoalitionId": "coalition_country_qinglan",
-        "confidenceIndex": 51
+        "confidenceIndex": 51,
+        "monetaryAuthorityId": "authority_country_qinglan",
+        "treasuryId": "treasury_country_qinglan",
+        "electionScheduleId": "election_country_qinglan",
+        "legislatureId": "legislature_country_qinglan",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2035-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 240
       },
       "currencyId": "currency_qlk",
       "population": 31500000,
@@ -239,7 +267,14 @@
         "type": "federal_republic",
         "headOfStateNpcId": "npc_head_country_aster",
         "rulingCoalitionId": "coalition_country_aster",
-        "confidenceIndex": 58
+        "confidenceIndex": 58,
+        "monetaryAuthorityId": "authority_country_aster",
+        "treasuryId": "treasury_country_aster",
+        "electionScheduleId": "election_country_aster",
+        "legislatureId": "legislature_country_aster",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2032-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 280
       },
       "currencyId": "currency_ast",
       "population": 74800000,
@@ -290,7 +325,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_northwind",
         "rulingCoalitionId": "coalition_country_northwind",
-        "confidenceIndex": 60
+        "confidenceIndex": 60,
+        "monetaryAuthorityId": "authority_country_northwind",
+        "treasuryId": "treasury_country_northwind",
+        "electionScheduleId": "election_country_northwind",
+        "legislatureId": "legislature_country_northwind",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2033-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 320
       },
       "currencyId": "currency_nor",
       "population": 28600000,
@@ -340,7 +382,14 @@
         "type": "federal_parliamentary",
         "headOfStateNpcId": "npc_head_country_granvale",
         "rulingCoalitionId": "coalition_country_granvale",
-        "confidenceIndex": 56
+        "confidenceIndex": 56,
+        "monetaryAuthorityId": "authority_country_granvale",
+        "treasuryId": "treasury_country_granvale",
+        "electionScheduleId": "election_country_granvale",
+        "legislatureId": "legislature_country_granvale",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2034-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 360
       },
       "currencyId": "currency_gvl",
       "population": 39200000,
@@ -389,7 +438,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_whitespruce",
         "rulingCoalitionId": "coalition_country_whitespruce",
-        "confidenceIndex": 60
+        "confidenceIndex": 60,
+        "monetaryAuthorityId": "authority_country_whitespruce",
+        "treasuryId": "treasury_country_whitespruce",
+        "electionScheduleId": "election_country_whitespruce",
+        "legislatureId": "legislature_country_whitespruce",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2035-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 120
       },
       "currencyId": "currency_bsp",
       "population": 19400000,
@@ -439,7 +495,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_vesta",
         "rulingCoalitionId": "coalition_country_vesta",
-        "confidenceIndex": 59
+        "confidenceIndex": 59,
+        "monetaryAuthorityId": "authority_country_vesta",
+        "treasuryId": "treasury_country_vesta",
+        "electionScheduleId": "election_country_vesta",
+        "legislatureId": "legislature_country_vesta",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2032-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 160
       },
       "currencyId": "currency_vsc",
       "population": 63500000,
@@ -489,7 +552,14 @@
         "type": "federal_republic",
         "headOfStateNpcId": "npc_head_country_oren",
         "rulingCoalitionId": "coalition_country_oren",
-        "confidenceIndex": 57
+        "confidenceIndex": 57,
+        "monetaryAuthorityId": "authority_country_oren",
+        "treasuryId": "treasury_country_oren",
+        "electionScheduleId": "election_country_oren",
+        "legislatureId": "legislature_country_oren",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2033-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 200
       },
       "currencyId": "currency_orn",
       "population": 47300000,
@@ -538,7 +608,14 @@
         "type": "semi_presidential_republic",
         "headOfStateNpcId": "npc_head_country_castilia",
         "rulingCoalitionId": "coalition_country_castilia",
-        "confidenceIndex": 54
+        "confidenceIndex": 54,
+        "monetaryAuthorityId": "authority_country_castilia",
+        "treasuryId": "treasury_country_castilia",
+        "electionScheduleId": "election_country_castilia",
+        "legislatureId": "legislature_country_castilia",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2034-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 240
       },
       "currencyId": "currency_cst",
       "population": 35600000,
@@ -588,7 +665,14 @@
         "type": "constitutional_monarchy",
         "headOfStateNpcId": "npc_head_country_elden",
         "rulingCoalitionId": "coalition_country_elden",
-        "confidenceIndex": 61
+        "confidenceIndex": 61,
+        "monetaryAuthorityId": "authority_country_elden",
+        "treasuryId": "treasury_country_elden",
+        "electionScheduleId": "election_country_elden",
+        "legislatureId": "legislature_country_elden",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2035-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 280
       },
       "currencyId": "currency_eld",
       "population": 8800000,
@@ -637,7 +721,14 @@
         "type": "presidential_republic",
         "headOfStateNpcId": "npc_head_country_southstar",
         "rulingCoalitionId": "coalition_country_southstar",
-        "confidenceIndex": 47
+        "confidenceIndex": 47,
+        "monetaryAuthorityId": "authority_country_southstar",
+        "treasuryId": "treasury_country_southstar",
+        "electionScheduleId": "election_country_southstar",
+        "legislatureId": "legislature_country_southstar",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2032-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 320
       },
       "currencyId": "currency_snr",
       "population": 58400000,
@@ -688,7 +779,14 @@
         "type": "federal_republic",
         "headOfStateNpcId": "npc_head_country_palo",
         "rulingCoalitionId": "coalition_country_palo",
-        "confidenceIndex": 45
+        "confidenceIndex": 45,
+        "monetaryAuthorityId": "authority_country_palo",
+        "treasuryId": "treasury_country_palo",
+        "electionScheduleId": "election_country_palo",
+        "legislatureId": "legislature_country_palo",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2033-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 360
       },
       "currencyId": "currency_pal",
       "population": 41200000,
@@ -738,7 +836,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_redplain",
         "rulingCoalitionId": "coalition_country_redplain",
-        "confidenceIndex": 53
+        "confidenceIndex": 53,
+        "monetaryAuthorityId": "authority_country_redplain",
+        "treasuryId": "treasury_country_redplain",
+        "electionScheduleId": "election_country_redplain",
+        "legislatureId": "legislature_country_redplain",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2034-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 120
       },
       "currencyId": "currency_rpl",
       "population": 24700000,
@@ -788,7 +893,14 @@
         "type": "confederal_republic",
         "headOfStateNpcId": "npc_head_country_andeya",
         "rulingCoalitionId": "coalition_country_andeya",
-        "confidenceIndex": 48
+        "confidenceIndex": 48,
+        "monetaryAuthorityId": "authority_country_andeya",
+        "treasuryId": "treasury_country_andeya",
+        "electionScheduleId": "election_country_andeya",
+        "legislatureId": "legislature_country_andeya",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2035-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 160
       },
       "currencyId": "currency_and",
       "population": 17900000,
@@ -838,7 +950,14 @@
         "type": "federal_parliamentary",
         "headOfStateNpcId": "npc_head_country_palm",
         "rulingCoalitionId": "coalition_country_palm",
-        "confidenceIndex": 55
+        "confidenceIndex": 55,
+        "monetaryAuthorityId": "authority_country_palm",
+        "treasuryId": "treasury_country_palm",
+        "electionScheduleId": "election_country_palm",
+        "legislatureId": "legislature_country_palm",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2032-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 200
       },
       "currencyId": "currency_pld",
       "population": 49800000,
@@ -889,7 +1008,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_haiyao",
         "rulingCoalitionId": "coalition_country_haiyao",
-        "confidenceIndex": 58
+        "confidenceIndex": 58,
+        "monetaryAuthorityId": "authority_country_haiyao",
+        "treasuryId": "treasury_country_haiyao",
+        "electionScheduleId": "election_country_haiyao",
+        "legislatureId": "legislature_country_haiyao",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2033-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 240
       },
       "currencyId": "currency_hyo",
       "population": 22600000,
@@ -939,7 +1065,14 @@
         "type": "federal_republic",
         "headOfStateNpcId": "npc_head_country_bluereef",
         "rulingCoalitionId": "coalition_country_bluereef",
-        "confidenceIndex": 52
+        "confidenceIndex": 52,
+        "monetaryAuthorityId": "authority_country_bluereef",
+        "treasuryId": "treasury_country_bluereef",
+        "electionScheduleId": "election_country_bluereef",
+        "legislatureId": "legislature_country_bluereef",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2034-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 280
       },
       "currencyId": "currency_blr",
       "population": 14800000,
@@ -989,7 +1122,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_sailwind",
         "rulingCoalitionId": "coalition_country_sailwind",
-        "confidenceIndex": 59
+        "confidenceIndex": 59,
+        "monetaryAuthorityId": "authority_country_sailwind",
+        "treasuryId": "treasury_country_sailwind",
+        "electionScheduleId": "election_country_sailwind",
+        "legislatureId": "legislature_country_sailwind",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2035-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 320
       },
       "currencyId": "currency_sai",
       "population": 11300000,
@@ -1038,7 +1178,14 @@
         "type": "federal_republic",
         "headOfStateNpcId": "npc_head_country_dawn",
         "rulingCoalitionId": "coalition_country_dawn",
-        "confidenceIndex": 46
+        "confidenceIndex": 46,
+        "monetaryAuthorityId": "authority_country_dawn",
+        "treasuryId": "treasury_country_dawn",
+        "electionScheduleId": "election_country_dawn",
+        "legislatureId": "legislature_country_dawn",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2032-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 360
       },
       "currencyId": "currency_dwa",
       "population": 67100000,
@@ -1089,7 +1236,14 @@
         "type": "presidential_republic",
         "headOfStateNpcId": "npc_head_country_kara",
         "rulingCoalitionId": "coalition_country_kara",
-        "confidenceIndex": 42
+        "confidenceIndex": 42,
+        "monetaryAuthorityId": "authority_country_kara",
+        "treasuryId": "treasury_country_kara",
+        "electionScheduleId": "election_country_kara",
+        "legislatureId": "legislature_country_kara",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2033-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 120
       },
       "currencyId": "currency_kar",
       "population": 33900000,
@@ -1139,7 +1293,14 @@
         "type": "parliamentary_republic",
         "headOfStateNpcId": "npc_head_country_seren",
         "rulingCoalitionId": "coalition_country_seren",
-        "confidenceIndex": 52
+        "confidenceIndex": 52,
+        "monetaryAuthorityId": "authority_country_seren",
+        "treasuryId": "treasury_country_seren",
+        "electionScheduleId": "election_country_seren",
+        "legislatureId": "legislature_country_seren",
+        "termYears": 4,
+        "headOfStateTermEndAt": "2034-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 160
       },
       "currencyId": "currency_ser",
       "population": 27400000,
@@ -1189,7 +1350,14 @@
         "type": "federal_parliamentary",
         "headOfStateNpcId": "npc_head_country_goldfield",
         "rulingCoalitionId": "coalition_country_goldfield",
-        "confidenceIndex": 50
+        "confidenceIndex": 50,
+        "monetaryAuthorityId": "authority_country_goldfield",
+        "treasuryId": "treasury_country_goldfield",
+        "electionScheduleId": "election_country_goldfield",
+        "legislatureId": "legislature_country_goldfield",
+        "termYears": 5,
+        "headOfStateTermEndAt": "2035-01-01T00:00:00.000Z",
+        "legislativeSeatCount": 200
       },
       "currencyId": "currency_gfd",
       "population": 19800000,
@@ -4128,6 +4296,3354 @@
       "settlementCurrencyId": "currency_rpl",
       "tariffBps": 220,
       "freightIndex": 1.1
+    }
+  ],
+  "politicalParties": [
+    {
+      "id": "party_country_linghai_1",
+      "countryId": "country_linghai",
+      "name": "岭海联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 44,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_linghai_2",
+      "countryId": "country_linghai",
+      "name": "岭海联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 31,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_linghai_3",
+      "countryId": "country_linghai",
+      "name": "岭海联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_chenghai_1",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 45,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_chenghai_2",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 30,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_chenghai_3",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_lanyue_1",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 46,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_lanyue_2",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 29,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_lanyue_3",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_qinglan_1",
+      "countryId": "country_qinglan",
+      "name": "青岚王国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 47,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_qinglan_2",
+      "countryId": "country_qinglan",
+      "name": "青岚王国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 28,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_qinglan_3",
+      "countryId": "country_qinglan",
+      "name": "青岚王国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_aster_1",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 48,
+      "foundedAt": "2014-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_aster_2",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 27,
+      "foundedAt": "2014-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_aster_3",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2014-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_northwind_1",
+      "countryId": "country_northwind",
+      "name": "诺森共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 44,
+      "foundedAt": "2015-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_northwind_2",
+      "countryId": "country_northwind",
+      "name": "诺森共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 31,
+      "foundedAt": "2015-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_northwind_3",
+      "countryId": "country_northwind",
+      "name": "诺森共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2015-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_granvale_1",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 45,
+      "foundedAt": "2016-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_granvale_2",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 30,
+      "foundedAt": "2016-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_granvale_3",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2016-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_whitespruce_1",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 46,
+      "foundedAt": "2017-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_whitespruce_2",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 29,
+      "foundedAt": "2017-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_whitespruce_3",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2017-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_vesta_1",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 47,
+      "foundedAt": "2018-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_vesta_2",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 28,
+      "foundedAt": "2018-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_vesta_3",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2018-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_oren_1",
+      "countryId": "country_oren",
+      "name": "奥伦联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 48,
+      "foundedAt": "2019-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_oren_2",
+      "countryId": "country_oren",
+      "name": "奥伦联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 27,
+      "foundedAt": "2019-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_oren_3",
+      "countryId": "country_oren",
+      "name": "奥伦联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2019-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_castilia_1",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 44,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_castilia_2",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 31,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_castilia_3",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_elden_1",
+      "countryId": "country_elden",
+      "name": "艾尔登公国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 45,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_elden_2",
+      "countryId": "country_elden",
+      "name": "艾尔登公国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 30,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_elden_3",
+      "countryId": "country_elden",
+      "name": "艾尔登公国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_southstar_1",
+      "countryId": "country_southstar",
+      "name": "南星共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 46,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_southstar_2",
+      "countryId": "country_southstar",
+      "name": "南星共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 29,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_southstar_3",
+      "countryId": "country_southstar",
+      "name": "南星共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_palo_1",
+      "countryId": "country_palo",
+      "name": "帕洛联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 47,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_palo_2",
+      "countryId": "country_palo",
+      "name": "帕洛联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 28,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_palo_3",
+      "countryId": "country_palo",
+      "name": "帕洛联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_redplain_1",
+      "countryId": "country_redplain",
+      "name": "赤原共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 48,
+      "foundedAt": "2014-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_redplain_2",
+      "countryId": "country_redplain",
+      "name": "赤原共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 27,
+      "foundedAt": "2014-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_redplain_3",
+      "countryId": "country_redplain",
+      "name": "赤原共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2014-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_andeya_1",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 44,
+      "foundedAt": "2015-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_andeya_2",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 31,
+      "foundedAt": "2015-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_andeya_3",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2015-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_palm_1",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 45,
+      "foundedAt": "2016-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_palm_2",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 30,
+      "foundedAt": "2016-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_palm_3",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2016-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_haiyao_1",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 46,
+      "foundedAt": "2017-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_haiyao_2",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 29,
+      "foundedAt": "2017-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_haiyao_3",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2017-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_bluereef_1",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 47,
+      "foundedAt": "2018-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_bluereef_2",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 28,
+      "foundedAt": "2018-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_bluereef_3",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2018-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_sailwind_1",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 48,
+      "foundedAt": "2019-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_sailwind_2",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 27,
+      "foundedAt": "2019-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_sailwind_3",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2019-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_dawn_1",
+      "countryId": "country_dawn",
+      "name": "曙光联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 44,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_dawn_2",
+      "countryId": "country_dawn",
+      "name": "曙光联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 31,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_dawn_3",
+      "countryId": "country_dawn",
+      "name": "曙光联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2010-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_kara_1",
+      "countryId": "country_kara",
+      "name": "卡拉共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -11,
+      "socialPolicyIndex": 12,
+      "supportPct": 45,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_kara_2",
+      "countryId": "country_kara",
+      "name": "卡拉共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 15,
+      "socialPolicyIndex": -4,
+      "supportPct": 30,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_kara_3",
+      "countryId": "country_kara",
+      "name": "卡拉共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 1,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2011-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_seren_1",
+      "countryId": "country_seren",
+      "name": "塞伦共和国公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -8,
+      "socialPolicyIndex": 12,
+      "supportPct": 46,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_seren_2",
+      "countryId": "country_seren",
+      "name": "塞伦共和国改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 18,
+      "socialPolicyIndex": -4,
+      "supportPct": 29,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_seren_3",
+      "countryId": "country_seren",
+      "name": "塞伦共和国劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 4,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2012-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_goldfield_1",
+      "countryId": "country_goldfield",
+      "name": "金原联邦公民联盟",
+      "platform": [
+        "公共服务",
+        "稳健财政",
+        "社会保障"
+      ],
+      "economicPolicyIndex": -5,
+      "socialPolicyIndex": 12,
+      "supportPct": 47,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_goldfield_2",
+      "countryId": "country_goldfield",
+      "name": "金原联邦改革党",
+      "platform": [
+        "市场改革",
+        "科技投资",
+        "行政效率"
+      ],
+      "economicPolicyIndex": 21,
+      "socialPolicyIndex": -4,
+      "supportPct": 28,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    },
+    {
+      "id": "party_country_goldfield_3",
+      "countryId": "country_goldfield",
+      "name": "金原联邦劳动与发展党",
+      "platform": [
+        "劳动权益",
+        "产业发展",
+        "职业教育"
+      ],
+      "economicPolicyIndex": 7,
+      "socialPolicyIndex": 18,
+      "supportPct": 25,
+      "foundedAt": "2013-01-01",
+      "status": "active"
+    }
+  ],
+  "politicalCoalitions": [
+    {
+      "id": "coalition_country_linghai",
+      "countryId": "country_linghai",
+      "name": "岭海联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_linghai_1",
+        "party_country_linghai_2"
+      ],
+      "parliamentarySeatSharePct": 52,
+      "confidenceIndex": 57,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_linghai_opposition",
+      "countryId": "country_linghai",
+      "name": "岭海联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_linghai_3"
+      ],
+      "parliamentarySeatSharePct": 48,
+      "confidenceIndex": 43,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_chenghai",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_chenghai_1",
+        "party_country_chenghai_2"
+      ],
+      "parliamentarySeatSharePct": 53,
+      "confidenceIndex": 54,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_chenghai_opposition",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_chenghai_3"
+      ],
+      "parliamentarySeatSharePct": 47,
+      "confidenceIndex": 46,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_lanyue",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_lanyue_1",
+        "party_country_lanyue_2"
+      ],
+      "parliamentarySeatSharePct": 54,
+      "confidenceIndex": 59,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_lanyue_opposition",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_lanyue_3"
+      ],
+      "parliamentarySeatSharePct": 46,
+      "confidenceIndex": 41,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_qinglan",
+      "countryId": "country_qinglan",
+      "name": "青岚王国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_qinglan_1",
+        "party_country_qinglan_2"
+      ],
+      "parliamentarySeatSharePct": 55,
+      "confidenceIndex": 51,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_qinglan_opposition",
+      "countryId": "country_qinglan",
+      "name": "青岚王国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_qinglan_3"
+      ],
+      "parliamentarySeatSharePct": 45,
+      "confidenceIndex": 49,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_aster",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_aster_1",
+        "party_country_aster_2"
+      ],
+      "parliamentarySeatSharePct": 56,
+      "confidenceIndex": 58,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_aster_opposition",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_aster_3"
+      ],
+      "parliamentarySeatSharePct": 44,
+      "confidenceIndex": 42,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_northwind",
+      "countryId": "country_northwind",
+      "name": "诺森共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_northwind_1",
+        "party_country_northwind_2"
+      ],
+      "parliamentarySeatSharePct": 57,
+      "confidenceIndex": 60,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_northwind_opposition",
+      "countryId": "country_northwind",
+      "name": "诺森共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_northwind_3"
+      ],
+      "parliamentarySeatSharePct": 43,
+      "confidenceIndex": 40,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_granvale",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_granvale_1",
+        "party_country_granvale_2"
+      ],
+      "parliamentarySeatSharePct": 58,
+      "confidenceIndex": 56,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_granvale_opposition",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_granvale_3"
+      ],
+      "parliamentarySeatSharePct": 42,
+      "confidenceIndex": 44,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_whitespruce",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_whitespruce_1",
+        "party_country_whitespruce_2"
+      ],
+      "parliamentarySeatSharePct": 59,
+      "confidenceIndex": 60,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_whitespruce_opposition",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_whitespruce_3"
+      ],
+      "parliamentarySeatSharePct": 41,
+      "confidenceIndex": 40,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_vesta",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_vesta_1",
+        "party_country_vesta_2"
+      ],
+      "parliamentarySeatSharePct": 60,
+      "confidenceIndex": 59,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_vesta_opposition",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_vesta_3"
+      ],
+      "parliamentarySeatSharePct": 40,
+      "confidenceIndex": 41,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_oren",
+      "countryId": "country_oren",
+      "name": "奥伦联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_oren_1",
+        "party_country_oren_2"
+      ],
+      "parliamentarySeatSharePct": 61,
+      "confidenceIndex": 57,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_oren_opposition",
+      "countryId": "country_oren",
+      "name": "奥伦联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_oren_3"
+      ],
+      "parliamentarySeatSharePct": 39,
+      "confidenceIndex": 43,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_castilia",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_castilia_1",
+        "party_country_castilia_2"
+      ],
+      "parliamentarySeatSharePct": 62,
+      "confidenceIndex": 54,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_castilia_opposition",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_castilia_3"
+      ],
+      "parliamentarySeatSharePct": 38,
+      "confidenceIndex": 46,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_elden",
+      "countryId": "country_elden",
+      "name": "艾尔登公国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_elden_1",
+        "party_country_elden_2"
+      ],
+      "parliamentarySeatSharePct": 63,
+      "confidenceIndex": 61,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_elden_opposition",
+      "countryId": "country_elden",
+      "name": "艾尔登公国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_elden_3"
+      ],
+      "parliamentarySeatSharePct": 37,
+      "confidenceIndex": 39,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_southstar",
+      "countryId": "country_southstar",
+      "name": "南星共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_southstar_1",
+        "party_country_southstar_2"
+      ],
+      "parliamentarySeatSharePct": 52,
+      "confidenceIndex": 47,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_southstar_opposition",
+      "countryId": "country_southstar",
+      "name": "南星共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_southstar_3"
+      ],
+      "parliamentarySeatSharePct": 48,
+      "confidenceIndex": 53,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_palo",
+      "countryId": "country_palo",
+      "name": "帕洛联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_palo_1",
+        "party_country_palo_2"
+      ],
+      "parliamentarySeatSharePct": 53,
+      "confidenceIndex": 45,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_palo_opposition",
+      "countryId": "country_palo",
+      "name": "帕洛联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_palo_3"
+      ],
+      "parliamentarySeatSharePct": 47,
+      "confidenceIndex": 55,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_redplain",
+      "countryId": "country_redplain",
+      "name": "赤原共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_redplain_1",
+        "party_country_redplain_2"
+      ],
+      "parliamentarySeatSharePct": 54,
+      "confidenceIndex": 53,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_redplain_opposition",
+      "countryId": "country_redplain",
+      "name": "赤原共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_redplain_3"
+      ],
+      "parliamentarySeatSharePct": 46,
+      "confidenceIndex": 47,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_andeya",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_andeya_1",
+        "party_country_andeya_2"
+      ],
+      "parliamentarySeatSharePct": 55,
+      "confidenceIndex": 48,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_andeya_opposition",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_andeya_3"
+      ],
+      "parliamentarySeatSharePct": 45,
+      "confidenceIndex": 52,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_palm",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_palm_1",
+        "party_country_palm_2"
+      ],
+      "parliamentarySeatSharePct": 56,
+      "confidenceIndex": 55,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_palm_opposition",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_palm_3"
+      ],
+      "parliamentarySeatSharePct": 44,
+      "confidenceIndex": 45,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_haiyao",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_haiyao_1",
+        "party_country_haiyao_2"
+      ],
+      "parliamentarySeatSharePct": 57,
+      "confidenceIndex": 58,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_haiyao_opposition",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_haiyao_3"
+      ],
+      "parliamentarySeatSharePct": 43,
+      "confidenceIndex": 42,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_bluereef",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_bluereef_1",
+        "party_country_bluereef_2"
+      ],
+      "parliamentarySeatSharePct": 58,
+      "confidenceIndex": 52,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_bluereef_opposition",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_bluereef_3"
+      ],
+      "parliamentarySeatSharePct": 42,
+      "confidenceIndex": 48,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_sailwind",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_sailwind_1",
+        "party_country_sailwind_2"
+      ],
+      "parliamentarySeatSharePct": 59,
+      "confidenceIndex": 59,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_sailwind_opposition",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_sailwind_3"
+      ],
+      "parliamentarySeatSharePct": 41,
+      "confidenceIndex": 41,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_dawn",
+      "countryId": "country_dawn",
+      "name": "曙光联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_dawn_1",
+        "party_country_dawn_2"
+      ],
+      "parliamentarySeatSharePct": 60,
+      "confidenceIndex": 46,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_dawn_opposition",
+      "countryId": "country_dawn",
+      "name": "曙光联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_dawn_3"
+      ],
+      "parliamentarySeatSharePct": 40,
+      "confidenceIndex": 54,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_kara",
+      "countryId": "country_kara",
+      "name": "卡拉共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_kara_1",
+        "party_country_kara_2"
+      ],
+      "parliamentarySeatSharePct": 61,
+      "confidenceIndex": 42,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_kara_opposition",
+      "countryId": "country_kara",
+      "name": "卡拉共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_kara_3"
+      ],
+      "parliamentarySeatSharePct": 39,
+      "confidenceIndex": 58,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_seren",
+      "countryId": "country_seren",
+      "name": "塞伦共和国执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_seren_1",
+        "party_country_seren_2"
+      ],
+      "parliamentarySeatSharePct": 62,
+      "confidenceIndex": 52,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_seren_opposition",
+      "countryId": "country_seren",
+      "name": "塞伦共和国反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_seren_3"
+      ],
+      "parliamentarySeatSharePct": 38,
+      "confidenceIndex": 48,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_goldfield",
+      "countryId": "country_goldfield",
+      "name": "金原联邦执政联盟",
+      "coalitionType": "governing",
+      "memberPartyIds": [
+        "party_country_goldfield_1",
+        "party_country_goldfield_2"
+      ],
+      "parliamentarySeatSharePct": 63,
+      "confidenceIndex": 50,
+      "status": "active"
+    },
+    {
+      "id": "coalition_country_goldfield_opposition",
+      "countryId": "country_goldfield",
+      "name": "金原联邦反对派联盟",
+      "coalitionType": "opposition",
+      "memberPartyIds": [
+        "party_country_goldfield_3"
+      ],
+      "parliamentarySeatSharePct": 37,
+      "confidenceIndex": 50,
+      "status": "active"
+    }
+  ],
+  "politicalLeaders": [
+    {
+      "id": "npc_head_country_linghai",
+      "countryId": "country_linghai",
+      "displayName": "岭海联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_linghai",
+      "approvalIndex": 61,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2032-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_chenghai",
+      "countryId": "country_chenghai",
+      "displayName": "澄海共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_chenghai",
+      "approvalIndex": 58,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2033-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_lanyue",
+      "countryId": "country_lanyue",
+      "displayName": "岚岳合众国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_lanyue",
+      "approvalIndex": 63,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2034-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_qinglan",
+      "countryId": "country_qinglan",
+      "displayName": "青岚王国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_qinglan",
+      "approvalIndex": 55,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2035-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_aster",
+      "countryId": "country_aster",
+      "displayName": "阿斯特联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_aster",
+      "approvalIndex": 62,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2032-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_northwind",
+      "countryId": "country_northwind",
+      "displayName": "诺森共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_northwind",
+      "approvalIndex": 64,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2033-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_granvale",
+      "countryId": "country_granvale",
+      "displayName": "格兰维联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_granvale",
+      "approvalIndex": 60,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2034-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_whitespruce",
+      "countryId": "country_whitespruce",
+      "displayName": "白松共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_whitespruce",
+      "approvalIndex": 64,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2035-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_vesta",
+      "countryId": "country_vesta",
+      "displayName": "维斯塔共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_vesta",
+      "approvalIndex": 63,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2032-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_oren",
+      "countryId": "country_oren",
+      "displayName": "奥伦联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_oren",
+      "approvalIndex": 61,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2033-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_castilia",
+      "countryId": "country_castilia",
+      "displayName": "卡斯提亚共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_castilia",
+      "approvalIndex": 58,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2034-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_elden",
+      "countryId": "country_elden",
+      "displayName": "艾尔登公国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_elden",
+      "approvalIndex": 65,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2035-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_southstar",
+      "countryId": "country_southstar",
+      "displayName": "南星共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_southstar",
+      "approvalIndex": 51,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2032-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_palo",
+      "countryId": "country_palo",
+      "displayName": "帕洛联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_palo",
+      "approvalIndex": 49,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2033-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_redplain",
+      "countryId": "country_redplain",
+      "displayName": "赤原共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_redplain",
+      "approvalIndex": 57,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2034-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_andeya",
+      "countryId": "country_andeya",
+      "displayName": "安第亚联盟国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_andeya",
+      "approvalIndex": 52,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2035-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_palm",
+      "countryId": "country_palm",
+      "displayName": "棕榈群岛联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_palm",
+      "approvalIndex": 59,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2032-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_haiyao",
+      "countryId": "country_haiyao",
+      "displayName": "海曜共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_haiyao",
+      "approvalIndex": 62,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2033-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_bluereef",
+      "countryId": "country_bluereef",
+      "displayName": "蓝礁联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_bluereef",
+      "approvalIndex": 56,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2034-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_sailwind",
+      "countryId": "country_sailwind",
+      "displayName": "风帆共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_sailwind",
+      "approvalIndex": 63,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2035-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_dawn",
+      "countryId": "country_dawn",
+      "displayName": "曙光联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_dawn",
+      "approvalIndex": 50,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2032-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_kara",
+      "countryId": "country_kara",
+      "displayName": "卡拉共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_kara",
+      "approvalIndex": 46,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2033-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_seren",
+      "countryId": "country_seren",
+      "displayName": "塞伦共和国国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_seren",
+      "approvalIndex": 56,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2034-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    },
+    {
+      "id": "npc_head_country_goldfield",
+      "countryId": "country_goldfield",
+      "displayName": "金原联邦国家领导人",
+      "office": "head_of_state",
+      "incumbentCoalitionId": "coalition_country_goldfield",
+      "approvalIndex": 54,
+      "termStartAt": "2028-01-01T00:00:00.000Z",
+      "termEndAt": "2035-01-01T00:00:00.000Z",
+      "status": "incumbent"
+    }
+  ],
+  "electionSchedules": [
+    {
+      "id": "election_country_linghai",
+      "countryId": "country_linghai",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 54,
+      "legislativeSeatCount": 120,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_chenghai",
+      "countryId": "country_chenghai",
+      "system": "parliamentary",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 55,
+      "legislativeSeatCount": 160,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_lanyue",
+      "countryId": "country_lanyue",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 56,
+      "legislativeSeatCount": 200,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_qinglan",
+      "countryId": "country_qinglan",
+      "system": "parliamentary",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 57,
+      "legislativeSeatCount": 240,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_aster",
+      "countryId": "country_aster",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 58,
+      "legislativeSeatCount": 280,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_northwind",
+      "countryId": "country_northwind",
+      "system": "parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 59,
+      "legislativeSeatCount": 320,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_granvale",
+      "countryId": "country_granvale",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 60,
+      "legislativeSeatCount": 360,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_whitespruce",
+      "countryId": "country_whitespruce",
+      "system": "parliamentary",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 61,
+      "legislativeSeatCount": 120,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_vesta",
+      "countryId": "country_vesta",
+      "system": "parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 62,
+      "legislativeSeatCount": 160,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_oren",
+      "countryId": "country_oren",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 63,
+      "legislativeSeatCount": 200,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_castilia",
+      "countryId": "country_castilia",
+      "system": "presidential",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 64,
+      "legislativeSeatCount": 240,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_elden",
+      "countryId": "country_elden",
+      "system": "parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 65,
+      "legislativeSeatCount": 280,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_southstar",
+      "countryId": "country_southstar",
+      "system": "presidential",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 66,
+      "legislativeSeatCount": 320,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_palo",
+      "countryId": "country_palo",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 67,
+      "legislativeSeatCount": 360,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_redplain",
+      "countryId": "country_redplain",
+      "system": "parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 68,
+      "legislativeSeatCount": 120,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_andeya",
+      "countryId": "country_andeya",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 69,
+      "legislativeSeatCount": 160,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_palm",
+      "countryId": "country_palm",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 70,
+      "legislativeSeatCount": 200,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_haiyao",
+      "countryId": "country_haiyao",
+      "system": "parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 71,
+      "legislativeSeatCount": 240,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_bluereef",
+      "countryId": "country_bluereef",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 72,
+      "legislativeSeatCount": 280,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_sailwind",
+      "countryId": "country_sailwind",
+      "system": "parliamentary",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 73,
+      "legislativeSeatCount": 320,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_dawn",
+      "countryId": "country_dawn",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 74,
+      "legislativeSeatCount": 360,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_kara",
+      "countryId": "country_kara",
+      "system": "presidential",
+      "lastElectionAt": "2028-01-01T00:00:00.000Z",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 75,
+      "legislativeSeatCount": 120,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_seren",
+      "countryId": "country_seren",
+      "system": "parliamentary",
+      "lastElectionAt": "2027-01-01T00:00:00.000Z",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "electionCycleYears": 4,
+      "turnoutPct": 76,
+      "legislativeSeatCount": 160,
+      "status": "scheduled"
+    },
+    {
+      "id": "election_country_goldfield",
+      "countryId": "country_goldfield",
+      "system": "federal_parliamentary",
+      "lastElectionAt": "2026-01-01T00:00:00.000Z",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "electionCycleYears": 5,
+      "turnoutPct": 77,
+      "legislativeSeatCount": 200,
+      "status": "scheduled"
+    }
+  ],
+  "monetaryAuthorities": [
+    {
+      "id": "authority_country_linghai",
+      "countryId": "country_linghai",
+      "name": "岭海联邦中央银行",
+      "governorNpcId": "governor_country_linghai",
+      "policyRatePct": 2.8,
+      "inflationTargetPct": 1.8,
+      "reserveRequirementPct": 4,
+      "independenceIndex": 66,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 185,
+      "balanceSheetGcuBillion": 110.4,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_chenghai",
+      "countryId": "country_chenghai",
+      "name": "澄海共和国中央银行",
+      "governorNpcId": "governor_country_chenghai",
+      "policyRatePct": 3.1,
+      "inflationTargetPct": 1.9000000000000001,
+      "reserveRequirementPct": 5,
+      "independenceIndex": 67,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 96,
+      "balanceSheetGcuBillion": 68.85,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_lanyue",
+      "countryId": "country_lanyue",
+      "name": "岚岳合众国中央银行",
+      "governorNpcId": "governor_country_lanyue",
+      "policyRatePct": 3.4,
+      "inflationTargetPct": 2,
+      "reserveRequirementPct": 6,
+      "independenceIndex": 68,
+      "fxRegime": "currency_band",
+      "foreignReservesGcuBillion": 142,
+      "balanceSheetGcuBillion": 102,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_qinglan",
+      "countryId": "country_qinglan",
+      "name": "青岚王国中央银行",
+      "governorNpcId": "governor_country_qinglan",
+      "policyRatePct": 3.7,
+      "inflationTargetPct": 2.1,
+      "reserveRequirementPct": 7,
+      "independenceIndex": 69,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 51,
+      "balanceSheetGcuBillion": 40.425,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_aster",
+      "countryId": "country_aster",
+      "name": "阿斯特联邦中央银行",
+      "governorNpcId": "governor_country_aster",
+      "policyRatePct": 4.1,
+      "inflationTargetPct": 2.2,
+      "reserveRequirementPct": 8,
+      "independenceIndex": 70,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 260,
+      "balanceSheetGcuBillion": 302.4,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_northwind",
+      "countryId": "country_northwind",
+      "name": "诺森共和国中央银行",
+      "governorNpcId": "governor_country_northwind",
+      "policyRatePct": 3.2,
+      "inflationTargetPct": 1.8,
+      "reserveRequirementPct": 9,
+      "independenceIndex": 71,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 88,
+      "balanceSheetGcuBillion": 50.4,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_granvale",
+      "countryId": "country_granvale",
+      "name": "格兰维联邦中央银行",
+      "governorNpcId": "governor_country_granvale",
+      "policyRatePct": 3.8,
+      "inflationTargetPct": 1.9000000000000001,
+      "reserveRequirementPct": 10,
+      "independenceIndex": 72,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 102,
+      "balanceSheetGcuBillion": 79.65,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_whitespruce",
+      "countryId": "country_whitespruce",
+      "name": "白松共和国中央银行",
+      "governorNpcId": "governor_country_whitespruce",
+      "policyRatePct": 3,
+      "inflationTargetPct": 2,
+      "reserveRequirementPct": 4,
+      "independenceIndex": 73,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 61,
+      "balanceSheetGcuBillion": 31.5,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_vesta",
+      "countryId": "country_vesta",
+      "name": "维斯塔共和国中央银行",
+      "governorNpcId": "governor_country_vesta",
+      "policyRatePct": 3.3,
+      "inflationTargetPct": 2.1,
+      "reserveRequirementPct": 5,
+      "independenceIndex": 74,
+      "fxRegime": "currency_band",
+      "foreignReservesGcuBillion": 210,
+      "balanceSheetGcuBillion": 217.8,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_oren",
+      "countryId": "country_oren",
+      "name": "奥伦联邦中央银行",
+      "governorNpcId": "governor_country_oren",
+      "policyRatePct": 3.6,
+      "inflationTargetPct": 2.2,
+      "reserveRequirementPct": 6,
+      "independenceIndex": 75,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 144,
+      "balanceSheetGcuBillion": 158.4,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_castilia",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚共和国中央银行",
+      "governorNpcId": "governor_country_castilia",
+      "policyRatePct": 3.9,
+      "inflationTargetPct": 1.8,
+      "reserveRequirementPct": 7,
+      "independenceIndex": 76,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 77,
+      "balanceSheetGcuBillion": 55.2,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_elden",
+      "countryId": "country_elden",
+      "name": "艾尔登公国中央银行",
+      "governorNpcId": "governor_country_elden",
+      "policyRatePct": 2.9,
+      "inflationTargetPct": 1.9000000000000001,
+      "reserveRequirementPct": 8,
+      "independenceIndex": 77,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 126,
+      "balanceSheetGcuBillion": 52.65,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_southstar",
+      "countryId": "country_southstar",
+      "name": "南星共和国中央银行",
+      "governorNpcId": "governor_country_southstar",
+      "policyRatePct": 5.2,
+      "inflationTargetPct": 2,
+      "reserveRequirementPct": 9,
+      "independenceIndex": 78,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 43,
+      "balanceSheetGcuBillion": 55.5,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_palo",
+      "countryId": "country_palo",
+      "name": "帕洛联邦中央银行",
+      "governorNpcId": "governor_country_palo",
+      "policyRatePct": 5.8,
+      "inflationTargetPct": 2.1,
+      "reserveRequirementPct": 10,
+      "independenceIndex": 79,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 29,
+      "balanceSheetGcuBillion": 48.675,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_redplain",
+      "countryId": "country_redplain",
+      "name": "赤原共和国中央银行",
+      "governorNpcId": "governor_country_redplain",
+      "policyRatePct": 4.7,
+      "inflationTargetPct": 2.2,
+      "reserveRequirementPct": 4,
+      "independenceIndex": 80,
+      "fxRegime": "currency_band",
+      "foreignReservesGcuBillion": 56,
+      "balanceSheetGcuBillion": 38.7,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_andeya",
+      "countryId": "country_andeya",
+      "name": "安第亚联盟中央银行",
+      "governorNpcId": "governor_country_andeya",
+      "policyRatePct": 5.4,
+      "inflationTargetPct": 1.8,
+      "reserveRequirementPct": 5,
+      "independenceIndex": 81,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 24,
+      "balanceSheetGcuBillion": 17.04,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_palm",
+      "countryId": "country_palm",
+      "name": "棕榈群岛联邦中央银行",
+      "governorNpcId": "governor_country_palm",
+      "policyRatePct": 3.9,
+      "inflationTargetPct": 1.9000000000000001,
+      "reserveRequirementPct": 6,
+      "independenceIndex": 82,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 82,
+      "balanceSheetGcuBillion": 44.55,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_haiyao",
+      "countryId": "country_haiyao",
+      "name": "海曜共和国中央银行",
+      "governorNpcId": "governor_country_haiyao",
+      "policyRatePct": 3.4,
+      "inflationTargetPct": 2,
+      "reserveRequirementPct": 7,
+      "independenceIndex": 83,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 91,
+      "balanceSheetGcuBillion": 42,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_bluereef",
+      "countryId": "country_bluereef",
+      "name": "蓝礁联邦中央银行",
+      "governorNpcId": "governor_country_bluereef",
+      "policyRatePct": 4.2,
+      "inflationTargetPct": 2.1,
+      "reserveRequirementPct": 8,
+      "independenceIndex": 84,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 18,
+      "balanceSheetGcuBillion": 15.84,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_sailwind",
+      "countryId": "country_sailwind",
+      "name": "风帆共和国中央银行",
+      "governorNpcId": "governor_country_sailwind",
+      "policyRatePct": 3,
+      "inflationTargetPct": 2.2,
+      "reserveRequirementPct": 9,
+      "independenceIndex": 85,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 58,
+      "balanceSheetGcuBillion": 33.84,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_dawn",
+      "countryId": "country_dawn",
+      "name": "曙光联邦中央银行",
+      "governorNpcId": "governor_country_dawn",
+      "policyRatePct": 5.6,
+      "inflationTargetPct": 1.8,
+      "reserveRequirementPct": 10,
+      "independenceIndex": 86,
+      "fxRegime": "currency_band",
+      "foreignReservesGcuBillion": 31,
+      "balanceSheetGcuBillion": 30.6,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_kara",
+      "countryId": "country_kara",
+      "name": "卡拉共和国中央银行",
+      "governorNpcId": "governor_country_kara",
+      "policyRatePct": 6.1,
+      "inflationTargetPct": 1.9000000000000001,
+      "reserveRequirementPct": 4,
+      "independenceIndex": 87,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 19,
+      "balanceSheetGcuBillion": 25.38,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_seren",
+      "countryId": "country_seren",
+      "name": "塞伦共和国中央银行",
+      "governorNpcId": "governor_country_seren",
+      "policyRatePct": 4.5,
+      "inflationTargetPct": 2,
+      "reserveRequirementPct": 5,
+      "independenceIndex": 88,
+      "fxRegime": "free_float",
+      "foreignReservesGcuBillion": 38,
+      "balanceSheetGcuBillion": 24.6,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    },
+    {
+      "id": "authority_country_goldfield",
+      "countryId": "country_goldfield",
+      "name": "金原联邦中央银行",
+      "governorNpcId": "governor_country_goldfield",
+      "policyRatePct": 5,
+      "inflationTargetPct": 2.1,
+      "reserveRequirementPct": 6,
+      "independenceIndex": 89,
+      "fxRegime": "managed_float",
+      "foreignReservesGcuBillion": 26,
+      "balanceSheetGcuBillion": 21.78,
+      "mandate": [
+        "price_stability",
+        "financial_stability",
+        "payments_system_stability"
+      ],
+      "policyRuleSet": "fx-macro-v1",
+      "status": "active"
+    }
+  ],
+  "fiscalAccounts": [
+    {
+      "id": "treasury_country_linghai",
+      "countryId": "country_linghai",
+      "annualRevenueGcuBillion": 174.8,
+      "annualSpendingGcuBillion": 184,
+      "debtGcuBillion": 441.6,
+      "treasuryCashGcuBillion": 13.8,
+      "corporateTaxPct": 18,
+      "vatPct": 8,
+      "payrollTaxPct": 4,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 12
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 22
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_chenghai",
+      "countryId": "country_chenghai",
+      "annualRevenueGcuBillion": 103.02,
+      "annualSpendingGcuBillion": 109.14,
+      "debtGcuBillion": 280.5,
+      "treasuryCashGcuBillion": 7.65,
+      "corporateTaxPct": 19,
+      "vatPct": 9,
+      "payrollTaxPct": 5,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 13
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 23
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_lanyue",
+      "countryId": "country_lanyue",
+      "annualRevenueGcuBillion": 145.52,
+      "annualSpendingGcuBillion": 155.04,
+      "debtGcuBillion": 265.2,
+      "treasuryCashGcuBillion": 10.2,
+      "corporateTaxPct": 20,
+      "vatPct": 10,
+      "payrollTaxPct": 6,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 14
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 24
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_qinglan",
+      "countryId": "country_qinglan",
+      "annualRevenueGcuBillion": 55.37,
+      "annualSpendingGcuBillion": 59.29,
+      "debtGcuBillion": 151.9,
+      "treasuryCashGcuBillion": 3.675,
+      "corporateTaxPct": 21,
+      "vatPct": 11,
+      "payrollTaxPct": 7,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 15
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 25
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_aster",
+      "countryId": "country_aster",
+      "annualRevenueGcuBillion": 399.84,
+      "annualSpendingGcuBillion": 430.08,
+      "debtGcuBillion": 1192.8,
+      "treasuryCashGcuBillion": 25.2,
+      "corporateTaxPct": 22,
+      "vatPct": 12,
+      "payrollTaxPct": 8,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 12
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 26
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_northwind",
+      "countryId": "country_northwind",
+      "annualRevenueGcuBillion": 105,
+      "annualSpendingGcuBillion": 84,
+      "debtGcuBillion": 184.8,
+      "treasuryCashGcuBillion": 6.3,
+      "corporateTaxPct": 23,
+      "vatPct": 13,
+      "payrollTaxPct": 9,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 13
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 22
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_granvale",
+      "countryId": "country_granvale",
+      "annualRevenueGcuBillion": 112.1,
+      "annualSpendingGcuBillion": 126.26,
+      "debtGcuBillion": 348.1,
+      "treasuryCashGcuBillion": 8.85,
+      "corporateTaxPct": 24,
+      "vatPct": 14,
+      "payrollTaxPct": 4,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 14
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 23
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_whitespruce",
+      "countryId": "country_whitespruce",
+      "annualRevenueGcuBillion": 42.42,
+      "annualSpendingGcuBillion": 47.88,
+      "debtGcuBillion": 75.6,
+      "treasuryCashGcuBillion": 3.15,
+      "corporateTaxPct": 25,
+      "vatPct": 15,
+      "payrollTaxPct": 5,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 15
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 24
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_vesta",
+      "countryId": "country_vesta",
+      "annualRevenueGcuBillion": 282.48,
+      "annualSpendingGcuBillion": 319.44,
+      "debtGcuBillion": 844.8,
+      "treasuryCashGcuBillion": 19.8,
+      "corporateTaxPct": 18,
+      "vatPct": 16,
+      "payrollTaxPct": 6,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 12
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 25
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_oren",
+      "countryId": "country_oren",
+      "annualRevenueGcuBillion": 198.88,
+      "annualSpendingGcuBillion": 225.28,
+      "debtGcuBillion": 607.2,
+      "treasuryCashGcuBillion": 13.2,
+      "corporateTaxPct": 19,
+      "vatPct": 8,
+      "payrollTaxPct": 7,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 13
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 26
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_castilia",
+      "countryId": "country_castilia",
+      "annualRevenueGcuBillion": 109.48,
+      "annualSpendingGcuBillion": 92,
+      "debtGcuBillion": 266.8,
+      "treasuryCashGcuBillion": 6.9,
+      "corporateTaxPct": 20,
+      "vatPct": 9,
+      "payrollTaxPct": 8,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 14
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 22
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_elden",
+      "countryId": "country_elden",
+      "annualRevenueGcuBillion": 97.5,
+      "annualSpendingGcuBillion": 83.46,
+      "debtGcuBillion": 120.9,
+      "treasuryCashGcuBillion": 5.85,
+      "corporateTaxPct": 21,
+      "vatPct": 10,
+      "payrollTaxPct": 9,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 15
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 23
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_southstar",
+      "countryId": "country_southstar",
+      "annualRevenueGcuBillion": 70.3,
+      "annualSpendingGcuBillion": 84.36,
+      "debtGcuBillion": 270.1,
+      "treasuryCashGcuBillion": 5.55,
+      "corporateTaxPct": 22,
+      "vatPct": 11,
+      "payrollTaxPct": 4,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 12
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 24
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_palo",
+      "countryId": "country_palo",
+      "annualRevenueGcuBillion": 59.59,
+      "annualSpendingGcuBillion": 71.39,
+      "debtGcuBillion": 238.95,
+      "treasuryCashGcuBillion": 4.425,
+      "corporateTaxPct": 23,
+      "vatPct": 12,
+      "payrollTaxPct": 5,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 13
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 25
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_redplain",
+      "countryId": "country_redplain",
+      "annualRevenueGcuBillion": 46.01,
+      "annualSpendingGcuBillion": 55.04,
+      "debtGcuBillion": 111.8,
+      "treasuryCashGcuBillion": 3.225,
+      "corporateTaxPct": 24,
+      "vatPct": 13,
+      "payrollTaxPct": 6,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 14
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 26
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_andeya",
+      "countryId": "country_andeya",
+      "annualRevenueGcuBillion": 32.092,
+      "annualSpendingGcuBillion": 28.4,
+      "debtGcuBillion": 95.14,
+      "treasuryCashGcuBillion": 2.13,
+      "corporateTaxPct": 25,
+      "vatPct": 14,
+      "payrollTaxPct": 7,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 15
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 22
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_palm",
+      "countryId": "country_palm",
+      "annualRevenueGcuBillion": 78.54,
+      "annualSpendingGcuBillion": 70.62,
+      "debtGcuBillion": 151.8,
+      "treasuryCashGcuBillion": 4.95,
+      "corporateTaxPct": 18,
+      "vatPct": 15,
+      "payrollTaxPct": 8,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 12
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 23
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_haiyao",
+      "countryId": "country_haiyao",
+      "annualRevenueGcuBillion": 70,
+      "annualSpendingGcuBillion": 63.84,
+      "debtGcuBillion": 117.6,
+      "treasuryCashGcuBillion": 4.2,
+      "corporateTaxPct": 19,
+      "vatPct": 16,
+      "payrollTaxPct": 9,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 13
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 24
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_bluereef",
+      "countryId": "country_bluereef",
+      "annualRevenueGcuBillion": 18.24,
+      "annualSpendingGcuBillion": 23.232,
+      "debtGcuBillion": 51.84,
+      "treasuryCashGcuBillion": 1.44,
+      "corporateTaxPct": 20,
+      "vatPct": 8,
+      "payrollTaxPct": 4,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 14
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 25
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_sailwind",
+      "countryId": "country_sailwind",
+      "annualRevenueGcuBillion": 37.976,
+      "annualSpendingGcuBillion": 48.128,
+      "debtGcuBillion": 69.56,
+      "treasuryCashGcuBillion": 2.82,
+      "corporateTaxPct": 21,
+      "vatPct": 9,
+      "payrollTaxPct": 5,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 15
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 26
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_dawn",
+      "countryId": "country_dawn",
+      "annualRevenueGcuBillion": 54.57,
+      "annualSpendingGcuBillion": 51,
+      "debtGcuBillion": 193.8,
+      "treasuryCashGcuBillion": 3.825,
+      "corporateTaxPct": 22,
+      "vatPct": 10,
+      "payrollTaxPct": 6,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 12
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 22
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_kara",
+      "countryId": "country_kara",
+      "annualRevenueGcuBillion": 42.488,
+      "annualSpendingGcuBillion": 40.232,
+      "debtGcuBillion": 156.04,
+      "treasuryCashGcuBillion": 2.82,
+      "corporateTaxPct": 23,
+      "vatPct": 11,
+      "payrollTaxPct": 7,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 13
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 23
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_seren",
+      "countryId": "country_seren",
+      "annualRevenueGcuBillion": 39.032,
+      "annualSpendingGcuBillion": 37.392,
+      "debtGcuBillion": 80.36,
+      "treasuryCashGcuBillion": 2.46,
+      "corporateTaxPct": 24,
+      "vatPct": 12,
+      "payrollTaxPct": 8,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 14
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 24
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
+    },
+    {
+      "id": "treasury_country_goldfield",
+      "countryId": "country_goldfield",
+      "annualRevenueGcuBillion": 33,
+      "annualSpendingGcuBillion": 31.944,
+      "debtGcuBillion": 80.52,
+      "treasuryCashGcuBillion": 1.98,
+      "corporateTaxPct": 25,
+      "vatPct": 13,
+      "payrollTaxPct": 9,
+      "incomeTaxBands": [
+        {
+          "thresholdGcu": 0,
+          "ratePct": 5
+        },
+        {
+          "thresholdGcu": 18000,
+          "ratePct": 15
+        },
+        {
+          "thresholdGcu": 60000,
+          "ratePct": 25
+        }
+      ],
+      "annualBudgetYear": 2030,
+      "contentVersion": 1
     }
   ]
 }
