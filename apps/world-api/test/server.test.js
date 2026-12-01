@@ -132,3 +132,32 @@ test("persisted world snapshots are verified before API reads or startup",()=>{
  assert.throws(()=>validateWorldSnapshotRecord({...record,world_tick:world.worldTick+1},world.worldId),/integrity check failed/);
  assert.throws(()=>validateWorldSnapshotRecord(record,"another-world"),/integrity check failed/);
 });
+
+
+test("character presence is bounded, speed-checked, session-leased and expires on logout",async()=>{
+ await withServer(async base=>{
+  const owner=await register(base,"presence-owner@example.test"),observer=await register(base,"presence-observer@example.test");
+  const created=await call(base,"/v1/characters",{method:"POST",token:owner.session.token,key:"presence-create-0001",body:characterBody("Presence Player")});
+  assert.equal(created.status,201,JSON.stringify(created.data));
+  const characterId=created.data.character.characterId,cityId=created.data.character.currentCityId;
+  const blockout=await call(base,"/v1/worlds/santa-world-v1/cities/"+cityId+"/blockout");
+  assert.equal(blockout.status,200);
+  const x=blockout.data.boundsMeters.width/2,z=blockout.data.boundsMeters.height/2;
+  const first=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x,z,heading:0,sequence:1}});
+  assert.equal(first.status,200,JSON.stringify(first.data));assert.equal(first.data.accepted,true);
+  const stale=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x:x+1,z,heading:0,sequence:1}});
+  assert.equal(stale.status,200);assert.equal(stale.data.stale,true);
+  const moved=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x:x+1,z,heading:0,sequence:2}});
+  assert.equal(moved.status,200,JSON.stringify(moved.data));assert.equal(moved.data.accepted,true);
+  const teleport=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x:x+100,z,heading:0,sequence:3}});
+  assert.equal(teleport.status,409);
+  const outside=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x:blockout.data.boundsMeters.width+1,z,heading:0,sequence:4}});
+  assert.equal(outside.status,400);
+  const visible=await call(base,"/v1/worlds/santa-world-v1/cities/"+cityId+"/presence",{token:observer.session.token});
+  assert.equal(visible.status,200);assert.equal(visible.data.items.length,1);assert.equal(visible.data.items[0].characterId,characterId);
+  const logout=await call(base,"/v1/auth/logout",{method:"POST",token:owner.session.token});
+  assert.equal(logout.status,200);
+  const hidden=await call(base,"/v1/worlds/santa-world-v1/cities/"+cityId+"/presence",{token:observer.session.token});
+  assert.equal(hidden.data.items.length,0);
+ });
+});

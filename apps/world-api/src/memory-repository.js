@@ -3,7 +3,7 @@ function fail(message,statusCode=400){return Object.assign(new Error(message),{s
 function replayKey(accountId,key){return accountId+":"+key;}
 function validateKey(key,scope,hash){if(typeof key!=="string"||key.length<8||key.length>128||typeof scope!=="string"||!scope||typeof hash!=="string"||!/^[0-9a-f]{64}$/i.test(hash))throw fail("valid idempotency key, scope and SHA-256 request hash are required");}
 export class MemoryGameRepository{
- constructor(){this.isPersistent=false;this.accounts=new Map();this.emailIndex=new Map();this.sessions=new Map();this.tokenIndex=new Map();this.characters=new Map();this.businesses=new Map();this.idempotency=new Map();}
+ constructor(){this.isPersistent=false;this.accounts=new Map();this.emailIndex=new Map();this.sessions=new Map();this.tokenIndex=new Map();this.characters=new Map();this.businesses=new Map();this.idempotency=new Map();this.presence=new Map();this.presenceEvents=[];}
  async createAccount({accountId=randomUUID(),email,passwordHash}){
   const normalized=String(email??"").trim().toLowerCase();
   if(!normalized||!passwordHash)throw fail("email and password hash are required");
@@ -29,7 +29,7 @@ export class MemoryGameRepository{
  }
  async revokeSession(sessionId,accountId){
   const session=this.sessions.get(sessionId);if(!session||session.accountId!==accountId||session.revokedAt)return false;
-  session.revokedAt=new Date().toISOString();return true;
+  session.revokedAt=new Date().toISOString();for(const [key,presence] of this.presence)if(presence.sessionId===sessionId)this.presence.delete(key);return true;
  }
  async rotateSession({sessionId,accountId,tokenHash,expiresAt,newSessionId=randomUUID()}){
   const session=this.sessions.get(sessionId),account=this.accounts.get(accountId);
@@ -37,7 +37,7 @@ export class MemoryGameRepository{
   if(this.tokenIndex.has(tokenHash))throw fail("session token collision",409);
   session.revokedAt=new Date().toISOString();
   const next={sessionId:newSessionId,accountId,tokenHash,expiresAt,revokedAt:null,lastSeenAt:new Date().toISOString()};
-  this.sessions.set(newSessionId,next);this.tokenIndex.set(tokenHash,newSessionId);
+  this.sessions.set(newSessionId,next);this.tokenIndex.set(tokenHash,newSessionId);for(const presence of this.presence.values())if(presence.sessionId===sessionId)presence.sessionId=newSessionId;
   return {sessionId:newSessionId,accountId,expiresAt};
  }
  getReplay(accountId,idempotencyKey,scope,requestHash){
@@ -50,6 +50,30 @@ export class MemoryGameRepository{
  }
  async listCharacters(accountId){return [...this.characters.values()].filter(x=>x.accountId===accountId).sort((a,b)=>a.slot-b.slot).map(x=>structuredClone(x.character));}
  async getCharacter(accountId,characterId){const value=this.characters.get(accountId+":"+characterId);return value?structuredClone(value.character):null;}
+ async updateCharacterPresence(input){
+  const {accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence}=input;
+  const record=this.characters.get(accountId+":"+characterId);if(!record)throw fail("character not found",404);
+  if(record.character.currentCityId!==cityId)throw fail("character is not currently in this city",409);
+  const key=worldId+":"+characterId,previous=this.presence.get(key),now=Date.now();
+  if(previous&&Date.parse(previous.expiresAt)>now&&previous.sessionId!==sessionId)throw fail("character is active in another session",409);
+  if(previous&&previous.sessionId===sessionId&&previous.cityId===cityId&&Date.parse(previous.expiresAt)>now){
+   if(sequence<=previous.sequence)return {accepted:false,stale:true,presence:structuredClone(previous)};
+   const elapsed=Math.max(0.1,(now-Date.parse(previous.lastSeenAt))/1000);
+   if(Math.hypot(x-previous.x,z-previous.z)>2+12*elapsed)throw fail("movement speed limit exceeded",409);
+  }
+  const presence={accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence,displayName:record.character.displayName,lastSeenAt:new Date(now).toISOString(),expiresAt:new Date(now+15000).toISOString()};
+  this.presence.set(key,presence);this.presenceEvents.push(structuredClone(presence));
+  return {accepted:true,presence:structuredClone(presence)};
+ }
+ async listCityPresence({worldId,cityId,excludeCharacterId=null,limit=100}){
+  const now=Date.now(),items=[];
+  for(const presence of this.presence.values()){
+   if(presence.worldId!==worldId||presence.cityId!==cityId||presence.characterId===excludeCharacterId||Date.parse(presence.expiresAt)<=now)continue;
+   items.push({characterId:presence.characterId,displayName:presence.displayName,cityId:presence.cityId,x:presence.x,z:presence.z,heading:presence.heading,sequence:presence.sequence,lastSeenAt:presence.lastSeenAt});
+  }
+  items.sort((a,b)=>Date.parse(b.lastSeenAt)-Date.parse(a.lastSeenAt));
+  return {items:items.slice(0,Math.max(1,Math.min(100,limit)))};
+ }
  async createCharacter({accountId,character,idempotencyKey,scope="character:create",requestHash,status=201}){
   validateKey(idempotencyKey,scope,requestHash);
   const prior=this.getReplay(accountId,idempotencyKey,scope,requestHash);if(prior)return prior;

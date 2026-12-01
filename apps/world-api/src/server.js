@@ -126,7 +126,15 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
    if(req.method==="GET"&&path===prefix+"/map")return send(res,200,getWorldMap());
    const blockoutMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/blockout$/);
    if(req.method==="GET"&&blockoutMatch&&blockoutMatch[1]===world.worldId)return send(res,200,getCityBlockout(blockoutMatch[2]));
-   const impactMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/economic-impact$/);
+      const cityPresenceMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/presence$/);
+   if(req.method==="GET"&&cityPresenceMatch){
+    if(cityPresenceMatch[1]!==world.worldId)return send(res,404,{error:"world not found"});
+    const principal=await requirePrincipal(req,res);if(!principal)return;
+    const cityId=cityPresenceMatch[2];getCityBlockout(cityId);
+    const excludeCharacterId=url.searchParams.get("excludeCharacterId")||null;
+    return send(res,200,{items:await repository.listCityPresence({worldId:world.worldId,cityId,excludeCharacterId,limit:100})});
+   }
+const impactMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/economic-impact$/);
    if(req.method==="GET"&&impactMatch&&impactMatch[1]===world.worldId)return send(res,200,calculateCityEconomicImpact(world,impactMatch[2]));
    if(req.method==="GET"&&path==="/v1/careers/courses")return send(res,200,{items:listCourses()});
    if(req.method==="GET"&&path==="/v1/careers/jobs"){
@@ -164,6 +172,16 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
     const characterId=characterMatch[1],action=characterMatch[2]||"",body=await readBody(req);
     const character=await repository.getCharacter(principal.accountId,characterId);if(!character)return send(res,404,{error:"character not found"});
     let m;
+    if(action==="presence"){
+     const cityId=String(body.cityId||""),blockout=cityId?getCityBlockout(cityId):null,bounds=blockout?.boundsMeters;
+     const x=Number(body.x),z=Number(body.z),heading=Number(body.heading),sequence=Number(body.sequence);
+     if(cityId!==character.currentCityId)return send(res,409,{error:"character is not currently in this city"});
+     if(!bounds||!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(heading)||!Number.isSafeInteger(sequence)||sequence<=0)
+      return send(res,400,{error:"valid city coordinates, heading and positive sequence are required"});
+     if(x<0||x>bounds.width||z<0||z>bounds.height)return send(res,400,{error:"presence coordinates are outside the city bounds"});
+     const presence=await repository.updateCharacterPresence({accountId:principal.accountId,sessionId:principal.sessionId,worldId:world.worldId,characterId,cityId,x,z,heading:((heading%360)+360)%360,sequence});
+     return send(res,200,presence);
+    }
     if(action==="courses/enroll")return await mutateCharacter(req,res,principal,characterId,characterId+":course:enroll",body,c=>enrollCourse(c,body.courseId,world));
     if(action==="courses/cancel")return await mutateCharacter(req,res,principal,characterId,characterId+":course:cancel",body,c=>cancelCourse(c,body.courseId,world));
     if(action==="courses/study")return await mutateCharacter(req,res,principal,characterId,characterId+":course:study",body,c=>studyCourse(c,body.courseId,body.hours,world));
