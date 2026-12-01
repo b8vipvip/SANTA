@@ -49,4 +49,4 @@ PostgreSQL 用于权威状态、账户和账本；Redis 当前只预留给会话
 - 全球世界快照与事件必须有单写者租约或乐观并发控制，防止多实例重复推进 tick。
 - 配置备份、PITR、迁移回滚、监控、密钥管理和压力测试。
 
-当前 repository 是持久化基础，不代表 API 已完成 PostgreSQL 运行时接入。没有完成认证和账户隔离前，不能公开部署。
+已进一步加入 fenced world lease、world tick compare-and-swap 提交、企业创建与钱包扣款同事务、企业账本追加和幂等重放。当前 repository 仍未接入 HTTP API；没有完成认证和账户隔离前，不能公开部署。

@@ -206,3 +206,12 @@ test("PostgreSQL schema and repository define durable account, character and led
  assert.match(schema,/ledger rows are append-only/);
  assert.equal(typeof repository.PostgresRepository.connect,"function");
 });
+
+test("PostgreSQL repository includes business atomicity and fenced world tick leases",async()=>{
+ const schema=readFileSync(new URL("../../../storage/postgres/migrations/002_world_leases.sql",import.meta.url),"utf8");
+ const repository=await import("../../../storage/postgres/repository.js");
+ assert.match(schema,/fencing_token/);
+ assert.match(repository.PostgresRepository.prototype.createBusinessAtomic.toString(),/wallet_ledger/);
+ assert.match(repository.PostgresRepository.prototype.executeBusinessCommand.toString(),/business_ledger/);
+ assert.match(repository.PostgresRepository.prototype.commitWorldTick.toString(),/fencing_token/);
+});

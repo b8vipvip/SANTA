@@ -12,7 +12,7 @@ export class PostgresRepository{
  }
  async ping(){await this.pool.query("SELECT 1");return true;}
  async close(){await this.pool.end();}
- async migrate(){const sql=await readFile(new URL("./migrations/001_initial_schema.sql",import.meta.url),"utf8");await this.pool.query(sql);return {version:1,applied:true};}
+ async migrate(){for(const file of ["001_initial_schema.sql","002_world_leases.sql"]){const sql=await readFile(new URL("./migrations/"+file,import.meta.url),"utf8");await this.pool.query(sql);}return {version:2,applied:true};}
  async transaction(work){const client=await this.pool.connect();try{await client.query("BEGIN");const result=await work(client);await client.query("COMMIT");return result;}catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}}
  async createAccount({accountId=randomUUID(),email,passwordHash}){if(typeof email!=="string"||!email.includes("@")||typeof passwordHash!=="string"||passwordHash.length<20)throw fail("valid email and password hash are required");const r=await this.pool.query("INSERT INTO accounts(account_id,email_normalized,password_hash) VALUES($1,$2,$3) RETURNING account_id,email_normalized,status,created_at",[accountId,email.trim().toLowerCase(),passwordHash]);return r.rows[0];}
  async findAccountByEmail(email){const r=await this.pool.query("SELECT account_id,email_normalized,password_hash,status,created_at FROM accounts WHERE email_normalized=$1",[String(email).trim().toLowerCase()]);return r.rows[0]??null;}
@@ -47,4 +47,75 @@ export class PostgresRepository{
  });}
  async saveBusiness({accountId,business}){assertAccount(accountId);const r=await this.pool.query("INSERT INTO businesses(business_id,account_id,owner_character_id,city_id,country_id,currency_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(business_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state,version=businesses.version+1,updated_at=NOW() WHERE businesses.account_id=EXCLUDED.account_id RETURNING business_id,version",[business.businessId,accountId,business.ownerCharacterId,business.cityId,business.countryId,business.currencyId,business.status,JSON.stringify(business)]);if(!r.rowCount)throw fail("business ownership conflict",409);return r.rows[0];}
  async getBusiness(accountId,businessId){assertAccount(accountId);const r=await this.pool.query("SELECT state,version FROM businesses WHERE account_id=$1 AND business_id=$2",[accountId,businessId]);return r.rows[0]??null;}
+ async acquireWorldLease(worldId,ownerId,leaseSeconds=30){
+  if(!worldId||!ownerId||!Number.isInteger(leaseSeconds)||leaseSeconds<5||leaseSeconds>120)throw fail("invalid world lease request");
+  const r=await this.pool.query("INSERT INTO world_leases(world_id,owner_id,lease_until,fencing_token) VALUES($1,$2,NOW()+($3 * INTERVAL '1 second'),1) ON CONFLICT(world_id) DO UPDATE SET owner_id=EXCLUDED.owner_id,lease_until=EXCLUDED.lease_until,fencing_token=world_leases.fencing_token+1 WHERE world_leases.lease_until<NOW() OR world_leases.owner_id=EXCLUDED.owner_id RETURNING owner_id,lease_until,fencing_token",[worldId,ownerId,leaseSeconds]);
+  if(!r.rowCount)throw fail("world simulation lease is held by another worker",409);
+  return r.rows[0];
+ }
+ async renewWorldLease(worldId,ownerId,fencingToken,leaseSeconds=30){
+  const r=await this.pool.query("UPDATE world_leases SET lease_until=NOW()+($4 * INTERVAL '1 second') WHERE world_id=$1 AND owner_id=$2 AND fencing_token=$3 AND lease_until>NOW() RETURNING lease_until,fencing_token",[worldId,ownerId,fencingToken,leaseSeconds]);
+  if(!r.rowCount)throw fail("world lease expired or fencing token is stale",409);
+  return r.rows[0];
+ }
+ async releaseWorldLease(worldId,ownerId,fencingToken){
+  const r=await this.pool.query("UPDATE world_leases SET lease_until=NOW() WHERE world_id=$1 AND owner_id=$2 AND fencing_token=$3",[worldId,ownerId,fencingToken]);
+  return r.rowCount===1;
+ }
+ async commitWorldTick({snapshot,snapshotHash,ownerId,fencingToken,expectedPreviousTick,events=[]}){
+  if(!snapshot?.worldId||!Number.isInteger(expectedPreviousTick)||snapshot.worldTick!==expectedPreviousTick+1)throw fail("world tick must advance exactly one step");
+  if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash))throw fail("snapshot hash must be SHA-256 hex");
+  return this.transaction(async client=>{
+   const lease=await client.query("SELECT owner_id,fencing_token FROM world_leases WHERE world_id=$1 AND lease_until>NOW() FOR UPDATE",[snapshot.worldId]);
+   if(!lease.rowCount||lease.rows[0].owner_id!==ownerId||Number(lease.rows[0].fencing_token)!==Number(fencingToken))throw fail("world simulation lease is missing or stale",409);
+   const current=await client.query("SELECT world_tick FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[snapshot.worldId]);
+   const currentTick=current.rowCount?Number(current.rows[0].world_tick):0;
+   if(currentTick!==expectedPreviousTick)throw fail("world snapshot compare-and-swap conflict",409);
+   for(const event of events){
+    if(event.worldId!==snapshot.worldId||event.worldTick!==snapshot.worldTick||!event.eventId||!event.eventType)throw fail("world event does not match committed tick");
+    await client.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(world_id,event_id) DO NOTHING",[event.worldId,event.eventId,event.worldTick,event.eventType,JSON.stringify(event)]);
+   }
+   if(current.rowCount)await client.query("UPDATE world_snapshots SET world_version=$2,world_tick=$3,world_time=$4,snapshot=$5::jsonb,snapshot_hash=$6,updated_at=NOW() WHERE world_id=$1 AND world_tick=$7",[snapshot.worldId,snapshot.worldVersion,snapshot.worldTick,snapshot.worldTime,JSON.stringify(snapshot),snapshotHash,expectedPreviousTick]);
+   else await client.query("INSERT INTO world_snapshots(world_id,world_version,world_tick,world_time,snapshot,snapshot_hash) VALUES($1,$2,$3,$4,$5::jsonb,$6)",[snapshot.worldId,snapshot.worldVersion,snapshot.worldTick,snapshot.worldTime,JSON.stringify(snapshot),snapshotHash]);
+   return {worldId:snapshot.worldId,worldTick:snapshot.worldTick,eventsCommitted:events.length,fencingToken};
+  });
+ }
+ async createBusinessAtomic({accountId,characterId,idempotencyKey,scope="business:create",requestHash,status=201},createFn){
+  assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);
+  return this.transaction(async client=>{
+   const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;
+   const r=await client.query("SELECT state FROM characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);if(!r.rowCount)throw fail("character not found",404);
+   const previous=r.rows[0].state,result=await createFn(structuredClone(previous)),next=result?.character,business=result?.business;
+   if(!next||next.characterId!==characterId||!business||business.ownerCharacterId!==characterId)throw fail("business creation returned invalid state",500);
+   await client.query("UPDATE characters SET state=$3::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,JSON.stringify(next)]);
+   const before=previous.wallet,after=next.wallet;if(before.currencyId!==after.currencyId)throw fail("wallet currency changed during business registration",409);
+   const delta=after.balanceMinor-before.balanceMinor;
+   if(delta>0)throw fail("business creation must not mint character funds",409);
+   if(delta<0){
+    await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,after.currencyId,after.balanceMinor]);
+    await client.query("INSERT INTO wallet_ledger(transaction_id,account_id,character_id,currency_id,amount_minor,direction,reason,source_type,source_id,idempotency_key) VALUES($1,$2,$3,$4,$5,'debit',$6,'business_startup',$7,$8)",[randomUUID(),accountId,characterId,after.currencyId,Math.abs(delta),scope,business.businessId,idempotencyKey]);
+   }
+   await client.query("INSERT INTO businesses(business_id,account_id,owner_character_id,city_id,country_id,currency_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb)",[business.businessId,accountId,characterId,business.cityId,business.countryId,business.currencyId,business.status,JSON.stringify(business)]);
+   for(const entry of business.ledgerEntries??[])await client.query("INSERT INTO business_ledger(business_id,entry_id,entry_type,amount_gcu_minor,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(business_id,entry_id) DO NOTHING",[business.businessId,entry.entryId,entry.type,(entry.capitalGcuMinor??0)+(entry.inventoryGcuMinor??0),JSON.stringify(entry)]);
+   const response={character:next,business};await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response});return {replayed:false,status,response};
+  });
+ }
+ async executeBusinessCommand({accountId,businessId,idempotencyKey,scope,requestHash,status=200},mutate){
+  assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);
+  return this.transaction(async client=>{
+   const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;
+   const r=await client.query("SELECT state FROM businesses WHERE account_id=$1 AND business_id=$2 FOR UPDATE",[accountId,businessId]);if(!r.rowCount)throw fail("business not found",404);
+   const previous=r.rows[0].state,result=await mutate(structuredClone(previous)),next=result?.business??result;
+   if(!next||next.businessId!==businessId)throw fail("business command returned invalid state",500);
+   await client.query("UPDATE businesses SET status=$3,state=$4::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND business_id=$2",[accountId,businessId,next.status,JSON.stringify(next)]);
+   const oldEntries=new Set((previous.ledgerEntries??[]).map(x=>x.entryId));
+   for(const entry of next.ledgerEntries??[]){
+    if(oldEntries.has(entry.entryId))continue;
+    const amount=entry.amountGcuMinor??entry.grossRevenueGcuMinor??entry.costGcuMinor??entry.netProfitGcuMinor??0;
+    await client.query("INSERT INTO business_ledger(business_id,entry_id,entry_type,amount_gcu_minor,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(business_id,entry_id) DO NOTHING",[businessId,entry.entryId,entry.type,amount,JSON.stringify(entry)]);
+   }
+   await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response:result});return {replayed:false,status,response:result};
+  });
+ }
+
 }
