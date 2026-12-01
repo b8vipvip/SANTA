@@ -59,6 +59,13 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
   const credentialRows=await repository.pool.query("SELECT status FROM certificate_credentials WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
   assert.equal(courseRows.rowCount,1);assert.equal(courseRows.rows[0].status,"completed");
   assert.equal(Number(courseRows.rows[0].completed_hours),8);assert.equal(credentialRows.rowCount,1);
+  await repository.pool.query("UPDATE course_enrollments SET status='enrolled' WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  const drift=await repository.auditCharacterProjections(accountId,characterId);
+  assert.equal(drift.consistent,false);assert.ok(drift.drift.some(x=>x.kind==="course_enrollment"&&x.issue==="state_mismatch"));
+  const rebuilt=await repository.rebuildCharacterProjections(accountId,characterId,{pruneOrphans:true});
+  assert.equal(rebuilt.charactersRebuilt,1);
+  const repaired=await repository.auditCharacterProjections(accountId,characterId);
+  assert.equal(repaired.consistent,true,JSON.stringify(repaired.drift));
 
   const hireBody={jobId:"job_food_service"};
   const hired=await repository.executeCharacterWorldCommand({

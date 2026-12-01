@@ -1,5 +1,6 @@
 import {readFile} from "node:fs/promises";
 import {randomUUID} from "node:crypto";
+import {canonicalJson} from "../../packages/world-core/src/serialization.js";
 function fail(message,statusCode=400){return Object.assign(new Error(message),{statusCode});}
 function assertAccount(accountId){if(typeof accountId!=="string"||!/^[0-9a-f-]{36}$/i.test(accountId))throw fail("valid accountId is required");}
 function assertIdempotency(key,scope,hash){if(typeof key!=="string"||key.length<8||key.length>128||typeof scope!=="string"||!scope||typeof hash!=="string"||!/^[0-9a-f]{64}$/i.test(hash))throw fail("valid idempotency key, scope and SHA-256 request hash are required");}
@@ -44,8 +45,8 @@ export class PostgresRepository{
    return {initialized:true,worldTick:0};
   });
  }
- async saveWorldSnapshot(snapshot,snapshotHash){if(!snapshot?.worldId||!Number.isInteger(snapshot.worldTick)||snapshot.worldTick<0)throw fail("invalid world snapshot");if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash))throw fail("snapshot hash must be SHA-256 hex");const r=await this.pool.query("INSERT INTO world_snapshots(world_id,world_version,world_tick,world_time,snapshot,snapshot_hash) VALUES($1,$2,$3,$4,$5::jsonb,$6) ON CONFLICT(world_id) DO UPDATE SET world_version=EXCLUDED.world_version,world_tick=EXCLUDED.world_tick,world_time=EXCLUDED.world_time,snapshot=EXCLUDED.snapshot,snapshot_hash=EXCLUDED.snapshot_hash,updated_at=NOW() WHERE world_snapshots.world_tick<EXCLUDED.world_tick RETURNING world_tick",[snapshot.worldId,snapshot.worldVersion,snapshot.worldTick,snapshot.worldTime,JSON.stringify(snapshot),snapshotHash]);if(!r.rowCount)throw fail("world snapshot tick is stale or already committed",409);return {worldId:snapshot.worldId,worldTick:r.rows[0].world_tick};}
- async appendWorldEvent(event){if(!event?.worldId||!event.eventId||!event.eventType||!Number.isInteger(event.worldTick))throw fail("invalid world event");const r=await this.pool.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(world_id,event_id) DO NOTHING RETURNING event_id",[event.worldId,event.eventId,event.worldTick,event.eventType,JSON.stringify(event)]);return {inserted:r.rowCount===1,eventId:event.eventId};}
+ async saveWorldSnapshot(){throw fail("unfenced world snapshot writes are disabled; use initializeWorldSnapshot or commitWorldTick",403);}
+ async appendWorldEvent(){throw fail("standalone world event writes are disabled; append events with the snapshot or player command transaction",403);}
  async readIdempotency(client,{accountId,idempotencyKey,scope,requestHash}){const r=await client.query("SELECT scope,request_hash,http_status,response_json FROM idempotency_records WHERE account_id=$1 AND idempotency_key=$2 FOR UPDATE",[accountId,idempotencyKey]);if(!r.rowCount)return null;const p=r.rows[0];if(p.scope!==scope||p.request_hash!==requestHash)throw fail("idempotency key reused with different scope or request",409);return {replayed:true,status:p.http_status,response:p.response_json};}
  async writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status=200,response}){await client.query("INSERT INTO idempotency_records(account_id,idempotency_key,scope,request_hash,http_status,response_json) VALUES($1,$2,$3,$4,$5,$6::jsonb)",[accountId,idempotencyKey,scope,requestHash,status,JSON.stringify(response)]);}
  async listCharacters(accountId){
@@ -81,6 +82,53 @@ export class PostgresRepository{
    const saved=await client.query("INSERT INTO employment_contracts(contract_id,account_id,character_id,job_id,employer_id,city_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(contract_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE employment_contracts.account_id=EXCLUDED.account_id AND employment_contracts.character_id=EXCLUDED.character_id RETURNING contract_id",[contract.contractId,accountId,characterId,contract.jobId,contract.employerId,contract.cityId,contract.status,JSON.stringify(contract)]);
    if(saved.rowCount!==1)throw fail("employment contract ownership conflict",409);
   }
+ }
+ async auditCharacterProjections(accountId,characterId=null){
+  assertAccount(accountId);
+  const characters=await this.pool.query("SELECT character_id,state FROM characters WHERE account_id=$1 AND ($2::text IS NULL OR character_id=$2) ORDER BY slot",[accountId,characterId]);
+  const drift=[];
+  const definitions=[
+   {kind:"course_enrollment",property:"courseEnrollments",idProperty:"enrollmentId",table:"course_enrollments",idColumn:"enrollment_id"},
+   {kind:"certificate_credential",property:"certificates",idProperty:"credentialId",table:"certificate_credentials",idColumn:"credential_id"},
+   {kind:"employment_contract",property:"employmentContracts",idProperty:"contractId",table:"employment_contracts",idColumn:"contract_id"}
+  ];
+  for(const character of characters.rows){
+   for(const definition of definitions){
+    const expected=character.state[definition.property]??[];
+    const rows=await this.pool.query("SELECT "+definition.idColumn+",status,state FROM "+definition.table+" WHERE account_id=$1 AND character_id=$2",[accountId,character.character_id]);
+    const normalized=new Map(rows.rows.map(row=>[row[definition.idColumn],row]));
+    for(const item of expected){
+     const id=item[definition.idProperty],row=normalized.get(id);
+     if(!row){drift.push({characterId:character.character_id,kind:definition.kind,id,issue:"missing_projection"});continue;}
+     normalized.delete(id);
+     if(row.status!==item.status||canonicalJson(row.state)!==canonicalJson(item))drift.push({characterId:character.character_id,kind:definition.kind,id,issue:"state_mismatch"});
+    }
+    for(const id of normalized.keys())drift.push({characterId:character.character_id,kind:definition.kind,id,issue:"orphan_projection"});
+   }
+  }
+  return {accountId,charactersChecked:characters.rowCount,consistent:drift.length===0,drift};
+ }
+ async rebuildCharacterProjections(accountId,characterId=null,{pruneOrphans=false}={}){
+  assertAccount(accountId);
+  return this.transaction(async client=>{
+   const characters=await client.query("SELECT character_id,state FROM characters WHERE account_id=$1 AND ($2::text IS NULL OR character_id=$2) ORDER BY slot FOR UPDATE",[accountId,characterId]);
+   let projectionsWritten=0,orphansPruned=0;
+   for(const character of characters.rows){
+    const state=character.state,id=character.character_id;
+    await this.syncCharacterProjections(client,accountId,id,state);
+    projectionsWritten+=(state.courseEnrollments??[]).length+(state.certificates??[]).length+(state.employmentContracts??[]).length;
+    if(pruneOrphans){
+     const courseIds=(state.courseEnrollments??[]).map(x=>x.enrollmentId);
+     const credentialIds=(state.certificates??[]).map(x=>x.credentialId);
+     const contractIds=(state.employmentContracts??[]).map(x=>x.contractId);
+     for(const [table,column,ids] of [["course_enrollments","enrollment_id",courseIds],["certificate_credentials","credential_id",credentialIds],["employment_contracts","contract_id",contractIds]]){
+      const removed=await client.query("DELETE FROM "+table+" WHERE account_id=$1 AND character_id=$2 AND NOT ("+column+"=ANY($3::text[]))",[accountId,id,ids]);
+      orphansPruned+=removed.rowCount;
+     }
+    }
+   }
+   return {accountId,charactersRebuilt:characters.rowCount,projectionsWritten,orphansPruned,prunedOrphans:pruneOrphans};
+  });
  }
  async executeCharacterCommand({accountId,characterId,idempotencyKey,scope,requestHash,status=200},mutate){assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);return this.transaction(async client=>{
   const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;

@@ -41,7 +41,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 
 ## 4. API 与 Repository
 
-`storage/postgres/repository.js` 提供连接/迁移、账户和 session、世界快照/事件、tick-zero 快照初始化、账户隔离角色读写、角色事务命令、钱包余额变动、企业原子创建和企业命令。
+`storage/postgres/repository.js` 提供连接/迁移、账户和 session、世界快照/事件、tick-zero 快照初始化、账户隔离角色读写、角色事务命令、钱包余额变动、企业原子创建和企业命令。规范化职业投影在角色命令事务内同步；提供投影审计和重建接口。绕过租约的直接快照写入、独立事件写入已禁用。
 
 `apps/world-api/src/server.js` 已实现：
 - `POST /v1/auth/register`、`/login`、`/refresh`、`/logout` 和 `GET /v1/auth/me`。

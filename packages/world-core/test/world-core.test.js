@@ -225,6 +225,9 @@ test("PostgreSQL repository includes business atomicity and fenced world tick le
  assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/course_enrollments/);
  assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/certificate_credentials/);
  assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/employment_contracts/);
+ assert.match(repository.PostgresRepository.prototype.auditCharacterProjections.toString(),/state_mismatch/);
+ assert.match(repository.PostgresRepository.prototype.rebuildCharacterProjections.toString(),/pruneOrphans/);
+ await assert.rejects(()=>repository.PostgresRepository.prototype.saveWorldSnapshot.call({},"not-allowed"),/unfenced/);
  assert.match(repository.PostgresRepository.prototype.commitWorldTick.toString(),/expectedPreviousHash/);
  assert.match(repository.PostgresRepository.prototype.rotateSession.toString(),/transaction/);
 });
