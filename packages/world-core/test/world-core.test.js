@@ -198,7 +198,7 @@ test("GIS importer rejects missing commercial permission, attribution and invali
 test("PostgreSQL schema and repository define durable account, character and ledger boundaries",async()=>{
  const schema=readFileSync(new URL("../../../storage/postgres/migrations/001_initial_schema.sql",import.meta.url),"utf8");
  const repository=await import("../../../storage/postgres/repository.js");
- assert.match(schema,/UNIQUE \(account_id,slot\)/);
+ assert.match(schema,/UNIQUE\s*\(account_id,slot\)/);
  assert.match(schema,/CHECK\(age_at_creation BETWEEN 18 AND 75\)/);
  assert.match(schema,/CREATE TABLE IF NOT EXISTS wallet_ledger/);
  assert.match(schema,/CREATE TABLE IF NOT EXISTS world_snapshots/);
