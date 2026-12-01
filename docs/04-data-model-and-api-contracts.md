@@ -336,6 +336,7 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 - GET /v1/account/season-archives：列出当前账户可查看的历史赛季档案。
 - GET /v1/seasons/{season_id}/characters/{character_id}/archive：读取该角色在指定赛季的只读历史快照。
 - POST /v1/seasons/{season_id}/settlement/claim：如赛季规则存在可领取的结算权益，按幂等键领取；不得恢复旧赛季世界状态。
+- POST /v1/seasons/{season_id}/start-grants/claim：按账户资格领取本赛季起始资金；同一账户同一赛季只能成功一次。
 
 ### 5.6 地图和世界目录
 
@@ -354,7 +355,35 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 
 ## 6. 金融领域模型
 
-金融账户、复式账本、初始金币、市场托管、银行、贷款和财政实体见 [05 — 游戏内金融体系](05-in-game-financial-system.md)。所有金融账户绑定 owner、world_id、currency_id；玩家角色账户不可跨角色共享。
+金融账户、复式账本、市场托管、银行、贷款和财政规则见 [05 — 游戏内金融体系](05-in-game-financial-system.md)。所有多人金融账户和账本交易必须绑定 owner、world_id、season_id、currency_id；玩家角色账户不可跨角色共享。
+
+**StarterGrant（首次新手金币）**
+- grant_id
+- account_id
+- recipient_character_id
+- world_id
+- season_id
+- currency_id
+- amount_minor
+- grant_policy_version
+- idempotency_key
+- granted_at
+
+首次新手金币按账户资格发放，不能通过创建额外角色、删角重建或重连重复领取。
+
+**SeasonStartGrant（新赛季起始资金）**
+- season_grant_id
+- account_id
+- recipient_character_id
+- world_id
+- season_id
+- currency_id
+- amount_minor
+- settlement_policy_version
+- idempotency_key
+- granted_at
+
+唯一资格键建议为 account_id + season_id + settlement_policy_version；同一账户每个赛季最多领取一次，发放给玩家指定/选定的一个角色。新赛季起始资金与首次 StarterGrant 分开记账，必须写入复式账本并纳入赛季归档。
 
 ## 7. 事件与审计
 
