@@ -1,2 +1,5 @@
 import {getWorldSeed,validateWorldSeed} from "./catalog.js";
-const result=validateWorldSeed(getWorldSeed());console.log(JSON.stringify(result,null,2));if(!result.valid)process.exitCode=1;
+import {validateMapAssets} from "./maps.js";
+const world=validateWorldSeed(getWorldSeed()),maps=validateMapAssets();
+console.log(JSON.stringify({world,maps},null,2));
+if(!world.valid||!maps.valid)process.exitCode=1;

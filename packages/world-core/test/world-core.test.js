@@ -1,3 +1,4 @@
+import {convertGeoJson} from "../../../tools/gis/import-city-geojson.js";
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -159,4 +160,37 @@ test("Unity Android build profile pins API 36, IL2CPP and ARM64",()=>{
  assert.match(profile,/ScriptingImplementation\.IL2CPP/);
  assert.match(profile,/AndroidArchitecture\.ARM64/);
  assert.match(profile,/buildAppBundle\s*=\s*true/);
+});
+
+test("licensed WGS84 city GeoJSON imports into local metre coordinates",()=>{
+ const manifest={
+  cityId:"city_guangfu",
+  coordinateSystem:"EPSG:4326",
+  origin:{longitude:113.2644,latitude:23.1291},
+  source:{name:"synthetic fixture",url:"https://example.com/geo-fixture",licenseId:"ODbL-1.0",attribution:"Synthetic test data",commercialUseAllowed:true,shareAlikeRequired:true,retrievedAt:"2026-12-01"}
+ };
+ const input={type:"FeatureCollection",features:[
+  {type:"Feature",id:"origin",properties:{layer:"poi",name:"origin"},geometry:{type:"Point",coordinates:[113.2644,23.1291]}},
+  {type:"Feature",id:"road",properties:{highway:"residential"},geometry:{type:"LineString",coordinates:[[113.2644,23.1291],[113.2654,23.1291]]}},
+  {type:"Feature",id:"block",properties:{building:"yes"},geometry:{type:"Polygon",coordinates:[[[113.2644,23.1291],[113.2654,23.1291],[113.2654,23.1301],[113.2644,23.1301],[113.2644,23.1291]]]}}
+ ]};
+ const converted=convertGeoJson(input,manifest);
+ assert.equal(converted.cityId,"city_guangfu");
+ assert.equal(converted.coordinateSystem,"CITY_LOCAL_METERS_V1");
+ assert.equal(converted.projection.name,"UTM");
+ assert.equal(converted.features.length,3);
+ assert.deepEqual(converted.features[0].geometry.coordinates,[0,0]);
+ assert.ok(converted.features[1].geometry.coordinates[1][0]>90);
+ assert.equal(converted.features[2].geometry.coordinates[0].length,5);
+ assert.equal(converted.source.licenseId,"ODbL-1.0");
+});
+test("GIS importer rejects missing commercial permission, attribution and invalid geometry",()=>{
+ const manifest={cityId:"city_guangfu",coordinateSystem:"EPSG:4326",origin:{longitude:113.2644,latitude:23.1291},source:{name:"fixture",url:"https://example.com",licenseId:"unknown",attribution:"",commercialUseAllowed:false,shareAlikeRequired:false}};
+ const input={type:"FeatureCollection",features:[{type:"Feature",id:"p",properties:{},geometry:{type:"Point",coordinates:[113.2644,23.1291]}}]};
+ assert.throws(()=>convertGeoJson(input,manifest),/commercial use/);
+ const allowed={...manifest,source:{...manifest.source,commercialUseAllowed:true}};
+ assert.throws(()=>convertGeoJson(input,allowed),/attribution/);
+ const attributed={...allowed,source:{...allowed.source,attribution:"Required attribution"}};
+ const invalid={type:"FeatureCollection",features:[{type:"Feature",id:"bad",properties:{},geometry:{type:"Polygon",coordinates:[[[1,2],[3,4],[5,6]]]}}]};
+ assert.throws(()=>convertGeoJson(invalid,attributed),/ring|polygon/);
 });
