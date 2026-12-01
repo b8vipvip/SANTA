@@ -62,7 +62,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 
 ## 5. 尚待完成
 
-- 将课程 enrollment、证书 credential、employment contract 与钱包流水从 JSONB 状态进一步投影到规范化表，并实现一致性审计/重建。
+- 为课程 enrollment、证书 credential、employment contract 建立与角色 JSONB 状态同事务更新的规范化投影；下一步补齐投影审计、历史修复/重建和删除/撤销一致性检查。
 - 将企业会计和个人钱包完整接入复式账本；雇主工资储备已纳入世界快照与不可变世界事件，但仍需独立规范化 payroll 子账和月结对账。
 - 完成密码重置、邮箱验证、设备/会话管理、分布式登录限流和更细粒度风控。
 - 配置 PostgreSQL 备份、PITR、恢复演练、迁移回滚、监控和密钥轮换。

@@ -54,15 +54,33 @@ export class PostgresRepository{
   await client.query("INSERT INTO wallet_accounts(account_id,character_id,currency_id,balance_minor) VALUES($1,$2,$3,$4)",[accountId,character.characterId,character.wallet.currencyId,character.wallet.balanceMinor]);
   const response={character,slot};await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response});return {replayed:false,status,response};
  });}
+ async syncCharacterProjections(client,accountId,characterId,character){
+  for(const enrollment of character.courseEnrollments??[]){
+   if(!enrollment.enrollmentId||!enrollment.courseId||!["enrolled","completed","cancelled"].includes(enrollment.status))throw fail("invalid course enrollment projection",409);
+   await client.query("INSERT INTO course_enrollments(enrollment_id,account_id,character_id,course_id,status,completed_hours,state) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(account_id,character_id,course_id) DO UPDATE SET enrollment_id=EXCLUDED.enrollment_id,status=EXCLUDED.status,completed_hours=EXCLUDED.completed_hours,state=EXCLUDED.state,updated_at=NOW()",[enrollment.enrollmentId,accountId,characterId,enrollment.courseId,enrollment.status,enrollment.completedHours??0,JSON.stringify(enrollment)]);
+  }
+  for(const credential of character.certificates??[]){
+   if(!credential.credentialId||!credential.certificateId||!["valid","expired","revoked"].includes(credential.status))throw fail("invalid certificate credential projection",409);
+   const saved=await client.query("INSERT INTO certificate_credentials(credential_id,account_id,character_id,certificate_id,status,issued_at_world_tick,state) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(credential_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE certificate_credentials.account_id=EXCLUDED.account_id AND certificate_credentials.character_id=EXCLUDED.character_id RETURNING credential_id",[credential.credentialId,accountId,characterId,credential.certificateId,credential.status,credential.issuedAtWorldTick,JSON.stringify(credential)]);
+   if(saved.rowCount!==1)throw fail("certificate credential ownership conflict",409);
+  }
+  for(const contract of character.employmentContracts??[]){
+   if(!contract.contractId||!contract.jobId||!contract.employerId||!contract.cityId||!["active","ended","suspended"].includes(contract.status))throw fail("invalid employment contract projection",409);
+   const saved=await client.query("INSERT INTO employment_contracts(contract_id,account_id,character_id,job_id,employer_id,city_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(contract_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE employment_contracts.account_id=EXCLUDED.account_id AND employment_contracts.character_id=EXCLUDED.character_id RETURNING contract_id",[contract.contractId,accountId,characterId,contract.jobId,contract.employerId,contract.cityId,contract.status,JSON.stringify(contract)]);
+   if(saved.rowCount!==1)throw fail("employment contract ownership conflict",409);
+  }
+ }
  async executeCharacterCommand({accountId,characterId,idempotencyKey,scope,requestHash,status=200},mutate){assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);return this.transaction(async client=>{
   const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;
   const r=await client.query("SELECT state FROM characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);if(!r.rowCount)throw fail("character not found",404);
   const previous=r.rows[0].state,result=await mutate(structuredClone(previous)),next=result?.character??result;
   if(!next||next.characterId!==characterId)throw fail("character command returned invalid state",500);
-  await client.query("UPDATE characters SET age_at_creation=$3,birthplace_city_id=$4,birthplace_country_id=$5,current_city_id=$6,current_country_id=$7,state=$8::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,next.ageAtCreation,next.birthplaceCityId,next.birthplaceCountryId,next.currentCityId,next.currentCountryId,JSON.stringify(next)]);
   if(previous.wallet.currencyId!==next.wallet.currencyId)throw fail("wallet currency changes require a dedicated FX transfer command",409);
+  if(!Number.isSafeInteger(next.wallet.balanceMinor)||next.wallet.balanceMinor<0)throw fail("invalid character wallet balance",409);
+  await client.query("UPDATE characters SET age_at_creation=$3,birthplace_city_id=$4,birthplace_country_id=$5,current_city_id=$6,current_country_id=$7,state=$8::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,next.ageAtCreation,next.birthplaceCityId,next.birthplaceCountryId,next.currentCityId,next.currentCountryId,JSON.stringify(next)]);
+  await this.syncCharacterProjections(client,accountId,characterId,next);
   const delta=next.wallet.balanceMinor-previous.wallet.balanceMinor;
-  if(delta!==0){await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);await client.query("INSERT INTO wallet_ledger(transaction_id,account_id,character_id,currency_id,amount_minor,direction,reason,source_type,source_id,idempotency_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",[randomUUID(),accountId,characterId,next.wallet.currencyId,Math.abs(delta),delta>0?"credit":"debit",scope,scope,idempotencyKey,idempotencyKey]);}
+  if(delta!==0){const wallet=await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);if(wallet.rowCount!==1)throw fail("character wallet account is missing",409);await client.query("INSERT INTO wallet_ledger(transaction_id,account_id,character_id,currency_id,amount_minor,direction,reason,source_type,source_id,idempotency_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",[randomUUID(),accountId,characterId,next.wallet.currencyId,Math.abs(delta),delta>0?"credit":"debit",scope,scope,idempotencyKey,idempotencyKey]);}
   await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response:result});return {replayed:false,status,response:result};
  });}
  async executeCharacterWorldCommand({accountId,characterId,worldId,idempotencyKey,scope,requestHash,status=200},mutate,hashSnapshot){
@@ -81,6 +99,7 @@ export class PostgresRepository{
    if(!next||next.characterId!==characterId||!nextWorld||nextWorld.worldId!==worldId||nextWorld.worldTick!==previousWorld.worldTick)throw fail("world command returned invalid state",500);
    if(previous.wallet.currencyId!==next.wallet.currencyId||!Number.isSafeInteger(next.wallet.balanceMinor)||next.wallet.balanceMinor<0)throw fail("invalid world command wallet result",409);
    await client.query("UPDATE characters SET age_at_creation=$3,birthplace_city_id=$4,birthplace_country_id=$5,current_city_id=$6,current_country_id=$7,state=$8::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,next.ageAtCreation,next.birthplaceCityId,next.birthplaceCountryId,next.currentCityId,next.currentCountryId,JSON.stringify(next)]);
+   await this.syncCharacterProjections(client,accountId,characterId,next);
    const delta=next.wallet.balanceMinor-previous.wallet.balanceMinor;
    if(delta!==0){
     const wallet=await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);
@@ -145,7 +164,8 @@ export class PostgresRepository{
    const delta=after.balanceMinor-before.balanceMinor;
    if(delta>0)throw fail("business creation must not mint character funds",409);
    if(delta<0){
-    await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,after.currencyId,after.balanceMinor]);
+    const wallet=await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,after.currencyId,after.balanceMinor]);
+    if(wallet.rowCount!==1)throw fail("character wallet account is missing",409);
     await client.query("INSERT INTO wallet_ledger(transaction_id,account_id,character_id,currency_id,amount_minor,direction,reason,source_type,source_id,idempotency_key) VALUES($1,$2,$3,$4,$5,'debit',$6,'business_startup',$7,$8)",[randomUUID(),accountId,characterId,after.currencyId,Math.abs(delta),scope,business.businessId,idempotencyKey]);
    }
    await client.query("INSERT INTO businesses(business_id,account_id,owner_character_id,city_id,country_id,currency_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb)",[business.businessId,accountId,characterId,business.cityId,business.countryId,business.currencyId,business.status,JSON.stringify(business)]);

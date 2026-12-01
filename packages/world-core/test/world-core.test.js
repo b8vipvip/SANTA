@@ -221,6 +221,10 @@ test("PostgreSQL repository includes business atomicity and fenced world tick le
  assert.match(repository.PostgresRepository.prototype.executeBusinessCommand.toString(),/business_ledger/);
  assert.match(repository.PostgresRepository.prototype.executeCharacterWorldCommand.toString(),/world_snapshots/);
  assert.match(repository.PostgresRepository.prototype.executeCharacterWorldCommand.toString(),/wallet_ledger/);
+ assert.match(repository.PostgresRepository.prototype.executeCharacterCommand.toString(),/syncCharacterProjections/);
+ assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/course_enrollments/);
+ assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/certificate_credentials/);
+ assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/employment_contracts/);
  assert.match(repository.PostgresRepository.prototype.commitWorldTick.toString(),/expectedPreviousHash/);
 });
 test("world snapshot hashing is stable across JSONB key order and undefined fields",async()=>{
