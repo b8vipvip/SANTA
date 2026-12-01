@@ -3,7 +3,7 @@
 - 项目：SANTA
 - 文档类型：领域模型与 API 契约草案
 - 状态：现代平行世界基线，字段和协议待实现时细化
-- 版本：3.1（首发城市广府）
+- 版本：3.2（全球世界模拟；首发城市广府）
 
 本文档定义多人服务器与单机运行时共享的领域概念。它不是最终数据库 DDL/OpenAPI；实现时必须补充字段类型、索引、权限、分区、错误码和迁移策略。
 
@@ -16,6 +16,11 @@
 - world_tick：世界模拟序号。
 - season_event_id：运营活动/排行榜周期，不是玩家数据重置标识。
 - country_id / region_id / city_id：虚构国家、地区和城市。
+- global_snapshot_id / macro_snapshot_id：全球和国家/地区宏观状态快照。
+- currency_id / fx_rate_id：虚构国家货币和汇率。
+- trade_flow_id / supply_chain_id：跨国贸易流和产业链。
+- diplomatic_relation_id / policy_decision_id：外交关系和政策决策。
+- market_snapshot_id：全球商品、能源、运输和金融市场快照。
 - city_profile_id：城市地理参考、虚构化配置和可玩范围版本。
 - source_dataset_ref：仅内部授权溯源，不得返回客户端。
 - map_feature_id：地图几何/POI 实体。
@@ -43,6 +48,10 @@
 10. NPC、公众人物、组织和品牌必须是虚构世界实体，不直接复制现实身份。
 11. 金融交易复式平衡、幂等、原子提交；历史账本不可直接修改。
 12. AI 不能绕过规则直接修改权威世界、年龄、金融、产权或事件结果。
+13. 世界初始化必须建立完整虚构国家目录和全部一级地区基础档案；全球国家/地区不能仅作为静态名称或地图标签。
+14. 每个国家都必须有货币、政府、人口、产业、资源、宏观经济和国际关系基础状态；每个一级地区都必须有区域人口和经济状态。
+15. 全球模拟和广府城市模拟共享同一 world_id、world_tick、事件日志和快照；单机全球状态绑定 save_id。
+16. 汇率、商品市场、贸易流、政策和外交变化必须由可追溯规则计算，并能形成影响广府的因果链。
 
 ## 3. 核心数据模型
 
@@ -129,6 +138,184 @@
 - committed_at
 
 多人 world_tick 单调递增；单机时间按 save_id 本地控制。
+
+### 3.4.1 全球国家与地区
+
+**CountryProfile**
+- country_id
+- world_id
+- fictional_name_id
+- flag_asset_ref
+- government_profile_ref
+- constitution_profile_ref
+- capital_city_id
+- currency_id
+- monetary_authority_id
+- population_profile_ref
+- industry_profile_ref
+- resource_profile_ref
+- public_service_profile_ref
+- foreign_policy_profile_ref
+- content_version
+- approval_status
+
+**RegionProfile**
+- region_id
+- world_id
+- country_id
+- parent_region_id
+- fictional_name_id
+- administrative_level
+- boundary_geometry_ref
+- population_profile_ref
+- regional_economy_profile_ref
+- industry_profile_ref
+- resource_profile_ref
+- infrastructure_profile_ref
+- regional_fiscal_profile_ref
+- environmental_risk_profile_ref
+- content_version
+
+**CountryMacroSnapshot**
+- macro_snapshot_id
+- world_id
+- country_id
+- world_tick
+- period_type（daily/weekly/monthly/quarterly/yearly）
+- gdp_nominal
+- gdp_real
+- gdp_growth
+- cpi_index
+- inflation_rate
+- unemployment_rate
+- wage_index
+- productivity_index
+- fiscal_revenue
+- fiscal_expenditure
+- fiscal_balance
+- public_debt
+- policy_rate
+- money_supply
+- credit_growth
+- trade_balance
+- current_account_balance
+- foreign_reserves
+- confidence_index
+- ruleset_version
+
+**RegionMacroSnapshot**
+- region_snapshot_id
+- world_id
+- region_id
+- world_tick
+- period_type
+- population
+- regional_gdp
+- employment_rate
+- wage_index
+- housing_cost_index
+- industrial_output_index
+- infrastructure_capacity_index
+- fiscal_balance
+- ruleset_version
+
+**Currency**
+- currency_id
+- world_id
+- country_id
+- fictional_name_id
+- currency_code
+- minor_unit
+- monetary_authority_id
+- issuance_ruleset_version
+- status
+
+**ExchangeRateSnapshot**
+- fx_rate_id
+- world_id
+- base_currency_id
+- quote_currency_id
+- rate
+- observed_world_tick
+- effective_world_tick
+- period_type
+- driver_snapshot_ref
+- ruleset_version
+
+**TradeFlow**
+- trade_flow_id
+- world_id
+- exporter_country_id
+- importer_country_id
+- origin_region_id
+- destination_region_id
+- commodity_id
+- quantity
+- unit
+- price
+- settlement_currency_id
+- tariff_amount
+- freight_cost
+- insurance_cost
+- delivery_status
+- world_tick
+
+**SupplyChainNode / SupplyChainEdge**
+- node_id / edge_id
+- world_id
+- entity_or_region_ref
+- commodity_id
+- capacity
+- inventory
+- dependency_ratio
+- substitute_node_refs
+- transport_route_ref
+- lead_time
+- disruption_status
+- content_version
+
+**DiplomaticRelation**
+- diplomatic_relation_id
+- world_id
+- country_a_id
+- country_b_id
+- relation_status
+- cooperation_score
+- trade_policy_ref
+- treaty_refs
+- sanction_refs
+- dispute_refs
+- last_transition_world_tick
+
+**PolicyDecision**
+- policy_decision_id
+- world_id
+- country_id
+- issuing_entity_id
+- policy_type
+- target_metrics
+- affected_regions
+- effective_world_tick
+- expiry_world_tick
+- budget_ref
+- ruleset_version
+- status
+
+**GlobalMarketSnapshot**
+- market_snapshot_id
+- world_id
+- market_type（energy/food/raw_materials/industrial_goods/freight/fx/bonds/equities）
+- commodity_or_instrument_id
+- supply
+- demand
+- inventory
+- traded_volume
+- reference_price
+- settlement_currency_id
+- world_tick
+- ruleset_version
+
+所有全球实体和快照均按 world_id 隔离；单机实例必须同时校验 save_id。历史宏观快照只追加、不覆盖，修订通过新版本记录并保留原始值。
 
 ### 3.5 地图与虚构名称
 
@@ -363,6 +550,15 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 - GET /v1/worlds/{world_id}/map/features：只返回虚构地名、游戏几何和玩家可见属性。
 - GET /v1/worlds/{world_id}/directory：返回虚构国家、地区、城市和组织目录。
 - GET /v1/worlds/{world_id}/cities/{city_id}/profile：返回城市显示名、批准后的城市简介、功能片区和当前可玩范围；首发城市显示名为“广府”。
+- GET /v1/worlds/{world_id}/global/directory：返回虚构国家、一级地区、主要城市和国际组织目录。
+- GET /v1/worlds/{world_id}/countries/{country_id}/profile：返回经批准的国家概况、政府、货币、产业、资源和公开外交信息。
+- GET /v1/worlds/{world_id}/countries/{country_id}/macro-series：返回带统计周期和口径的国家宏观经济历史序列。
+- GET /v1/worlds/{world_id}/regions/{region_id}/profile：返回地区人口、产业、资源、基础设施和区域经济概况。
+- GET /v1/worlds/{world_id}/markets/global：返回玩家可见的全球能源、粮食、原材料、运输和金融市场指标。
+- GET /v1/worlds/{world_id}/markets/fx：返回虚构国家货币汇率及历史走势。
+- GET /v1/worlds/{world_id}/trade-flows：返回玩家可见的国家/地区贸易流和供应链摘要。
+- GET /v1/worlds/{world_id}/diplomacy/relations：返回公开外交关系、协定、制裁和争端状态。
+- GET /v1/worlds/{world_id}/events/global：返回全球事件及其已公开的影响摘要。
 - 内部授权服务可读取 source_dataset_ref、source_area_ref；玩家 API 不暴露真实来源映射。
 
 ### 5.7 AI 角色生成
