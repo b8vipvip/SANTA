@@ -12,6 +12,8 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  for(const method of ["Register(","Login(","RefreshSession(","Logout(","GetCurrentAccount(","GetCharacters(","CreateCharacter("])assert.ok(apiClient.includes(method),"missing WorldApiClient."+method);
  assert.match(apiClient,/SetRequestHeader\("Authorization",\s*"Bearer "\s*\+\s*sessionToken\)/);
  assert.match(apiClient,/RefreshSessionRoutine/);
+ assert.match(apiClient,/refreshWaiters/);
+ assert.match(apiClient,/refreshInProgress/);
  assert.match(apiClient,/if \(!IsAuthenticated\)/);
  assert.match(authController,/apiClient\.Register/);
  assert.match(authController,/apiClient\.Login/);

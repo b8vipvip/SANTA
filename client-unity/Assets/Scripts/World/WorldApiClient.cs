@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -14,6 +15,8 @@ namespace Santa.Client.World
 
         // Session tokens are intentionally memory-only until Android Keystore storage is integrated.
         private string sessionToken;
+        private bool refreshInProgress;
+        private readonly List<Action<SessionSnapshot, string>> refreshWaiters = new List<Action<SessionSnapshot, string>>();
         public bool IsAuthenticated => !string.IsNullOrWhiteSpace(sessionToken);
         public string SessionExpiresAt { get; private set; }
 
@@ -143,6 +146,26 @@ namespace Santa.Client.World
         private IEnumerator RefreshSessionRoutine(Action<SessionSnapshot> onSuccess, Action<string> onError)
         {
             if (!IsAuthenticated) { onError?.Invoke("No active session to refresh."); yield break; }
+            if (refreshInProgress)
+            {
+                var completed = false;
+                SessionSnapshot sharedSession = null;
+                string sharedError = null;
+                refreshWaiters.Add((session, error) =>
+                {
+                    sharedSession = session;
+                    sharedError = error;
+                    completed = true;
+                });
+                while (!completed) yield return null;
+                if (sharedSession != null) onSuccess?.Invoke(sharedSession);
+                else onError?.Invoke(sharedError);
+                yield break;
+            }
+
+            refreshInProgress = true;
+            SessionSnapshot refreshedSession = null;
+            string refreshError = null;
             using (var request = new UnityWebRequest(baseUrl.TrimEnd('/') + "/v1/auth/refresh", "POST"))
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("{}"));
@@ -153,25 +176,37 @@ namespace Santa.Client.World
                 yield return request.SendWebRequest();
                 if (request.result != UnityWebRequest.Result.Success)
                 {
-                    var message = request.error + " (" + request.responseCode + "): " + request.downloadHandler.text;
+                    refreshError = request.error + " (" + request.responseCode + "): " + request.downloadHandler.text;
                     ClearSession();
-                    onError?.Invoke(message);
-                    yield break;
                 }
-                try
+                else
                 {
-                    var response = JsonUtility.FromJson<SessionEnvelope>(request.downloadHandler.text);
-                    if (response == null || response.session == null || string.IsNullOrWhiteSpace(response.session.token))
-                        throw new InvalidOperationException("Refresh response did not contain a session token.");
-                    ApplySession(response.session);
-                    onSuccess?.Invoke(response.session);
-                }
-                catch (Exception exception)
-                {
-                    ClearSession();
-                    onError?.Invoke("Session refresh parse failed: " + exception.Message);
+                    try
+                    {
+                        var response = JsonUtility.FromJson<SessionEnvelope>(request.downloadHandler.text);
+                        if (response == null || response.session == null || string.IsNullOrWhiteSpace(response.session.token))
+                            throw new InvalidOperationException("Refresh response did not contain a session token.");
+                        ApplySession(response.session);
+                        refreshedSession = response.session;
+                    }
+                    catch (Exception exception)
+                    {
+                        ClearSession();
+                        refreshError = "Session refresh parse failed: " + exception.Message;
+                    }
                 }
             }
+            CompleteRefresh(refreshedSession, refreshError);
+            if (refreshedSession != null) onSuccess?.Invoke(refreshedSession);
+            else onError?.Invoke(refreshError);
+        }
+
+        private void CompleteRefresh(SessionSnapshot session, string error)
+        {
+            refreshInProgress = false;
+            var waiters = refreshWaiters.ToArray();
+            refreshWaiters.Clear();
+            foreach (var waiter in waiters) waiter?.Invoke(session, error);
         }
 
         private IEnumerator GetJson(string path, Action<string> onSuccess, Action<string> onError, bool allowRefresh = true)
@@ -179,10 +214,16 @@ namespace Santa.Client.World
             using (var request = UnityWebRequest.Get(baseUrl.TrimEnd('/') + path))
             {
                 request.timeout = timeoutSeconds;
-                if (IsAuthenticated) request.SetRequestHeader("Authorization", "Bearer " + sessionToken);
+                var tokenUsed = sessionToken;
+                if (IsAuthenticated) request.SetRequestHeader("Authorization", "Bearer " + tokenUsed);
                 yield return request.SendWebRequest();
-                if (request.responseCode == 401 && allowRefresh && IsAuthenticated)
+                if (request.responseCode == 401 && allowRefresh && !string.IsNullOrWhiteSpace(tokenUsed) && IsAuthenticated)
                 {
+                    if (sessionToken != tokenUsed)
+                    {
+                        yield return GetJson(path, onSuccess, onError, false);
+                        yield break;
+                    }
                     var refreshed = false;
                     string refreshError = null;
                     yield return RefreshSessionRoutine(_ => refreshed = true, message => refreshError = message);
@@ -208,10 +249,16 @@ namespace Santa.Client.World
                 request.timeout = timeoutSeconds;
                 request.SetRequestHeader("Content-Type", "application/json");
                 if (!string.IsNullOrWhiteSpace(idempotencyKey)) request.SetRequestHeader("Idempotency-Key", idempotencyKey);
-                if (IsAuthenticated) request.SetRequestHeader("Authorization", "Bearer " + sessionToken);
+                var tokenUsed = sessionToken;
+                if (IsAuthenticated) request.SetRequestHeader("Authorization", "Bearer " + tokenUsed);
                 yield return request.SendWebRequest();
-                if (request.responseCode == 401 && allowRefresh && IsAuthenticated)
+                if (request.responseCode == 401 && allowRefresh && !string.IsNullOrWhiteSpace(tokenUsed) && IsAuthenticated)
                 {
+                    if (sessionToken != tokenUsed)
+                    {
+                        yield return PostJson(path, json, idempotencyKey, onSuccess, onError, false);
+                        yield break;
+                    }
                     var refreshed = false;
                     string refreshError = null;
                     yield return RefreshSessionRoutine(_ => refreshed = true, message => refreshError = message);
