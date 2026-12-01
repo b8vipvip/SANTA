@@ -287,6 +287,76 @@
 - dispute_refs
 - last_transition_world_tick
 
+**GovernmentProfile**
+- government_profile_id
+- world_id
+- country_id
+- government_type
+- head_of_state_npc_id
+- head_of_government_npc_id
+- ruling_party_or_coalition_refs
+- cabinet_entity_refs
+- legislature_profile_ref
+- judiciary_profile_ref
+- term_start_world_tick
+- term_end_world_tick
+- confidence_index
+- status
+
+**Election**
+- election_id
+- world_id
+- country_id
+- election_type
+- eligible_population_ref
+- candidate_refs
+- party_refs
+- election_ruleset_version
+- campaign_start_world_tick
+- voting_world_tick
+- result_ref
+- certification_status
+- status
+
+**PoliticalStateSnapshot**
+- political_snapshot_id
+- world_id
+- country_id
+- region_id
+- world_tick
+- government_support_index
+- political_stability_index
+- protest_intensity_index
+- public_trust_index
+- policy_approval_refs
+- social_issue_snapshot_ref
+- ruleset_version
+
+**InternationalAgreement**
+- agreement_id
+- world_id
+- agreement_type
+- signatory_country_ids
+- scope
+- obligations_ref
+- effective_world_tick
+- expiry_world_tick
+- compliance_state
+- status
+
+**SanctionMeasure**
+- sanction_id
+- world_id
+- issuing_country_id
+- target_country_ids
+- target_entity_refs
+- affected_commodity_ids
+- restriction_type
+- effective_world_tick
+- expiry_world_tick
+- exception_rules_ref
+- status
+
 **PolicyDecision**
 - policy_decision_id
 - world_id
@@ -560,6 +630,10 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 - GET /v1/worlds/{world_id}/markets/fx：返回虚构国家货币汇率及历史走势。
 - GET /v1/worlds/{world_id}/trade-flows：返回玩家可见的国家/地区贸易流和供应链摘要。
 - GET /v1/worlds/{world_id}/diplomacy/relations：返回公开外交关系、协定、制裁和争端状态。
+- GET /v1/worlds/{world_id}/diplomacy/agreements：返回公开国际协定、签署方和执行状态。
+- GET /v1/worlds/{world_id}/diplomacy/sanctions：返回公开制裁措施及适用范围。
+- GET /v1/worlds/{world_id}/politics/elections：返回公开选举周期、候选人和已认证结果。
+- GET /v1/worlds/{world_id}/politics/policies：返回已生效的公开政策及影响摘要。
 - GET /v1/worlds/{world_id}/events/global：返回全球事件及其已公开的影响摘要。
 - 内部授权服务可读取 source_dataset_ref、source_area_ref；玩家 API 不暴露真实来源映射。
 
