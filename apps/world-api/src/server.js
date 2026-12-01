@@ -25,8 +25,15 @@ function principalFromSession(session){
  if(!session)return null;
  return {accountId:session.accountId??session.account_id,sessionId:session.sessionId??session.session_id,email:session.email??session.email_normalized};
 }
-export function createApiServer({repository=new MemoryGameRepository()}={}){
- const seed=getWorldSeed(),world=initializeWorld(),loginAttempts=new Map();
+export function createApiServer({repository=new MemoryGameRepository(),initialWorld=null,worldSnapshotPersisted=false}={}){
+ const seed=getWorldSeed();let world=initialWorld??initializeWorld(seed),lastWorldRefreshAt=0;const loginAttempts=new Map();
+ async function refreshWorld(){
+  if(!repository.isPersistent||Date.now()-lastWorldRefreshAt<1000)return;
+  const saved=await repository.getWorldSnapshot(seed.worldId);
+  if(saved?.snapshot&&saved.snapshot.worldTick>=world.worldTick){world=saved.snapshot;worldSnapshotPersisted=true;}
+  else if(!saved)worldSnapshotPersisted=false;
+  lastWorldRefreshAt=Date.now();
+ }
  async function authenticate(req){
   const header=req.headers.authorization;
   if(typeof header!=="string"||!/^Bearer\s+\S+$/i.test(header))return null;
@@ -56,6 +63,7 @@ export function createApiServer({repository=new MemoryGameRepository()}={}){
  }
  return createServer(async(req,res)=>{
   try{
+   await refreshWorld();
    const url=new URL(req.url||"/","http://localhost"),path=url.pathname,prefix="/v1/worlds/"+world.worldId;
    if(req.method==="POST"&&path==="/v1/auth/register"){
     const input=await readBody(req);
@@ -90,7 +98,7 @@ export function createApiServer({repository=new MemoryGameRepository()}={}){
     const principal=await authenticate(req);if(!principal)return send(res,401,{error:"authentication required"});
     return send(res,200,{account:{accountId:principal.accountId,email:principal.email}});
    }
-   if(req.method==="GET"&&path==="/health")return send(res,200,{status:"ok",service:"santa-world-api",worldId:world.worldId,worldTick:world.worldTick,storage:repository.isPersistent?"postgresql":"memory",authentication:"enabled",worldSimulationStorage:"memory",productionReady:false});
+   if(req.method==="GET"&&path==="/health")return send(res,200,{status:"ok",service:"santa-world-api",worldId:world.worldId,worldTick:world.worldTick,storage:repository.isPersistent?"postgresql":"memory",authentication:"enabled",worldSimulationStorage:worldSnapshotPersisted?"postgresql":"memory",worldSnapshotPersisted,productionReady:false});
    if(req.method==="GET"&&path===prefix+"/catalog")return send(res,200,{worldId:world.worldId,counts:{countries:world.countries.length,regions:world.regions.length,cities:world.cities.length,playableCities:world.cities.filter(c=>c.playable).length},birthplaceOptions:getBirthplaceCatalog(seed)});
    if(req.method==="GET"&&path===prefix+"/countries")return send(res,200,{items:world.countries});
    if(req.method==="GET"&&path===prefix+"/cities")return send(res,200,{items:world.cities});
@@ -185,7 +193,9 @@ export async function startApiServer({env=process.env}={}){
   if(!["127.0.0.1","::1","localhost"].includes(host))throw new Error("ephemeral memory storage may only bind to loopback; configure DATABASE_URL for network deployment");
   repository=new MemoryGameRepository();
  }
- const server=createApiServer({repository});
+ const seed=getWorldSeed();let initialWorld=initializeWorld(seed),worldSnapshotPersisted=false;
+ if(repository.isPersistent){const saved=await repository.getWorldSnapshot(seed.worldId);if(saved?.snapshot){initialWorld=saved.snapshot;worldSnapshotPersisted=true;}}
+ const server=createApiServer({repository,initialWorld,worldSnapshotPersisted});
  await new Promise((resolveListen,reject)=>{server.once("error",reject);server.listen(port,host,resolveListen);});
  return {server,repository,host,port};
 }

@@ -89,7 +89,7 @@ test("world atlas and five city blockout layouts have valid references",async()=
 async function withApi(fn){
  const server=createApiServer();await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
  const address=server.address(),base="http://127.0.0.1:"+address.port;
- try{return await fn(base);}finally{await new Promise(resolve=>server.close(resolve));}
+ try{return await fn(base);}finally{const closed=new Promise(resolve=>server.close(resolve));server.closeAllConnections?.();await closed;}
 }
 test("API exposes city blockout and persists authoritative career/business state for its process",async()=>{
  await withApi(async base=>{

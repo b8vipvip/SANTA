@@ -7,7 +7,7 @@ async function withServer(run){
  await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
  const address=server.address(),base="http://127.0.0.1:"+address.port;
  try{await run(base);}
- finally{await new Promise(resolve=>server.close(resolve));}
+ finally{const closed=new Promise(resolve=>server.close(resolve));server.closeAllConnections?.();await closed;}
 }
 async function call(base,path,{method="GET",body,token,key}={}){
  const headers={};if(body!==undefined)headers["content-type"]="application/json";

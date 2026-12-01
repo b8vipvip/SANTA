@@ -1,13 +1,15 @@
 # 12 — PostgreSQL 持久化与账户数据边界
 
-- 状态：账户/角色/企业 API 已接入 PostgreSQL；全球模拟 Worker 持久化接线待完成
-- 版本：1.1
+- 状态：账户/角色/企业 API 与全球模拟 Worker 已接入 PostgreSQL 基础；生产运营验收待完成
+- 版本：1.2
 
 ## 1. 当前边界
 
 API 已实现账户注册、登录、session token 刷新轮换、登出和账户身份校验。每个角色和企业请求都从认证 session 获取 account_id，不能由客户端自行指定。配置 `DATABASE_URL` 后 API 启动时自动执行迁移并使用 PostgreSQL repository；未配置数据库时仅允许绑定 loopback 的内存开发模式。
 
-角色、钱包和企业在 PostgreSQL 模式下可跨进程重启持久化。但全球世界 seed/tick 当前仍由 API 进程内存初始化，尚未接入独立世界模拟 Worker 和 snapshot/lease 提交循环。因此 health endpoint 明确返回 `productionReady=false`，当前系统仍不可作为正式多人世界公开运营。
+角色、钱包和企业在 PostgreSQL 模式下可跨进程重启持久化。独立 world worker 现在通过带 fencing token 的租约推进全球模拟：tick 0 初始化、从最近快照恢复、确定性推进 tick、同事务追加事件并 compare-and-swap 保存下一快照。API 启动时加载最近快照，并定期刷新世界读模型。
+
+这已经完成基础持久化执行闭环，但不代表生产多人世界已准备就绪。实时玩家状态同步、数据库备份恢复演练、监控告警、横向扩容压测和安全审计仍未完成，health endpoint 继续返回 `productionReady=false`。
 
 ## 2. 本地启动
 
@@ -16,10 +18,12 @@ docker compose -f deploy/docker-compose.dev.yml up -d
 npm install
 npm run db:migrate
 DATABASE_URL=postgres://santa:password@127.0.0.1:5432/santa npm run start:api
+# 第二个终端启动独立世界模拟 Worker
+DATABASE_URL=postgres://santa:password@127.0.0.1:5432/santa npm run start:world-worker
 npm test
 ```
 
-PostgreSQL 用于账户、session、角色、钱包、企业和账本；Redis 预留给会话缓存、热点状态和任务队列，尚未接入业务路径。
+PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界快照；Redis 预留给会话缓存、热点状态和任务队列，尚未接入业务路径。
 
 ## 3. Schema
 
@@ -37,7 +41,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业和账本；Redis �
 
 ## 4. API 与 Repository
 
-`storage/postgres/repository.js` 提供连接/迁移、账户和 session、世界快照/事件、账户隔离角色读写、角色事务命令、钱包余额变动、企业原子创建和企业命令。
+`storage/postgres/repository.js` 提供连接/迁移、账户和 session、世界快照/事件、tick-zero 快照初始化、账户隔离角色读写、角色事务命令、钱包余额变动、企业原子创建和企业命令。
 
 `apps/world-api/src/server.js` 已实现：
 - `POST /v1/auth/register`、`/login`、`/refresh`、`/logout` 和 `GET /v1/auth/me`。
@@ -45,15 +49,23 @@ PostgreSQL 用于账户、session、角色、钱包、企业和账本；Redis �
 - 角色创建、查询、课程学习、证书考试、工作合同和企业操作均要求认证并按 account_id 隔离。
 - 角色/企业经济命令要求 Idempotency-Key 和请求 SHA-256；重复相同请求重放原响应，不同请求复用同 key 返回冲突。
 - 企业创建将角色钱包扣款、企业状态、企业账本和幂等记录放在同一个数据库事务。
-- 世界 tick repository 提供 fencing lease、tick compare-and-swap、事件追加和 snapshot 保存，防止旧 worker 覆盖新 tick。
+- API 启动时恢复最新 world snapshot，并在持久化模式下定期刷新世界读模型；未配置 PostgreSQL 时只允许 loopback 内存模式。
+
+`apps/world-worker/src/worker.js` 已实现：
+- 通过 PostgreSQL 租约和 fencing token 确保同一 world_id 只有一个有效 tick 写入者。
+- 第一次运行时在租约保护的事务中初始化 tick 0；重启时读取最后已提交快照，不重新初始化世界。
+- 计算快照 SHA-256（递归排序键，避免 JSONB 对象键顺序影响校验）。
+- 每个 tick 生成确定性事件 ID；市场/世界事件与 tick commit 一起提交。
+- 使用租约续期、tick compare-and-swap 和原子事务，阻止旧 worker 覆盖新 worker 的状态。
+- 进程收到 SIGINT/SIGTERM 后停止循环，释放当前 tick 租约并关闭数据库连接。
 
 ## 5. 尚待完成
 
-- 将全球模拟 Worker 接入 `acquireWorldLease`、`commitWorldTick` 和 snapshot 恢复流程；确保 API 重启后继续上次 world_tick。
-- 将雇主 payroll、工作合同、课程/证书和企业经营记录全部同步到规范化表及复式账本；不能只依赖 JSONB state。
+- 将课程 enrollment、证书 credential、employment contract 与钱包流水从 JSONB 状态进一步投影到规范化表，并实现一致性审计/重建。
+- 将雇主 payroll、企业会计和个人钱包完整接入复式账本；当前企业经营流水与钱包账本尚未完全构成统一总账。
 - 完成密码重置、邮箱验证、设备/会话管理、分布式登录限流和更细粒度风控。
 - 配置 PostgreSQL 备份、PITR、恢复演练、迁移回滚、监控和密钥轮换。
 - Redis 高可用、任务队列、实时多人状态同步和跨区域一致性。
 - 压测账户创建、角色并发交易、企业日结、世界 tick 提交和数据库故障恢复。
 
-在世界 Worker、备份恢复、实时同步和安全审计完成前，不能把 `productionReady=false` 改为 true，也不能公开开放正式多人世界。
+在实时同步、备份恢复、生产监控和安全审计完成前，不能把 `productionReady=false` 改为 true，也不能公开开放正式多人世界。
