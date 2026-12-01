@@ -1,0 +1,2786 @@
+{
+  "schemaVersion": 1,
+  "worldId": "santa-world-v1",
+  "blockouts": [
+    {
+      "cityId": "city_guangfu",
+      "cityName": "广府",
+      "countryId": "country_linghai",
+      "regionId": "region_linghai_capital",
+      "mapProfileId": "map_guangfu",
+      "coordinateSystem": "CITY_LOCAL_METERS_V1",
+      "units": "meters",
+      "boundsMeters": {
+        "width": 2000,
+        "height": 2000
+      },
+      "status": "greybox_seed",
+      "releaseNote": "Procedural blockout only; not final licensed or approved city geography.",
+      "districts": [
+        {
+          "districtId": "city_guangfu_district_1",
+          "name": "核心商务区",
+          "landUse": "commercial",
+          "polygon": [
+            [
+              0,
+              1050
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              2000,
+              2000
+            ],
+            [
+              0,
+              2000
+            ],
+            [
+              0,
+              1050
+            ]
+          ]
+        },
+        {
+          "districtId": "city_guangfu_district_2",
+          "name": "滨水居住区",
+          "landUse": "residential",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              1000,
+              0
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              0,
+              1050
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "districtId": "city_guangfu_district_3",
+          "name": "产业创新区",
+          "landUse": "employment",
+          "polygon": [
+            [
+              1000,
+              0
+            ],
+            [
+              2000,
+              0
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        }
+      ],
+      "roads": [
+        {
+          "roadId": "city_guangfu_road_h_0",
+          "name": "城市主干道 1",
+          "roadType": "collector",
+          "start": [
+            0,
+            250
+          ],
+          "end": [
+            2000,
+            250
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_guangfu_road_h_1",
+          "name": "城市主干道 2",
+          "roadType": "collector",
+          "start": [
+            0,
+            625
+          ],
+          "end": [
+            2000,
+            625
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_guangfu_road_h_2",
+          "name": "城市主干道 3",
+          "roadType": "arterial",
+          "start": [
+            0,
+            1000
+          ],
+          "end": [
+            2000,
+            1000
+          ],
+          "widthMeters": 24
+        },
+        {
+          "roadId": "city_guangfu_road_h_3",
+          "name": "城市主干道 4",
+          "roadType": "collector",
+          "start": [
+            0,
+            1375
+          ],
+          "end": [
+            2000,
+            1375
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_guangfu_road_h_4",
+          "name": "城市主干道 5",
+          "roadType": "collector",
+          "start": [
+            0,
+            1750
+          ],
+          "end": [
+            2000,
+            1750
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_guangfu_road_v_0",
+          "name": "城市纵向道路 1",
+          "roadType": "local",
+          "start": [
+            250,
+            0
+          ],
+          "end": [
+            250,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_guangfu_road_v_1",
+          "name": "城市纵向道路 2",
+          "roadType": "local",
+          "start": [
+            625,
+            0
+          ],
+          "end": [
+            625,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_guangfu_road_v_2",
+          "name": "城市纵向道路 3",
+          "roadType": "arterial",
+          "start": [
+            1000,
+            0
+          ],
+          "end": [
+            1000,
+            2000
+          ],
+          "widthMeters": 22
+        },
+        {
+          "roadId": "city_guangfu_road_v_3",
+          "name": "城市纵向道路 4",
+          "roadType": "local",
+          "start": [
+            1375,
+            0
+          ],
+          "end": [
+            1375,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_guangfu_road_v_4",
+          "name": "城市纵向道路 5",
+          "roadType": "local",
+          "start": [
+            1750,
+            0
+          ],
+          "end": [
+            1750,
+            2000
+          ],
+          "widthMeters": 12
+        }
+      ],
+      "parcels": [
+        {
+          "parcelId": "city_guangfu_parcel_1",
+          "districtId": "city_guangfu_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 5
+        },
+        {
+          "parcelId": "city_guangfu_parcel_2",
+          "districtId": "city_guangfu_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_guangfu_parcel_3",
+          "districtId": "city_guangfu_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_guangfu_parcel_4",
+          "districtId": "city_guangfu_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_guangfu_parcel_5",
+          "districtId": "city_guangfu_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_guangfu_parcel_6",
+          "districtId": "city_guangfu_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_guangfu_parcel_7",
+          "districtId": "city_guangfu_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_guangfu_parcel_8",
+          "districtId": "city_guangfu_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_guangfu_parcel_9",
+          "districtId": "city_guangfu_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_guangfu_parcel_10",
+          "districtId": "city_guangfu_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 8
+        },
+        {
+          "parcelId": "city_guangfu_parcel_11",
+          "districtId": "city_guangfu_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_guangfu_parcel_12",
+          "districtId": "city_guangfu_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_guangfu_parcel_13",
+          "districtId": "city_guangfu_district_1",
+          "landUse": "commercial",
+          "center": [
+            245,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 11
+        },
+        {
+          "parcelId": "city_guangfu_parcel_14",
+          "districtId": "city_guangfu_district_1",
+          "landUse": "commercial",
+          "center": [
+            715,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 12
+        },
+        {
+          "parcelId": "city_guangfu_parcel_15",
+          "districtId": "city_guangfu_district_1",
+          "landUse": "commercial",
+          "center": [
+            1185,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 13
+        },
+        {
+          "parcelId": "city_guangfu_parcel_16",
+          "districtId": "city_guangfu_district_1",
+          "landUse": "commercial",
+          "center": [
+            1655,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 14
+        }
+      ],
+      "pois": [
+        {
+          "poiId": "city_guangfu_poi_spawn",
+          "poiType": "spawn",
+          "name": "出生/初始居住点",
+          "position": [
+            260,
+            280
+          ]
+        },
+        {
+          "poiId": "city_guangfu_poi_bank",
+          "poiType": "bank",
+          "name": "银行服务点",
+          "position": [
+            740,
+            280
+          ]
+        },
+        {
+          "poiId": "city_guangfu_poi_school",
+          "poiType": "school",
+          "name": "学校",
+          "position": [
+            1220,
+            280
+          ]
+        },
+        {
+          "poiId": "city_guangfu_poi_training",
+          "poiType": "training",
+          "name": "职业培训中心",
+          "position": [
+            1700,
+            280
+          ]
+        },
+        {
+          "poiId": "city_guangfu_poi_employment",
+          "poiType": "employment",
+          "name": "就业服务中心",
+          "position": [
+            260,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_guangfu_poi_market",
+          "poiType": "market",
+          "name": "公共市场",
+          "position": [
+            740,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_guangfu_poi_clinic",
+          "poiType": "clinic",
+          "name": "社区诊所",
+          "position": [
+            1220,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_guangfu_poi_transit",
+          "poiType": "transit",
+          "name": "公共交通枢纽",
+          "position": [
+            1700,
+            1430
+          ]
+        }
+      ]
+    },
+    {
+      "cityId": "city_lanport",
+      "cityName": "岚港",
+      "countryId": "country_aster",
+      "regionId": "region_aster_capital",
+      "mapProfileId": "map_lanport",
+      "coordinateSystem": "CITY_LOCAL_METERS_V1",
+      "units": "meters",
+      "boundsMeters": {
+        "width": 2000,
+        "height": 2000
+      },
+      "status": "greybox_seed",
+      "releaseNote": "Procedural blockout only; not final licensed or approved city geography.",
+      "districts": [
+        {
+          "districtId": "city_lanport_district_1",
+          "name": "中央金融区",
+          "landUse": "commercial",
+          "polygon": [
+            [
+              0,
+              1050
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              2000,
+              2000
+            ],
+            [
+              0,
+              2000
+            ],
+            [
+              0,
+              1050
+            ]
+          ]
+        },
+        {
+          "districtId": "city_lanport_district_2",
+          "name": "科技园区",
+          "landUse": "residential",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              1000,
+              0
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              0,
+              1050
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "districtId": "city_lanport_district_3",
+          "name": "滨海生活区",
+          "landUse": "employment",
+          "polygon": [
+            [
+              1000,
+              0
+            ],
+            [
+              2000,
+              0
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        }
+      ],
+      "roads": [
+        {
+          "roadId": "city_lanport_road_h_0",
+          "name": "城市主干道 1",
+          "roadType": "collector",
+          "start": [
+            0,
+            250
+          ],
+          "end": [
+            2000,
+            250
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_lanport_road_h_1",
+          "name": "城市主干道 2",
+          "roadType": "collector",
+          "start": [
+            0,
+            625
+          ],
+          "end": [
+            2000,
+            625
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_lanport_road_h_2",
+          "name": "城市主干道 3",
+          "roadType": "arterial",
+          "start": [
+            0,
+            1000
+          ],
+          "end": [
+            2000,
+            1000
+          ],
+          "widthMeters": 24
+        },
+        {
+          "roadId": "city_lanport_road_h_3",
+          "name": "城市主干道 4",
+          "roadType": "collector",
+          "start": [
+            0,
+            1375
+          ],
+          "end": [
+            2000,
+            1375
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_lanport_road_h_4",
+          "name": "城市主干道 5",
+          "roadType": "collector",
+          "start": [
+            0,
+            1750
+          ],
+          "end": [
+            2000,
+            1750
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_lanport_road_v_0",
+          "name": "城市纵向道路 1",
+          "roadType": "local",
+          "start": [
+            250,
+            0
+          ],
+          "end": [
+            250,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_lanport_road_v_1",
+          "name": "城市纵向道路 2",
+          "roadType": "local",
+          "start": [
+            625,
+            0
+          ],
+          "end": [
+            625,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_lanport_road_v_2",
+          "name": "城市纵向道路 3",
+          "roadType": "arterial",
+          "start": [
+            1000,
+            0
+          ],
+          "end": [
+            1000,
+            2000
+          ],
+          "widthMeters": 22
+        },
+        {
+          "roadId": "city_lanport_road_v_3",
+          "name": "城市纵向道路 4",
+          "roadType": "local",
+          "start": [
+            1375,
+            0
+          ],
+          "end": [
+            1375,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_lanport_road_v_4",
+          "name": "城市纵向道路 5",
+          "roadType": "local",
+          "start": [
+            1750,
+            0
+          ],
+          "end": [
+            1750,
+            2000
+          ],
+          "widthMeters": 12
+        }
+      ],
+      "parcels": [
+        {
+          "parcelId": "city_lanport_parcel_1",
+          "districtId": "city_lanport_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 5
+        },
+        {
+          "parcelId": "city_lanport_parcel_2",
+          "districtId": "city_lanport_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_lanport_parcel_3",
+          "districtId": "city_lanport_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_lanport_parcel_4",
+          "districtId": "city_lanport_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_lanport_parcel_5",
+          "districtId": "city_lanport_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_lanport_parcel_6",
+          "districtId": "city_lanport_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_lanport_parcel_7",
+          "districtId": "city_lanport_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_lanport_parcel_8",
+          "districtId": "city_lanport_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_lanport_parcel_9",
+          "districtId": "city_lanport_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_lanport_parcel_10",
+          "districtId": "city_lanport_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 8
+        },
+        {
+          "parcelId": "city_lanport_parcel_11",
+          "districtId": "city_lanport_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_lanport_parcel_12",
+          "districtId": "city_lanport_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_lanport_parcel_13",
+          "districtId": "city_lanport_district_1",
+          "landUse": "commercial",
+          "center": [
+            245,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 11
+        },
+        {
+          "parcelId": "city_lanport_parcel_14",
+          "districtId": "city_lanport_district_1",
+          "landUse": "commercial",
+          "center": [
+            715,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 12
+        },
+        {
+          "parcelId": "city_lanport_parcel_15",
+          "districtId": "city_lanport_district_1",
+          "landUse": "commercial",
+          "center": [
+            1185,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 13
+        },
+        {
+          "parcelId": "city_lanport_parcel_16",
+          "districtId": "city_lanport_district_1",
+          "landUse": "commercial",
+          "center": [
+            1655,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 14
+        }
+      ],
+      "pois": [
+        {
+          "poiId": "city_lanport_poi_spawn",
+          "poiType": "spawn",
+          "name": "出生/初始居住点",
+          "position": [
+            260,
+            280
+          ]
+        },
+        {
+          "poiId": "city_lanport_poi_bank",
+          "poiType": "bank",
+          "name": "银行服务点",
+          "position": [
+            740,
+            280
+          ]
+        },
+        {
+          "poiId": "city_lanport_poi_school",
+          "poiType": "school",
+          "name": "学校",
+          "position": [
+            1220,
+            280
+          ]
+        },
+        {
+          "poiId": "city_lanport_poi_training",
+          "poiType": "training",
+          "name": "职业培训中心",
+          "position": [
+            1700,
+            280
+          ]
+        },
+        {
+          "poiId": "city_lanport_poi_employment",
+          "poiType": "employment",
+          "name": "就业服务中心",
+          "position": [
+            260,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_lanport_poi_market",
+          "poiType": "market",
+          "name": "公共市场",
+          "position": [
+            740,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_lanport_poi_clinic",
+          "poiType": "clinic",
+          "name": "社区诊所",
+          "position": [
+            1220,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_lanport_poi_transit",
+          "poiType": "transit",
+          "name": "公共交通枢纽",
+          "position": [
+            1700,
+            1430
+          ]
+        }
+      ]
+    },
+    {
+      "cityId": "city_vesta",
+      "cityName": "维斯塔",
+      "countryId": "country_vesta",
+      "regionId": "region_vesta_capital",
+      "mapProfileId": "map_vesta",
+      "coordinateSystem": "CITY_LOCAL_METERS_V1",
+      "units": "meters",
+      "boundsMeters": {
+        "width": 2000,
+        "height": 2000
+      },
+      "status": "greybox_seed",
+      "releaseNote": "Procedural blockout only; not final licensed or approved city geography.",
+      "districts": [
+        {
+          "districtId": "city_vesta_district_1",
+          "name": "历史商务区",
+          "landUse": "commercial",
+          "polygon": [
+            [
+              0,
+              1050
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              2000,
+              2000
+            ],
+            [
+              0,
+              2000
+            ],
+            [
+              0,
+              1050
+            ]
+          ]
+        },
+        {
+          "districtId": "city_vesta_district_2",
+          "name": "大学文化区",
+          "landUse": "residential",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              1000,
+              0
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              0,
+              1050
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "districtId": "city_vesta_district_3",
+          "name": "现代工业区",
+          "landUse": "employment",
+          "polygon": [
+            [
+              1000,
+              0
+            ],
+            [
+              2000,
+              0
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        }
+      ],
+      "roads": [
+        {
+          "roadId": "city_vesta_road_h_0",
+          "name": "城市主干道 1",
+          "roadType": "collector",
+          "start": [
+            0,
+            250
+          ],
+          "end": [
+            2000,
+            250
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_vesta_road_h_1",
+          "name": "城市主干道 2",
+          "roadType": "collector",
+          "start": [
+            0,
+            625
+          ],
+          "end": [
+            2000,
+            625
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_vesta_road_h_2",
+          "name": "城市主干道 3",
+          "roadType": "arterial",
+          "start": [
+            0,
+            1000
+          ],
+          "end": [
+            2000,
+            1000
+          ],
+          "widthMeters": 24
+        },
+        {
+          "roadId": "city_vesta_road_h_3",
+          "name": "城市主干道 4",
+          "roadType": "collector",
+          "start": [
+            0,
+            1375
+          ],
+          "end": [
+            2000,
+            1375
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_vesta_road_h_4",
+          "name": "城市主干道 5",
+          "roadType": "collector",
+          "start": [
+            0,
+            1750
+          ],
+          "end": [
+            2000,
+            1750
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_vesta_road_v_0",
+          "name": "城市纵向道路 1",
+          "roadType": "local",
+          "start": [
+            250,
+            0
+          ],
+          "end": [
+            250,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_vesta_road_v_1",
+          "name": "城市纵向道路 2",
+          "roadType": "local",
+          "start": [
+            625,
+            0
+          ],
+          "end": [
+            625,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_vesta_road_v_2",
+          "name": "城市纵向道路 3",
+          "roadType": "arterial",
+          "start": [
+            1000,
+            0
+          ],
+          "end": [
+            1000,
+            2000
+          ],
+          "widthMeters": 22
+        },
+        {
+          "roadId": "city_vesta_road_v_3",
+          "name": "城市纵向道路 4",
+          "roadType": "local",
+          "start": [
+            1375,
+            0
+          ],
+          "end": [
+            1375,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_vesta_road_v_4",
+          "name": "城市纵向道路 5",
+          "roadType": "local",
+          "start": [
+            1750,
+            0
+          ],
+          "end": [
+            1750,
+            2000
+          ],
+          "widthMeters": 12
+        }
+      ],
+      "parcels": [
+        {
+          "parcelId": "city_vesta_parcel_1",
+          "districtId": "city_vesta_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 5
+        },
+        {
+          "parcelId": "city_vesta_parcel_2",
+          "districtId": "city_vesta_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_vesta_parcel_3",
+          "districtId": "city_vesta_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_vesta_parcel_4",
+          "districtId": "city_vesta_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_vesta_parcel_5",
+          "districtId": "city_vesta_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_vesta_parcel_6",
+          "districtId": "city_vesta_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_vesta_parcel_7",
+          "districtId": "city_vesta_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_vesta_parcel_8",
+          "districtId": "city_vesta_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_vesta_parcel_9",
+          "districtId": "city_vesta_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_vesta_parcel_10",
+          "districtId": "city_vesta_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 8
+        },
+        {
+          "parcelId": "city_vesta_parcel_11",
+          "districtId": "city_vesta_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_vesta_parcel_12",
+          "districtId": "city_vesta_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_vesta_parcel_13",
+          "districtId": "city_vesta_district_1",
+          "landUse": "commercial",
+          "center": [
+            245,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 11
+        },
+        {
+          "parcelId": "city_vesta_parcel_14",
+          "districtId": "city_vesta_district_1",
+          "landUse": "commercial",
+          "center": [
+            715,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 12
+        },
+        {
+          "parcelId": "city_vesta_parcel_15",
+          "districtId": "city_vesta_district_1",
+          "landUse": "commercial",
+          "center": [
+            1185,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 13
+        },
+        {
+          "parcelId": "city_vesta_parcel_16",
+          "districtId": "city_vesta_district_1",
+          "landUse": "commercial",
+          "center": [
+            1655,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 14
+        }
+      ],
+      "pois": [
+        {
+          "poiId": "city_vesta_poi_spawn",
+          "poiType": "spawn",
+          "name": "出生/初始居住点",
+          "position": [
+            260,
+            280
+          ]
+        },
+        {
+          "poiId": "city_vesta_poi_bank",
+          "poiType": "bank",
+          "name": "银行服务点",
+          "position": [
+            740,
+            280
+          ]
+        },
+        {
+          "poiId": "city_vesta_poi_school",
+          "poiType": "school",
+          "name": "学校",
+          "position": [
+            1220,
+            280
+          ]
+        },
+        {
+          "poiId": "city_vesta_poi_training",
+          "poiType": "training",
+          "name": "职业培训中心",
+          "position": [
+            1700,
+            280
+          ]
+        },
+        {
+          "poiId": "city_vesta_poi_employment",
+          "poiType": "employment",
+          "name": "就业服务中心",
+          "position": [
+            260,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_vesta_poi_market",
+          "poiType": "market",
+          "name": "公共市场",
+          "position": [
+            740,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_vesta_poi_clinic",
+          "poiType": "clinic",
+          "name": "社区诊所",
+          "position": [
+            1220,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_vesta_poi_transit",
+          "poiType": "transit",
+          "name": "公共交通枢纽",
+          "position": [
+            1700,
+            1430
+          ]
+        }
+      ]
+    },
+    {
+      "cityId": "city_southstar",
+      "cityName": "南星城",
+      "countryId": "country_southstar",
+      "regionId": "region_southstar_capital",
+      "mapProfileId": "map_southstar",
+      "coordinateSystem": "CITY_LOCAL_METERS_V1",
+      "units": "meters",
+      "boundsMeters": {
+        "width": 2000,
+        "height": 2000
+      },
+      "status": "greybox_seed",
+      "releaseNote": "Procedural blockout only; not final licensed or approved city geography.",
+      "districts": [
+        {
+          "districtId": "city_southstar_district_1",
+          "name": "中央市场区",
+          "landUse": "commercial",
+          "polygon": [
+            [
+              0,
+              1050
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              2000,
+              2000
+            ],
+            [
+              0,
+              2000
+            ],
+            [
+              0,
+              1050
+            ]
+          ]
+        },
+        {
+          "districtId": "city_southstar_district_2",
+          "name": "工业物流区",
+          "landUse": "residential",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              1000,
+              0
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              0,
+              1050
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "districtId": "city_southstar_district_3",
+          "name": "山麓居住区",
+          "landUse": "employment",
+          "polygon": [
+            [
+              1000,
+              0
+            ],
+            [
+              2000,
+              0
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        }
+      ],
+      "roads": [
+        {
+          "roadId": "city_southstar_road_h_0",
+          "name": "城市主干道 1",
+          "roadType": "collector",
+          "start": [
+            0,
+            250
+          ],
+          "end": [
+            2000,
+            250
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_southstar_road_h_1",
+          "name": "城市主干道 2",
+          "roadType": "collector",
+          "start": [
+            0,
+            625
+          ],
+          "end": [
+            2000,
+            625
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_southstar_road_h_2",
+          "name": "城市主干道 3",
+          "roadType": "arterial",
+          "start": [
+            0,
+            1000
+          ],
+          "end": [
+            2000,
+            1000
+          ],
+          "widthMeters": 24
+        },
+        {
+          "roadId": "city_southstar_road_h_3",
+          "name": "城市主干道 4",
+          "roadType": "collector",
+          "start": [
+            0,
+            1375
+          ],
+          "end": [
+            2000,
+            1375
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_southstar_road_h_4",
+          "name": "城市主干道 5",
+          "roadType": "collector",
+          "start": [
+            0,
+            1750
+          ],
+          "end": [
+            2000,
+            1750
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_southstar_road_v_0",
+          "name": "城市纵向道路 1",
+          "roadType": "local",
+          "start": [
+            250,
+            0
+          ],
+          "end": [
+            250,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_southstar_road_v_1",
+          "name": "城市纵向道路 2",
+          "roadType": "local",
+          "start": [
+            625,
+            0
+          ],
+          "end": [
+            625,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_southstar_road_v_2",
+          "name": "城市纵向道路 3",
+          "roadType": "arterial",
+          "start": [
+            1000,
+            0
+          ],
+          "end": [
+            1000,
+            2000
+          ],
+          "widthMeters": 22
+        },
+        {
+          "roadId": "city_southstar_road_v_3",
+          "name": "城市纵向道路 4",
+          "roadType": "local",
+          "start": [
+            1375,
+            0
+          ],
+          "end": [
+            1375,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_southstar_road_v_4",
+          "name": "城市纵向道路 5",
+          "roadType": "local",
+          "start": [
+            1750,
+            0
+          ],
+          "end": [
+            1750,
+            2000
+          ],
+          "widthMeters": 12
+        }
+      ],
+      "parcels": [
+        {
+          "parcelId": "city_southstar_parcel_1",
+          "districtId": "city_southstar_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 5
+        },
+        {
+          "parcelId": "city_southstar_parcel_2",
+          "districtId": "city_southstar_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_southstar_parcel_3",
+          "districtId": "city_southstar_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_southstar_parcel_4",
+          "districtId": "city_southstar_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_southstar_parcel_5",
+          "districtId": "city_southstar_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_southstar_parcel_6",
+          "districtId": "city_southstar_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_southstar_parcel_7",
+          "districtId": "city_southstar_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_southstar_parcel_8",
+          "districtId": "city_southstar_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_southstar_parcel_9",
+          "districtId": "city_southstar_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_southstar_parcel_10",
+          "districtId": "city_southstar_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 8
+        },
+        {
+          "parcelId": "city_southstar_parcel_11",
+          "districtId": "city_southstar_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_southstar_parcel_12",
+          "districtId": "city_southstar_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_southstar_parcel_13",
+          "districtId": "city_southstar_district_1",
+          "landUse": "commercial",
+          "center": [
+            245,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 11
+        },
+        {
+          "parcelId": "city_southstar_parcel_14",
+          "districtId": "city_southstar_district_1",
+          "landUse": "commercial",
+          "center": [
+            715,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 12
+        },
+        {
+          "parcelId": "city_southstar_parcel_15",
+          "districtId": "city_southstar_district_1",
+          "landUse": "commercial",
+          "center": [
+            1185,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 13
+        },
+        {
+          "parcelId": "city_southstar_parcel_16",
+          "districtId": "city_southstar_district_1",
+          "landUse": "commercial",
+          "center": [
+            1655,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 14
+        }
+      ],
+      "pois": [
+        {
+          "poiId": "city_southstar_poi_spawn",
+          "poiType": "spawn",
+          "name": "出生/初始居住点",
+          "position": [
+            260,
+            280
+          ]
+        },
+        {
+          "poiId": "city_southstar_poi_bank",
+          "poiType": "bank",
+          "name": "银行服务点",
+          "position": [
+            740,
+            280
+          ]
+        },
+        {
+          "poiId": "city_southstar_poi_school",
+          "poiType": "school",
+          "name": "学校",
+          "position": [
+            1220,
+            280
+          ]
+        },
+        {
+          "poiId": "city_southstar_poi_training",
+          "poiType": "training",
+          "name": "职业培训中心",
+          "position": [
+            1700,
+            280
+          ]
+        },
+        {
+          "poiId": "city_southstar_poi_employment",
+          "poiType": "employment",
+          "name": "就业服务中心",
+          "position": [
+            260,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_southstar_poi_market",
+          "poiType": "market",
+          "name": "公共市场",
+          "position": [
+            740,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_southstar_poi_clinic",
+          "poiType": "clinic",
+          "name": "社区诊所",
+          "position": [
+            1220,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_southstar_poi_transit",
+          "poiType": "transit",
+          "name": "公共交通枢纽",
+          "position": [
+            1700,
+            1430
+          ]
+        }
+      ]
+    },
+    {
+      "cityId": "city_new_palm",
+      "cityName": "新棕榈",
+      "countryId": "country_palm",
+      "regionId": "region_palm_capital",
+      "mapProfileId": "map_new_palm",
+      "coordinateSystem": "CITY_LOCAL_METERS_V1",
+      "units": "meters",
+      "boundsMeters": {
+        "width": 2000,
+        "height": 2000
+      },
+      "status": "greybox_seed",
+      "releaseNote": "Procedural blockout only; not final licensed or approved city geography.",
+      "districts": [
+        {
+          "districtId": "city_new_palm_district_1",
+          "name": "国际港区",
+          "landUse": "commercial",
+          "polygon": [
+            [
+              0,
+              1050
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              2000,
+              2000
+            ],
+            [
+              0,
+              2000
+            ],
+            [
+              0,
+              1050
+            ]
+          ]
+        },
+        {
+          "districtId": "city_new_palm_district_2",
+          "name": "旅游商业区",
+          "landUse": "residential",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              1000,
+              0
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              0,
+              1050
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "districtId": "city_new_palm_district_3",
+          "name": "滨海居住区",
+          "landUse": "employment",
+          "polygon": [
+            [
+              1000,
+              0
+            ],
+            [
+              2000,
+              0
+            ],
+            [
+              2000,
+              1050
+            ],
+            [
+              1000,
+              1050
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        }
+      ],
+      "roads": [
+        {
+          "roadId": "city_new_palm_road_h_0",
+          "name": "城市主干道 1",
+          "roadType": "collector",
+          "start": [
+            0,
+            250
+          ],
+          "end": [
+            2000,
+            250
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_new_palm_road_h_1",
+          "name": "城市主干道 2",
+          "roadType": "collector",
+          "start": [
+            0,
+            625
+          ],
+          "end": [
+            2000,
+            625
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_new_palm_road_h_2",
+          "name": "城市主干道 3",
+          "roadType": "arterial",
+          "start": [
+            0,
+            1000
+          ],
+          "end": [
+            2000,
+            1000
+          ],
+          "widthMeters": 24
+        },
+        {
+          "roadId": "city_new_palm_road_h_3",
+          "name": "城市主干道 4",
+          "roadType": "collector",
+          "start": [
+            0,
+            1375
+          ],
+          "end": [
+            2000,
+            1375
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_new_palm_road_h_4",
+          "name": "城市主干道 5",
+          "roadType": "collector",
+          "start": [
+            0,
+            1750
+          ],
+          "end": [
+            2000,
+            1750
+          ],
+          "widthMeters": 14
+        },
+        {
+          "roadId": "city_new_palm_road_v_0",
+          "name": "城市纵向道路 1",
+          "roadType": "local",
+          "start": [
+            250,
+            0
+          ],
+          "end": [
+            250,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_new_palm_road_v_1",
+          "name": "城市纵向道路 2",
+          "roadType": "local",
+          "start": [
+            625,
+            0
+          ],
+          "end": [
+            625,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_new_palm_road_v_2",
+          "name": "城市纵向道路 3",
+          "roadType": "arterial",
+          "start": [
+            1000,
+            0
+          ],
+          "end": [
+            1000,
+            2000
+          ],
+          "widthMeters": 22
+        },
+        {
+          "roadId": "city_new_palm_road_v_3",
+          "name": "城市纵向道路 4",
+          "roadType": "local",
+          "start": [
+            1375,
+            0
+          ],
+          "end": [
+            1375,
+            2000
+          ],
+          "widthMeters": 12
+        },
+        {
+          "roadId": "city_new_palm_road_v_4",
+          "name": "城市纵向道路 5",
+          "roadType": "local",
+          "start": [
+            1750,
+            0
+          ],
+          "end": [
+            1750,
+            2000
+          ],
+          "widthMeters": 12
+        }
+      ],
+      "parcels": [
+        {
+          "parcelId": "city_new_palm_parcel_1",
+          "districtId": "city_new_palm_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 5
+        },
+        {
+          "parcelId": "city_new_palm_parcel_2",
+          "districtId": "city_new_palm_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_new_palm_parcel_3",
+          "districtId": "city_new_palm_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_new_palm_parcel_4",
+          "districtId": "city_new_palm_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            220
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 2
+        },
+        {
+          "parcelId": "city_new_palm_parcel_5",
+          "districtId": "city_new_palm_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 6
+        },
+        {
+          "parcelId": "city_new_palm_parcel_6",
+          "districtId": "city_new_palm_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_new_palm_parcel_7",
+          "districtId": "city_new_palm_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_new_palm_parcel_8",
+          "districtId": "city_new_palm_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            690
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 3
+        },
+        {
+          "parcelId": "city_new_palm_parcel_9",
+          "districtId": "city_new_palm_district_2",
+          "landUse": "residential",
+          "center": [
+            245,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 7
+        },
+        {
+          "parcelId": "city_new_palm_parcel_10",
+          "districtId": "city_new_palm_district_2",
+          "landUse": "residential",
+          "center": [
+            715,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "residential",
+          "floors": 8
+        },
+        {
+          "parcelId": "city_new_palm_parcel_11",
+          "districtId": "city_new_palm_district_3",
+          "landUse": "employment",
+          "center": [
+            1185,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_new_palm_parcel_12",
+          "districtId": "city_new_palm_district_3",
+          "landUse": "employment",
+          "center": [
+            1655,
+            1160
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "industrial",
+          "floors": 4
+        },
+        {
+          "parcelId": "city_new_palm_parcel_13",
+          "districtId": "city_new_palm_district_1",
+          "landUse": "commercial",
+          "center": [
+            245,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 11
+        },
+        {
+          "parcelId": "city_new_palm_parcel_14",
+          "districtId": "city_new_palm_district_1",
+          "landUse": "commercial",
+          "center": [
+            715,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 12
+        },
+        {
+          "parcelId": "city_new_palm_parcel_15",
+          "districtId": "city_new_palm_district_1",
+          "landUse": "commercial",
+          "center": [
+            1185,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "office",
+          "floors": 13
+        },
+        {
+          "parcelId": "city_new_palm_parcel_16",
+          "districtId": "city_new_palm_district_1",
+          "landUse": "commercial",
+          "center": [
+            1655,
+            1630
+          ],
+          "footprintMeters": [
+            300,
+            260
+          ],
+          "buildingType": "retail",
+          "floors": 14
+        }
+      ],
+      "pois": [
+        {
+          "poiId": "city_new_palm_poi_spawn",
+          "poiType": "spawn",
+          "name": "出生/初始居住点",
+          "position": [
+            260,
+            280
+          ]
+        },
+        {
+          "poiId": "city_new_palm_poi_bank",
+          "poiType": "bank",
+          "name": "银行服务点",
+          "position": [
+            740,
+            280
+          ]
+        },
+        {
+          "poiId": "city_new_palm_poi_school",
+          "poiType": "school",
+          "name": "学校",
+          "position": [
+            1220,
+            280
+          ]
+        },
+        {
+          "poiId": "city_new_palm_poi_training",
+          "poiType": "training",
+          "name": "职业培训中心",
+          "position": [
+            1700,
+            280
+          ]
+        },
+        {
+          "poiId": "city_new_palm_poi_employment",
+          "poiType": "employment",
+          "name": "就业服务中心",
+          "position": [
+            260,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_new_palm_poi_market",
+          "poiType": "market",
+          "name": "公共市场",
+          "position": [
+            740,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_new_palm_poi_clinic",
+          "poiType": "clinic",
+          "name": "社区诊所",
+          "position": [
+            1220,
+            1430
+          ]
+        },
+        {
+          "poiId": "city_new_palm_poi_transit",
+          "poiType": "transit",
+          "name": "公共交通枢纽",
+          "position": [
+            1700,
+            1430
+          ]
+        }
+      ]
+    }
+  ]
+}

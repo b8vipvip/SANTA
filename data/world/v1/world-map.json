@@ -1,0 +1,3489 @@
+{
+  "schemaVersion": 1,
+  "worldId": "santa-world-v1",
+  "coordinateSystem": "SANTA_ATLAS_GRID_V1",
+  "coordinateUnits": "abstract atlas units; not latitude/longitude and not for navigation",
+  "bounds": {
+    "minX": 0,
+    "minY": 0,
+    "maxX": 1000,
+    "maxY": 650
+  },
+  "provenance": "Original schematic layout for the fictional SANTA world; replace or extend with approved cartographic assets before final release.",
+  "features": [
+    {
+      "featureId": "continent_east",
+      "featureType": "continent",
+      "label": "东陆",
+      "polygon": [
+        [
+          600,
+          330
+        ],
+        [
+          820,
+          330
+        ],
+        [
+          820,
+          520
+        ],
+        [
+          600,
+          520
+        ],
+        [
+          600,
+          330
+        ]
+      ],
+      "countryId": null,
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_linghai",
+      "featureType": "country",
+      "label": "岭海联邦",
+      "polygon": [
+        [
+          612,
+          342
+        ],
+        [
+          704,
+          342
+        ],
+        [
+          704,
+          419
+        ],
+        [
+          612,
+          419
+        ],
+        [
+          612,
+          342
+        ]
+      ],
+      "countryId": "country_linghai",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_linghai_capital",
+      "featureType": "region",
+      "label": "岭海联邦首府区",
+      "polygon": [
+        [
+          612,
+          342
+        ],
+        [
+          642.6666666666666,
+          342
+        ],
+        [
+          642.6666666666666,
+          419
+        ],
+        [
+          612,
+          419
+        ],
+        [
+          612,
+          342
+        ]
+      ],
+      "countryId": "country_linghai",
+      "regionId": "region_linghai_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_linghai_east",
+      "featureType": "region",
+      "label": "岭海联邦东部区",
+      "polygon": [
+        [
+          642.6666666666666,
+          342
+        ],
+        [
+          673.3333333333333,
+          342
+        ],
+        [
+          673.3333333333333,
+          419
+        ],
+        [
+          642.6666666666666,
+          419
+        ],
+        [
+          642.6666666666666,
+          342
+        ]
+      ],
+      "countryId": "country_linghai",
+      "regionId": "region_linghai_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_linghai_industry",
+      "featureType": "region",
+      "label": "岭海联邦产业区",
+      "polygon": [
+        [
+          673.3333333333334,
+          342
+        ],
+        [
+          704,
+          342
+        ],
+        [
+          704,
+          419
+        ],
+        [
+          673.3333333333334,
+          419
+        ],
+        [
+          673.3333333333334,
+          342
+        ]
+      ],
+      "countryId": "country_linghai",
+      "regionId": "region_linghai_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_guangfu",
+      "featureType": "city",
+      "label": "广府",
+      "point": [
+        627.3333333333334,
+        380.5
+      ],
+      "countryId": "country_linghai",
+      "regionId": "region_linghai_capital",
+      "cityId": "city_guangfu",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_chenghai",
+      "featureType": "country",
+      "label": "澄海共和国",
+      "polygon": [
+        [
+          716,
+          342
+        ],
+        [
+          808,
+          342
+        ],
+        [
+          808,
+          419
+        ],
+        [
+          716,
+          419
+        ],
+        [
+          716,
+          342
+        ]
+      ],
+      "countryId": "country_chenghai",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_chenghai_capital",
+      "featureType": "region",
+      "label": "澄海共和国首府区",
+      "polygon": [
+        [
+          716,
+          342
+        ],
+        [
+          746.6666666666666,
+          342
+        ],
+        [
+          746.6666666666666,
+          419
+        ],
+        [
+          716,
+          419
+        ],
+        [
+          716,
+          342
+        ]
+      ],
+      "countryId": "country_chenghai",
+      "regionId": "region_chenghai_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_chenghai_east",
+      "featureType": "region",
+      "label": "澄海共和国东部区",
+      "polygon": [
+        [
+          746.6666666666666,
+          342
+        ],
+        [
+          777.3333333333333,
+          342
+        ],
+        [
+          777.3333333333333,
+          419
+        ],
+        [
+          746.6666666666666,
+          419
+        ],
+        [
+          746.6666666666666,
+          342
+        ]
+      ],
+      "countryId": "country_chenghai",
+      "regionId": "region_chenghai_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_chenghai_industry",
+      "featureType": "region",
+      "label": "澄海共和国产业区",
+      "polygon": [
+        [
+          777.3333333333334,
+          342
+        ],
+        [
+          808,
+          342
+        ],
+        [
+          808,
+          419
+        ],
+        [
+          777.3333333333334,
+          419
+        ],
+        [
+          777.3333333333334,
+          342
+        ]
+      ],
+      "countryId": "country_chenghai",
+      "regionId": "region_chenghai_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_chenghai_capital",
+      "featureType": "city",
+      "label": "澄京",
+      "point": [
+        731.3333333333334,
+        380.5
+      ],
+      "countryId": "country_chenghai",
+      "regionId": "region_chenghai_capital",
+      "cityId": "city_chenghai_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_lanyue",
+      "featureType": "country",
+      "label": "岚岳合众国",
+      "polygon": [
+        [
+          612,
+          431
+        ],
+        [
+          704,
+          431
+        ],
+        [
+          704,
+          508
+        ],
+        [
+          612,
+          508
+        ],
+        [
+          612,
+          431
+        ]
+      ],
+      "countryId": "country_lanyue",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_lanyue_capital",
+      "featureType": "region",
+      "label": "岚岳合众国首府区",
+      "polygon": [
+        [
+          612,
+          431
+        ],
+        [
+          642.6666666666666,
+          431
+        ],
+        [
+          642.6666666666666,
+          508
+        ],
+        [
+          612,
+          508
+        ],
+        [
+          612,
+          431
+        ]
+      ],
+      "countryId": "country_lanyue",
+      "regionId": "region_lanyue_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_lanyue_east",
+      "featureType": "region",
+      "label": "岚岳合众国东部区",
+      "polygon": [
+        [
+          642.6666666666666,
+          431
+        ],
+        [
+          673.3333333333333,
+          431
+        ],
+        [
+          673.3333333333333,
+          508
+        ],
+        [
+          642.6666666666666,
+          508
+        ],
+        [
+          642.6666666666666,
+          431
+        ]
+      ],
+      "countryId": "country_lanyue",
+      "regionId": "region_lanyue_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_lanyue_industry",
+      "featureType": "region",
+      "label": "岚岳合众国产业区",
+      "polygon": [
+        [
+          673.3333333333334,
+          431
+        ],
+        [
+          704,
+          431
+        ],
+        [
+          704,
+          508
+        ],
+        [
+          673.3333333333334,
+          508
+        ],
+        [
+          673.3333333333334,
+          431
+        ]
+      ],
+      "countryId": "country_lanyue",
+      "regionId": "region_lanyue_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_lanyue_capital",
+      "featureType": "city",
+      "label": "岳川",
+      "point": [
+        627.3333333333334,
+        469.5
+      ],
+      "countryId": "country_lanyue",
+      "regionId": "region_lanyue_capital",
+      "cityId": "city_lanyue_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_qinglan",
+      "featureType": "country",
+      "label": "青岚王国",
+      "polygon": [
+        [
+          716,
+          431
+        ],
+        [
+          808,
+          431
+        ],
+        [
+          808,
+          508
+        ],
+        [
+          716,
+          508
+        ],
+        [
+          716,
+          431
+        ]
+      ],
+      "countryId": "country_qinglan",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_qinglan_capital",
+      "featureType": "region",
+      "label": "青岚王国首府区",
+      "polygon": [
+        [
+          716,
+          431
+        ],
+        [
+          746.6666666666666,
+          431
+        ],
+        [
+          746.6666666666666,
+          508
+        ],
+        [
+          716,
+          508
+        ],
+        [
+          716,
+          431
+        ]
+      ],
+      "countryId": "country_qinglan",
+      "regionId": "region_qinglan_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_qinglan_east",
+      "featureType": "region",
+      "label": "青岚王国东部区",
+      "polygon": [
+        [
+          746.6666666666666,
+          431
+        ],
+        [
+          777.3333333333333,
+          431
+        ],
+        [
+          777.3333333333333,
+          508
+        ],
+        [
+          746.6666666666666,
+          508
+        ],
+        [
+          746.6666666666666,
+          431
+        ]
+      ],
+      "countryId": "country_qinglan",
+      "regionId": "region_qinglan_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_qinglan_industry",
+      "featureType": "region",
+      "label": "青岚王国产业区",
+      "polygon": [
+        [
+          777.3333333333334,
+          431
+        ],
+        [
+          808,
+          431
+        ],
+        [
+          808,
+          508
+        ],
+        [
+          777.3333333333334,
+          508
+        ],
+        [
+          777.3333333333334,
+          431
+        ]
+      ],
+      "countryId": "country_qinglan",
+      "regionId": "region_qinglan_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_qinglan_capital",
+      "featureType": "city",
+      "label": "青原",
+      "point": [
+        731.3333333333334,
+        469.5
+      ],
+      "countryId": "country_qinglan",
+      "regionId": "region_qinglan_capital",
+      "cityId": "city_qinglan_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "continent_north",
+      "featureType": "continent",
+      "label": "北岬洲",
+      "polygon": [
+        [
+          70,
+          390
+        ],
+        [
+          300,
+          390
+        ],
+        [
+          300,
+          540
+        ],
+        [
+          70,
+          540
+        ],
+        [
+          70,
+          390
+        ]
+      ],
+      "countryId": null,
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_aster",
+      "featureType": "country",
+      "label": "阿斯特联邦",
+      "polygon": [
+        [
+          82,
+          402
+        ],
+        [
+          179,
+          402
+        ],
+        [
+          179,
+          459
+        ],
+        [
+          82,
+          459
+        ],
+        [
+          82,
+          402
+        ]
+      ],
+      "countryId": "country_aster",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_aster_capital",
+      "featureType": "region",
+      "label": "阿斯特联邦首府区",
+      "polygon": [
+        [
+          82,
+          402
+        ],
+        [
+          114.33333333333334,
+          402
+        ],
+        [
+          114.33333333333334,
+          459
+        ],
+        [
+          82,
+          459
+        ],
+        [
+          82,
+          402
+        ]
+      ],
+      "countryId": "country_aster",
+      "regionId": "region_aster_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_aster_east",
+      "featureType": "region",
+      "label": "阿斯特联邦东部区",
+      "polygon": [
+        [
+          114.33333333333334,
+          402
+        ],
+        [
+          146.66666666666669,
+          402
+        ],
+        [
+          146.66666666666669,
+          459
+        ],
+        [
+          114.33333333333334,
+          459
+        ],
+        [
+          114.33333333333334,
+          402
+        ]
+      ],
+      "countryId": "country_aster",
+      "regionId": "region_aster_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_aster_industry",
+      "featureType": "region",
+      "label": "阿斯特联邦产业区",
+      "polygon": [
+        [
+          146.66666666666669,
+          402
+        ],
+        [
+          179.00000000000003,
+          402
+        ],
+        [
+          179.00000000000003,
+          459
+        ],
+        [
+          146.66666666666669,
+          459
+        ],
+        [
+          146.66666666666669,
+          402
+        ]
+      ],
+      "countryId": "country_aster",
+      "regionId": "region_aster_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_lanport",
+      "featureType": "city",
+      "label": "岚港",
+      "point": [
+        98.16666666666667,
+        430.5
+      ],
+      "countryId": "country_aster",
+      "regionId": "region_aster_capital",
+      "cityId": "city_lanport",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_northwind",
+      "featureType": "country",
+      "label": "诺森共和国",
+      "polygon": [
+        [
+          191,
+          402
+        ],
+        [
+          288,
+          402
+        ],
+        [
+          288,
+          459
+        ],
+        [
+          191,
+          459
+        ],
+        [
+          191,
+          402
+        ]
+      ],
+      "countryId": "country_northwind",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_northwind_capital",
+      "featureType": "region",
+      "label": "诺森共和国首府区",
+      "polygon": [
+        [
+          191,
+          402
+        ],
+        [
+          223.33333333333334,
+          402
+        ],
+        [
+          223.33333333333334,
+          459
+        ],
+        [
+          191,
+          459
+        ],
+        [
+          191,
+          402
+        ]
+      ],
+      "countryId": "country_northwind",
+      "regionId": "region_northwind_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_northwind_east",
+      "featureType": "region",
+      "label": "诺森共和国东部区",
+      "polygon": [
+        [
+          223.33333333333334,
+          402
+        ],
+        [
+          255.66666666666669,
+          402
+        ],
+        [
+          255.66666666666669,
+          459
+        ],
+        [
+          223.33333333333334,
+          459
+        ],
+        [
+          223.33333333333334,
+          402
+        ]
+      ],
+      "countryId": "country_northwind",
+      "regionId": "region_northwind_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_northwind_industry",
+      "featureType": "region",
+      "label": "诺森共和国产业区",
+      "polygon": [
+        [
+          255.66666666666669,
+          402
+        ],
+        [
+          288,
+          402
+        ],
+        [
+          288,
+          459
+        ],
+        [
+          255.66666666666669,
+          459
+        ],
+        [
+          255.66666666666669,
+          402
+        ]
+      ],
+      "countryId": "country_northwind",
+      "regionId": "region_northwind_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_northwind_capital",
+      "featureType": "city",
+      "label": "诺维尔",
+      "point": [
+        207.16666666666666,
+        430.5
+      ],
+      "countryId": "country_northwind",
+      "regionId": "region_northwind_capital",
+      "cityId": "city_northwind_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_granvale",
+      "featureType": "country",
+      "label": "格兰维联邦",
+      "polygon": [
+        [
+          82,
+          471
+        ],
+        [
+          179,
+          471
+        ],
+        [
+          179,
+          528
+        ],
+        [
+          82,
+          528
+        ],
+        [
+          82,
+          471
+        ]
+      ],
+      "countryId": "country_granvale",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_granvale_capital",
+      "featureType": "region",
+      "label": "格兰维联邦首府区",
+      "polygon": [
+        [
+          82,
+          471
+        ],
+        [
+          114.33333333333334,
+          471
+        ],
+        [
+          114.33333333333334,
+          528
+        ],
+        [
+          82,
+          528
+        ],
+        [
+          82,
+          471
+        ]
+      ],
+      "countryId": "country_granvale",
+      "regionId": "region_granvale_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_granvale_east",
+      "featureType": "region",
+      "label": "格兰维联邦东部区",
+      "polygon": [
+        [
+          114.33333333333334,
+          471
+        ],
+        [
+          146.66666666666669,
+          471
+        ],
+        [
+          146.66666666666669,
+          528
+        ],
+        [
+          114.33333333333334,
+          528
+        ],
+        [
+          114.33333333333334,
+          471
+        ]
+      ],
+      "countryId": "country_granvale",
+      "regionId": "region_granvale_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_granvale_industry",
+      "featureType": "region",
+      "label": "格兰维联邦产业区",
+      "polygon": [
+        [
+          146.66666666666669,
+          471
+        ],
+        [
+          179.00000000000003,
+          471
+        ],
+        [
+          179.00000000000003,
+          528
+        ],
+        [
+          146.66666666666669,
+          528
+        ],
+        [
+          146.66666666666669,
+          471
+        ]
+      ],
+      "countryId": "country_granvale",
+      "regionId": "region_granvale_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_granvale_capital",
+      "featureType": "city",
+      "label": "格兰城",
+      "point": [
+        98.16666666666667,
+        499.5
+      ],
+      "countryId": "country_granvale",
+      "regionId": "region_granvale_capital",
+      "cityId": "city_granvale_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_whitespruce",
+      "featureType": "country",
+      "label": "白松共和国",
+      "polygon": [
+        [
+          191,
+          471
+        ],
+        [
+          288,
+          471
+        ],
+        [
+          288,
+          528
+        ],
+        [
+          191,
+          528
+        ],
+        [
+          191,
+          471
+        ]
+      ],
+      "countryId": "country_whitespruce",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_whitespruce_capital",
+      "featureType": "region",
+      "label": "白松共和国首府区",
+      "polygon": [
+        [
+          191,
+          471
+        ],
+        [
+          223.33333333333334,
+          471
+        ],
+        [
+          223.33333333333334,
+          528
+        ],
+        [
+          191,
+          528
+        ],
+        [
+          191,
+          471
+        ]
+      ],
+      "countryId": "country_whitespruce",
+      "regionId": "region_whitespruce_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_whitespruce_east",
+      "featureType": "region",
+      "label": "白松共和国东部区",
+      "polygon": [
+        [
+          223.33333333333334,
+          471
+        ],
+        [
+          255.66666666666669,
+          471
+        ],
+        [
+          255.66666666666669,
+          528
+        ],
+        [
+          223.33333333333334,
+          528
+        ],
+        [
+          223.33333333333334,
+          471
+        ]
+      ],
+      "countryId": "country_whitespruce",
+      "regionId": "region_whitespruce_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_whitespruce_industry",
+      "featureType": "region",
+      "label": "白松共和国产业区",
+      "polygon": [
+        [
+          255.66666666666669,
+          471
+        ],
+        [
+          288,
+          471
+        ],
+        [
+          288,
+          528
+        ],
+        [
+          255.66666666666669,
+          528
+        ],
+        [
+          255.66666666666669,
+          471
+        ]
+      ],
+      "countryId": "country_whitespruce",
+      "regionId": "region_whitespruce_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_whitespruce_capital",
+      "featureType": "city",
+      "label": "松湾",
+      "point": [
+        207.16666666666666,
+        499.5
+      ],
+      "countryId": "country_whitespruce",
+      "regionId": "region_whitespruce_capital",
+      "cityId": "city_whitespruce_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "continent_west",
+      "featureType": "continent",
+      "label": "西陆",
+      "polygon": [
+        [
+          330,
+          410
+        ],
+        [
+          520,
+          410
+        ],
+        [
+          520,
+          540
+        ],
+        [
+          330,
+          540
+        ],
+        [
+          330,
+          410
+        ]
+      ],
+      "countryId": null,
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_vesta",
+      "featureType": "country",
+      "label": "维斯塔共和国",
+      "polygon": [
+        [
+          342,
+          422
+        ],
+        [
+          419,
+          422
+        ],
+        [
+          419,
+          469
+        ],
+        [
+          342,
+          469
+        ],
+        [
+          342,
+          422
+        ]
+      ],
+      "countryId": "country_vesta",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_vesta_capital",
+      "featureType": "region",
+      "label": "维斯塔共和国首府区",
+      "polygon": [
+        [
+          342,
+          422
+        ],
+        [
+          367.6666666666667,
+          422
+        ],
+        [
+          367.6666666666667,
+          469
+        ],
+        [
+          342,
+          469
+        ],
+        [
+          342,
+          422
+        ]
+      ],
+      "countryId": "country_vesta",
+      "regionId": "region_vesta_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_vesta_east",
+      "featureType": "region",
+      "label": "维斯塔共和国东部区",
+      "polygon": [
+        [
+          367.6666666666667,
+          422
+        ],
+        [
+          393.33333333333337,
+          422
+        ],
+        [
+          393.33333333333337,
+          469
+        ],
+        [
+          367.6666666666667,
+          469
+        ],
+        [
+          367.6666666666667,
+          422
+        ]
+      ],
+      "countryId": "country_vesta",
+      "regionId": "region_vesta_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_vesta_industry",
+      "featureType": "region",
+      "label": "维斯塔共和国产业区",
+      "polygon": [
+        [
+          393.3333333333333,
+          422
+        ],
+        [
+          419,
+          422
+        ],
+        [
+          419,
+          469
+        ],
+        [
+          393.3333333333333,
+          469
+        ],
+        [
+          393.3333333333333,
+          422
+        ]
+      ],
+      "countryId": "country_vesta",
+      "regionId": "region_vesta_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_vesta",
+      "featureType": "city",
+      "label": "维斯塔",
+      "point": [
+        354.8333333333333,
+        445.5
+      ],
+      "countryId": "country_vesta",
+      "regionId": "region_vesta_capital",
+      "cityId": "city_vesta",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_oren",
+      "featureType": "country",
+      "label": "奥伦联邦",
+      "polygon": [
+        [
+          431,
+          422
+        ],
+        [
+          508,
+          422
+        ],
+        [
+          508,
+          469
+        ],
+        [
+          431,
+          469
+        ],
+        [
+          431,
+          422
+        ]
+      ],
+      "countryId": "country_oren",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_oren_capital",
+      "featureType": "region",
+      "label": "奥伦联邦首府区",
+      "polygon": [
+        [
+          431,
+          422
+        ],
+        [
+          456.6666666666667,
+          422
+        ],
+        [
+          456.6666666666667,
+          469
+        ],
+        [
+          431,
+          469
+        ],
+        [
+          431,
+          422
+        ]
+      ],
+      "countryId": "country_oren",
+      "regionId": "region_oren_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_oren_east",
+      "featureType": "region",
+      "label": "奥伦联邦东部区",
+      "polygon": [
+        [
+          456.6666666666667,
+          422
+        ],
+        [
+          482.33333333333337,
+          422
+        ],
+        [
+          482.33333333333337,
+          469
+        ],
+        [
+          456.6666666666667,
+          469
+        ],
+        [
+          456.6666666666667,
+          422
+        ]
+      ],
+      "countryId": "country_oren",
+      "regionId": "region_oren_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_oren_industry",
+      "featureType": "region",
+      "label": "奥伦联邦产业区",
+      "polygon": [
+        [
+          482.3333333333333,
+          422
+        ],
+        [
+          508,
+          422
+        ],
+        [
+          508,
+          469
+        ],
+        [
+          482.3333333333333,
+          469
+        ],
+        [
+          482.3333333333333,
+          422
+        ]
+      ],
+      "countryId": "country_oren",
+      "regionId": "region_oren_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_oren_capital",
+      "featureType": "city",
+      "label": "奥伦堡",
+      "point": [
+        443.8333333333333,
+        445.5
+      ],
+      "countryId": "country_oren",
+      "regionId": "region_oren_capital",
+      "cityId": "city_oren_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_castilia",
+      "featureType": "country",
+      "label": "卡斯提亚共和国",
+      "polygon": [
+        [
+          342,
+          481
+        ],
+        [
+          419,
+          481
+        ],
+        [
+          419,
+          528
+        ],
+        [
+          342,
+          528
+        ],
+        [
+          342,
+          481
+        ]
+      ],
+      "countryId": "country_castilia",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_castilia_capital",
+      "featureType": "region",
+      "label": "卡斯提亚共和国首府区",
+      "polygon": [
+        [
+          342,
+          481
+        ],
+        [
+          367.6666666666667,
+          481
+        ],
+        [
+          367.6666666666667,
+          528
+        ],
+        [
+          342,
+          528
+        ],
+        [
+          342,
+          481
+        ]
+      ],
+      "countryId": "country_castilia",
+      "regionId": "region_castilia_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_castilia_east",
+      "featureType": "region",
+      "label": "卡斯提亚共和国东部区",
+      "polygon": [
+        [
+          367.6666666666667,
+          481
+        ],
+        [
+          393.33333333333337,
+          481
+        ],
+        [
+          393.33333333333337,
+          528
+        ],
+        [
+          367.6666666666667,
+          528
+        ],
+        [
+          367.6666666666667,
+          481
+        ]
+      ],
+      "countryId": "country_castilia",
+      "regionId": "region_castilia_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_castilia_industry",
+      "featureType": "region",
+      "label": "卡斯提亚共和国产业区",
+      "polygon": [
+        [
+          393.3333333333333,
+          481
+        ],
+        [
+          419,
+          481
+        ],
+        [
+          419,
+          528
+        ],
+        [
+          393.3333333333333,
+          528
+        ],
+        [
+          393.3333333333333,
+          481
+        ]
+      ],
+      "countryId": "country_castilia",
+      "regionId": "region_castilia_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_castilia_capital",
+      "featureType": "city",
+      "label": "卡斯提亚城",
+      "point": [
+        354.8333333333333,
+        504.5
+      ],
+      "countryId": "country_castilia",
+      "regionId": "region_castilia_capital",
+      "cityId": "city_castilia_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_elden",
+      "featureType": "country",
+      "label": "艾尔登公国",
+      "polygon": [
+        [
+          431,
+          481
+        ],
+        [
+          508,
+          481
+        ],
+        [
+          508,
+          528
+        ],
+        [
+          431,
+          528
+        ],
+        [
+          431,
+          481
+        ]
+      ],
+      "countryId": "country_elden",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_elden_capital",
+      "featureType": "region",
+      "label": "艾尔登公国首府区",
+      "polygon": [
+        [
+          431,
+          481
+        ],
+        [
+          456.6666666666667,
+          481
+        ],
+        [
+          456.6666666666667,
+          528
+        ],
+        [
+          431,
+          528
+        ],
+        [
+          431,
+          481
+        ]
+      ],
+      "countryId": "country_elden",
+      "regionId": "region_elden_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_elden_east",
+      "featureType": "region",
+      "label": "艾尔登公国东部区",
+      "polygon": [
+        [
+          456.6666666666667,
+          481
+        ],
+        [
+          482.33333333333337,
+          481
+        ],
+        [
+          482.33333333333337,
+          528
+        ],
+        [
+          456.6666666666667,
+          528
+        ],
+        [
+          456.6666666666667,
+          481
+        ]
+      ],
+      "countryId": "country_elden",
+      "regionId": "region_elden_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_elden_industry",
+      "featureType": "region",
+      "label": "艾尔登公国产业区",
+      "polygon": [
+        [
+          482.3333333333333,
+          481
+        ],
+        [
+          508,
+          481
+        ],
+        [
+          508,
+          528
+        ],
+        [
+          482.3333333333333,
+          528
+        ],
+        [
+          482.3333333333333,
+          481
+        ]
+      ],
+      "countryId": "country_elden",
+      "regionId": "region_elden_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_elden_capital",
+      "featureType": "city",
+      "label": "艾尔登",
+      "point": [
+        443.8333333333333,
+        504.5
+      ],
+      "countryId": "country_elden",
+      "regionId": "region_elden_capital",
+      "cityId": "city_elden_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "continent_south",
+      "featureType": "continent",
+      "label": "南陆",
+      "polygon": [
+        [
+          390,
+          110
+        ],
+        [
+          620,
+          110
+        ],
+        [
+          620,
+          280
+        ],
+        [
+          390,
+          280
+        ],
+        [
+          390,
+          110
+        ]
+      ],
+      "countryId": null,
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_southstar",
+      "featureType": "country",
+      "label": "南星共和国",
+      "polygon": [
+        [
+          402,
+          122
+        ],
+        [
+          499,
+          122
+        ],
+        [
+          499,
+          189
+        ],
+        [
+          402,
+          189
+        ],
+        [
+          402,
+          122
+        ]
+      ],
+      "countryId": "country_southstar",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_southstar_capital",
+      "featureType": "region",
+      "label": "南星共和国首府区",
+      "polygon": [
+        [
+          402,
+          122
+        ],
+        [
+          434.3333333333333,
+          122
+        ],
+        [
+          434.3333333333333,
+          189
+        ],
+        [
+          402,
+          189
+        ],
+        [
+          402,
+          122
+        ]
+      ],
+      "countryId": "country_southstar",
+      "regionId": "region_southstar_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_southstar_east",
+      "featureType": "region",
+      "label": "南星共和国东部区",
+      "polygon": [
+        [
+          434.3333333333333,
+          122
+        ],
+        [
+          466.66666666666663,
+          122
+        ],
+        [
+          466.66666666666663,
+          189
+        ],
+        [
+          434.3333333333333,
+          189
+        ],
+        [
+          434.3333333333333,
+          122
+        ]
+      ],
+      "countryId": "country_southstar",
+      "regionId": "region_southstar_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_southstar_industry",
+      "featureType": "region",
+      "label": "南星共和国产业区",
+      "polygon": [
+        [
+          466.6666666666667,
+          122
+        ],
+        [
+          499,
+          122
+        ],
+        [
+          499,
+          189
+        ],
+        [
+          466.6666666666667,
+          189
+        ],
+        [
+          466.6666666666667,
+          122
+        ]
+      ],
+      "countryId": "country_southstar",
+      "regionId": "region_southstar_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_southstar",
+      "featureType": "city",
+      "label": "南星城",
+      "point": [
+        418.1666666666667,
+        155.5
+      ],
+      "countryId": "country_southstar",
+      "regionId": "region_southstar_capital",
+      "cityId": "city_southstar",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_palo",
+      "featureType": "country",
+      "label": "帕洛联邦",
+      "polygon": [
+        [
+          511,
+          122
+        ],
+        [
+          608,
+          122
+        ],
+        [
+          608,
+          189
+        ],
+        [
+          511,
+          189
+        ],
+        [
+          511,
+          122
+        ]
+      ],
+      "countryId": "country_palo",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_palo_capital",
+      "featureType": "region",
+      "label": "帕洛联邦首府区",
+      "polygon": [
+        [
+          511,
+          122
+        ],
+        [
+          543.3333333333334,
+          122
+        ],
+        [
+          543.3333333333334,
+          189
+        ],
+        [
+          511,
+          189
+        ],
+        [
+          511,
+          122
+        ]
+      ],
+      "countryId": "country_palo",
+      "regionId": "region_palo_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_palo_east",
+      "featureType": "region",
+      "label": "帕洛联邦东部区",
+      "polygon": [
+        [
+          543.3333333333334,
+          122
+        ],
+        [
+          575.6666666666667,
+          122
+        ],
+        [
+          575.6666666666667,
+          189
+        ],
+        [
+          543.3333333333334,
+          189
+        ],
+        [
+          543.3333333333334,
+          122
+        ]
+      ],
+      "countryId": "country_palo",
+      "regionId": "region_palo_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_palo_industry",
+      "featureType": "region",
+      "label": "帕洛联邦产业区",
+      "polygon": [
+        [
+          575.6666666666666,
+          122
+        ],
+        [
+          608,
+          122
+        ],
+        [
+          608,
+          189
+        ],
+        [
+          575.6666666666666,
+          189
+        ],
+        [
+          575.6666666666666,
+          122
+        ]
+      ],
+      "countryId": "country_palo",
+      "regionId": "region_palo_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_palo_capital",
+      "featureType": "city",
+      "label": "帕洛港",
+      "point": [
+        527.1666666666666,
+        155.5
+      ],
+      "countryId": "country_palo",
+      "regionId": "region_palo_capital",
+      "cityId": "city_palo_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_redplain",
+      "featureType": "country",
+      "label": "赤原共和国",
+      "polygon": [
+        [
+          402,
+          201
+        ],
+        [
+          499,
+          201
+        ],
+        [
+          499,
+          268
+        ],
+        [
+          402,
+          268
+        ],
+        [
+          402,
+          201
+        ]
+      ],
+      "countryId": "country_redplain",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_redplain_capital",
+      "featureType": "region",
+      "label": "赤原共和国首府区",
+      "polygon": [
+        [
+          402,
+          201
+        ],
+        [
+          434.3333333333333,
+          201
+        ],
+        [
+          434.3333333333333,
+          268
+        ],
+        [
+          402,
+          268
+        ],
+        [
+          402,
+          201
+        ]
+      ],
+      "countryId": "country_redplain",
+      "regionId": "region_redplain_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_redplain_east",
+      "featureType": "region",
+      "label": "赤原共和国东部区",
+      "polygon": [
+        [
+          434.3333333333333,
+          201
+        ],
+        [
+          466.66666666666663,
+          201
+        ],
+        [
+          466.66666666666663,
+          268
+        ],
+        [
+          434.3333333333333,
+          268
+        ],
+        [
+          434.3333333333333,
+          201
+        ]
+      ],
+      "countryId": "country_redplain",
+      "regionId": "region_redplain_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_redplain_industry",
+      "featureType": "region",
+      "label": "赤原共和国产业区",
+      "polygon": [
+        [
+          466.6666666666667,
+          201
+        ],
+        [
+          499,
+          201
+        ],
+        [
+          499,
+          268
+        ],
+        [
+          466.6666666666667,
+          268
+        ],
+        [
+          466.6666666666667,
+          201
+        ]
+      ],
+      "countryId": "country_redplain",
+      "regionId": "region_redplain_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_redplain_capital",
+      "featureType": "city",
+      "label": "赤原都",
+      "point": [
+        418.1666666666667,
+        234.5
+      ],
+      "countryId": "country_redplain",
+      "regionId": "region_redplain_capital",
+      "cityId": "city_redplain_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_andeya",
+      "featureType": "country",
+      "label": "安第亚联盟",
+      "polygon": [
+        [
+          511,
+          201
+        ],
+        [
+          608,
+          201
+        ],
+        [
+          608,
+          268
+        ],
+        [
+          511,
+          268
+        ],
+        [
+          511,
+          201
+        ]
+      ],
+      "countryId": "country_andeya",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_andeya_capital",
+      "featureType": "region",
+      "label": "安第亚联盟首府区",
+      "polygon": [
+        [
+          511,
+          201
+        ],
+        [
+          543.3333333333334,
+          201
+        ],
+        [
+          543.3333333333334,
+          268
+        ],
+        [
+          511,
+          268
+        ],
+        [
+          511,
+          201
+        ]
+      ],
+      "countryId": "country_andeya",
+      "regionId": "region_andeya_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_andeya_east",
+      "featureType": "region",
+      "label": "安第亚联盟东部区",
+      "polygon": [
+        [
+          543.3333333333334,
+          201
+        ],
+        [
+          575.6666666666667,
+          201
+        ],
+        [
+          575.6666666666667,
+          268
+        ],
+        [
+          543.3333333333334,
+          268
+        ],
+        [
+          543.3333333333334,
+          201
+        ]
+      ],
+      "countryId": "country_andeya",
+      "regionId": "region_andeya_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_andeya_industry",
+      "featureType": "region",
+      "label": "安第亚联盟产业区",
+      "polygon": [
+        [
+          575.6666666666666,
+          201
+        ],
+        [
+          608,
+          201
+        ],
+        [
+          608,
+          268
+        ],
+        [
+          575.6666666666666,
+          268
+        ],
+        [
+          575.6666666666666,
+          201
+        ]
+      ],
+      "countryId": "country_andeya",
+      "regionId": "region_andeya_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_andeya_capital",
+      "featureType": "city",
+      "label": "安第亚城",
+      "point": [
+        527.1666666666666,
+        234.5
+      ],
+      "countryId": "country_andeya",
+      "regionId": "region_andeya_capital",
+      "cityId": "city_andeya_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "continent_islands",
+      "featureType": "continent",
+      "label": "群岛洲",
+      "polygon": [
+        [
+          710,
+          120
+        ],
+        [
+          930,
+          120
+        ],
+        [
+          930,
+          245
+        ],
+        [
+          710,
+          245
+        ],
+        [
+          710,
+          120
+        ]
+      ],
+      "countryId": null,
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_palm",
+      "featureType": "country",
+      "label": "棕榈群岛联邦",
+      "polygon": [
+        [
+          722,
+          132
+        ],
+        [
+          814,
+          132
+        ],
+        [
+          814,
+          176.5
+        ],
+        [
+          722,
+          176.5
+        ],
+        [
+          722,
+          132
+        ]
+      ],
+      "countryId": "country_palm",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_palm_capital",
+      "featureType": "region",
+      "label": "棕榈群岛联邦首府区",
+      "polygon": [
+        [
+          722,
+          132
+        ],
+        [
+          752.6666666666666,
+          132
+        ],
+        [
+          752.6666666666666,
+          176.5
+        ],
+        [
+          722,
+          176.5
+        ],
+        [
+          722,
+          132
+        ]
+      ],
+      "countryId": "country_palm",
+      "regionId": "region_palm_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_palm_east",
+      "featureType": "region",
+      "label": "棕榈群岛联邦东部区",
+      "polygon": [
+        [
+          752.6666666666666,
+          132
+        ],
+        [
+          783.3333333333333,
+          132
+        ],
+        [
+          783.3333333333333,
+          176.5
+        ],
+        [
+          752.6666666666666,
+          176.5
+        ],
+        [
+          752.6666666666666,
+          132
+        ]
+      ],
+      "countryId": "country_palm",
+      "regionId": "region_palm_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_palm_industry",
+      "featureType": "region",
+      "label": "棕榈群岛联邦产业区",
+      "polygon": [
+        [
+          783.3333333333334,
+          132
+        ],
+        [
+          814,
+          132
+        ],
+        [
+          814,
+          176.5
+        ],
+        [
+          783.3333333333334,
+          176.5
+        ],
+        [
+          783.3333333333334,
+          132
+        ]
+      ],
+      "countryId": "country_palm",
+      "regionId": "region_palm_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_new_palm",
+      "featureType": "city",
+      "label": "新棕榈",
+      "point": [
+        737.3333333333334,
+        154.25
+      ],
+      "countryId": "country_palm",
+      "regionId": "region_palm_capital",
+      "cityId": "city_new_palm",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_haiyao",
+      "featureType": "country",
+      "label": "海曜共和国",
+      "polygon": [
+        [
+          826,
+          132
+        ],
+        [
+          918,
+          132
+        ],
+        [
+          918,
+          176.5
+        ],
+        [
+          826,
+          176.5
+        ],
+        [
+          826,
+          132
+        ]
+      ],
+      "countryId": "country_haiyao",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_haiyao_capital",
+      "featureType": "region",
+      "label": "海曜共和国首府区",
+      "polygon": [
+        [
+          826,
+          132
+        ],
+        [
+          856.6666666666666,
+          132
+        ],
+        [
+          856.6666666666666,
+          176.5
+        ],
+        [
+          826,
+          176.5
+        ],
+        [
+          826,
+          132
+        ]
+      ],
+      "countryId": "country_haiyao",
+      "regionId": "region_haiyao_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_haiyao_east",
+      "featureType": "region",
+      "label": "海曜共和国东部区",
+      "polygon": [
+        [
+          856.6666666666666,
+          132
+        ],
+        [
+          887.3333333333333,
+          132
+        ],
+        [
+          887.3333333333333,
+          176.5
+        ],
+        [
+          856.6666666666666,
+          176.5
+        ],
+        [
+          856.6666666666666,
+          132
+        ]
+      ],
+      "countryId": "country_haiyao",
+      "regionId": "region_haiyao_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_haiyao_industry",
+      "featureType": "region",
+      "label": "海曜共和国产业区",
+      "polygon": [
+        [
+          887.3333333333334,
+          132
+        ],
+        [
+          918,
+          132
+        ],
+        [
+          918,
+          176.5
+        ],
+        [
+          887.3333333333334,
+          176.5
+        ],
+        [
+          887.3333333333334,
+          132
+        ]
+      ],
+      "countryId": "country_haiyao",
+      "regionId": "region_haiyao_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_haiyao_capital",
+      "featureType": "city",
+      "label": "海曜市",
+      "point": [
+        841.3333333333334,
+        154.25
+      ],
+      "countryId": "country_haiyao",
+      "regionId": "region_haiyao_capital",
+      "cityId": "city_haiyao_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_bluereef",
+      "featureType": "country",
+      "label": "蓝礁联邦",
+      "polygon": [
+        [
+          722,
+          188.5
+        ],
+        [
+          814,
+          188.5
+        ],
+        [
+          814,
+          233
+        ],
+        [
+          722,
+          233
+        ],
+        [
+          722,
+          188.5
+        ]
+      ],
+      "countryId": "country_bluereef",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_bluereef_capital",
+      "featureType": "region",
+      "label": "蓝礁联邦首府区",
+      "polygon": [
+        [
+          722,
+          188.5
+        ],
+        [
+          752.6666666666666,
+          188.5
+        ],
+        [
+          752.6666666666666,
+          233
+        ],
+        [
+          722,
+          233
+        ],
+        [
+          722,
+          188.5
+        ]
+      ],
+      "countryId": "country_bluereef",
+      "regionId": "region_bluereef_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_bluereef_east",
+      "featureType": "region",
+      "label": "蓝礁联邦东部区",
+      "polygon": [
+        [
+          752.6666666666666,
+          188.5
+        ],
+        [
+          783.3333333333333,
+          188.5
+        ],
+        [
+          783.3333333333333,
+          233
+        ],
+        [
+          752.6666666666666,
+          233
+        ],
+        [
+          752.6666666666666,
+          188.5
+        ]
+      ],
+      "countryId": "country_bluereef",
+      "regionId": "region_bluereef_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_bluereef_industry",
+      "featureType": "region",
+      "label": "蓝礁联邦产业区",
+      "polygon": [
+        [
+          783.3333333333334,
+          188.5
+        ],
+        [
+          814,
+          188.5
+        ],
+        [
+          814,
+          233
+        ],
+        [
+          783.3333333333334,
+          233
+        ],
+        [
+          783.3333333333334,
+          188.5
+        ]
+      ],
+      "countryId": "country_bluereef",
+      "regionId": "region_bluereef_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_bluereef_capital",
+      "featureType": "city",
+      "label": "蓝礁城",
+      "point": [
+        737.3333333333334,
+        210.75
+      ],
+      "countryId": "country_bluereef",
+      "regionId": "region_bluereef_capital",
+      "cityId": "city_bluereef_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_sailwind",
+      "featureType": "country",
+      "label": "风帆共和国",
+      "polygon": [
+        [
+          826,
+          188.5
+        ],
+        [
+          918,
+          188.5
+        ],
+        [
+          918,
+          233
+        ],
+        [
+          826,
+          233
+        ],
+        [
+          826,
+          188.5
+        ]
+      ],
+      "countryId": "country_sailwind",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_sailwind_capital",
+      "featureType": "region",
+      "label": "风帆共和国首府区",
+      "polygon": [
+        [
+          826,
+          188.5
+        ],
+        [
+          856.6666666666666,
+          188.5
+        ],
+        [
+          856.6666666666666,
+          233
+        ],
+        [
+          826,
+          233
+        ],
+        [
+          826,
+          188.5
+        ]
+      ],
+      "countryId": "country_sailwind",
+      "regionId": "region_sailwind_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_sailwind_east",
+      "featureType": "region",
+      "label": "风帆共和国东部区",
+      "polygon": [
+        [
+          856.6666666666666,
+          188.5
+        ],
+        [
+          887.3333333333333,
+          188.5
+        ],
+        [
+          887.3333333333333,
+          233
+        ],
+        [
+          856.6666666666666,
+          233
+        ],
+        [
+          856.6666666666666,
+          188.5
+        ]
+      ],
+      "countryId": "country_sailwind",
+      "regionId": "region_sailwind_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_sailwind_industry",
+      "featureType": "region",
+      "label": "风帆共和国产业区",
+      "polygon": [
+        [
+          887.3333333333334,
+          188.5
+        ],
+        [
+          918,
+          188.5
+        ],
+        [
+          918,
+          233
+        ],
+        [
+          887.3333333333334,
+          233
+        ],
+        [
+          887.3333333333334,
+          188.5
+        ]
+      ],
+      "countryId": "country_sailwind",
+      "regionId": "region_sailwind_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_sailwind_capital",
+      "featureType": "city",
+      "label": "风帆港",
+      "point": [
+        841.3333333333334,
+        210.75
+      ],
+      "countryId": "country_sailwind",
+      "regionId": "region_sailwind_capital",
+      "cityId": "city_sailwind_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "continent_dawn",
+      "featureType": "continent",
+      "label": "曙洲",
+      "polygon": [
+        [
+          70,
+          105
+        ],
+        [
+          310,
+          105
+        ],
+        [
+          310,
+          290
+        ],
+        [
+          70,
+          290
+        ],
+        [
+          70,
+          105
+        ]
+      ],
+      "countryId": null,
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_dawn",
+      "featureType": "country",
+      "label": "曙光联邦",
+      "polygon": [
+        [
+          82,
+          117
+        ],
+        [
+          184,
+          117
+        ],
+        [
+          184,
+          191.5
+        ],
+        [
+          82,
+          191.5
+        ],
+        [
+          82,
+          117
+        ]
+      ],
+      "countryId": "country_dawn",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_dawn_capital",
+      "featureType": "region",
+      "label": "曙光联邦首府区",
+      "polygon": [
+        [
+          82,
+          117
+        ],
+        [
+          116,
+          117
+        ],
+        [
+          116,
+          191.5
+        ],
+        [
+          82,
+          191.5
+        ],
+        [
+          82,
+          117
+        ]
+      ],
+      "countryId": "country_dawn",
+      "regionId": "region_dawn_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_dawn_east",
+      "featureType": "region",
+      "label": "曙光联邦东部区",
+      "polygon": [
+        [
+          116,
+          117
+        ],
+        [
+          150,
+          117
+        ],
+        [
+          150,
+          191.5
+        ],
+        [
+          116,
+          191.5
+        ],
+        [
+          116,
+          117
+        ]
+      ],
+      "countryId": "country_dawn",
+      "regionId": "region_dawn_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_dawn_industry",
+      "featureType": "region",
+      "label": "曙光联邦产业区",
+      "polygon": [
+        [
+          150,
+          117
+        ],
+        [
+          184,
+          117
+        ],
+        [
+          184,
+          191.5
+        ],
+        [
+          150,
+          191.5
+        ],
+        [
+          150,
+          117
+        ]
+      ],
+      "countryId": "country_dawn",
+      "regionId": "region_dawn_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_dawn_capital",
+      "featureType": "city",
+      "label": "曙光城",
+      "point": [
+        99,
+        154.25
+      ],
+      "countryId": "country_dawn",
+      "regionId": "region_dawn_capital",
+      "cityId": "city_dawn_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_kara",
+      "featureType": "country",
+      "label": "卡拉共和国",
+      "polygon": [
+        [
+          196,
+          117
+        ],
+        [
+          298,
+          117
+        ],
+        [
+          298,
+          191.5
+        ],
+        [
+          196,
+          191.5
+        ],
+        [
+          196,
+          117
+        ]
+      ],
+      "countryId": "country_kara",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_kara_capital",
+      "featureType": "region",
+      "label": "卡拉共和国首府区",
+      "polygon": [
+        [
+          196,
+          117
+        ],
+        [
+          230,
+          117
+        ],
+        [
+          230,
+          191.5
+        ],
+        [
+          196,
+          191.5
+        ],
+        [
+          196,
+          117
+        ]
+      ],
+      "countryId": "country_kara",
+      "regionId": "region_kara_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_kara_east",
+      "featureType": "region",
+      "label": "卡拉共和国东部区",
+      "polygon": [
+        [
+          230,
+          117
+        ],
+        [
+          264,
+          117
+        ],
+        [
+          264,
+          191.5
+        ],
+        [
+          230,
+          191.5
+        ],
+        [
+          230,
+          117
+        ]
+      ],
+      "countryId": "country_kara",
+      "regionId": "region_kara_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_kara_industry",
+      "featureType": "region",
+      "label": "卡拉共和国产业区",
+      "polygon": [
+        [
+          264,
+          117
+        ],
+        [
+          298,
+          117
+        ],
+        [
+          298,
+          191.5
+        ],
+        [
+          264,
+          191.5
+        ],
+        [
+          264,
+          117
+        ]
+      ],
+      "countryId": "country_kara",
+      "regionId": "region_kara_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_kara_capital",
+      "featureType": "city",
+      "label": "卡拉湾",
+      "point": [
+        213,
+        154.25
+      ],
+      "countryId": "country_kara",
+      "regionId": "region_kara_capital",
+      "cityId": "city_kara_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_seren",
+      "featureType": "country",
+      "label": "塞伦共和国",
+      "polygon": [
+        [
+          82,
+          203.5
+        ],
+        [
+          184,
+          203.5
+        ],
+        [
+          184,
+          278
+        ],
+        [
+          82,
+          278
+        ],
+        [
+          82,
+          203.5
+        ]
+      ],
+      "countryId": "country_seren",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_seren_capital",
+      "featureType": "region",
+      "label": "塞伦共和国首府区",
+      "polygon": [
+        [
+          82,
+          203.5
+        ],
+        [
+          116,
+          203.5
+        ],
+        [
+          116,
+          278
+        ],
+        [
+          82,
+          278
+        ],
+        [
+          82,
+          203.5
+        ]
+      ],
+      "countryId": "country_seren",
+      "regionId": "region_seren_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_seren_east",
+      "featureType": "region",
+      "label": "塞伦共和国东部区",
+      "polygon": [
+        [
+          116,
+          203.5
+        ],
+        [
+          150,
+          203.5
+        ],
+        [
+          150,
+          278
+        ],
+        [
+          116,
+          278
+        ],
+        [
+          116,
+          203.5
+        ]
+      ],
+      "countryId": "country_seren",
+      "regionId": "region_seren_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_seren_industry",
+      "featureType": "region",
+      "label": "塞伦共和国产业区",
+      "polygon": [
+        [
+          150,
+          203.5
+        ],
+        [
+          184,
+          203.5
+        ],
+        [
+          184,
+          278
+        ],
+        [
+          150,
+          278
+        ],
+        [
+          150,
+          203.5
+        ]
+      ],
+      "countryId": "country_seren",
+      "regionId": "region_seren_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_seren_capital",
+      "featureType": "city",
+      "label": "塞伦都",
+      "point": [
+        99,
+        240.75
+      ],
+      "countryId": "country_seren",
+      "regionId": "region_seren_capital",
+      "cityId": "city_seren_capital",
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "country_goldfield",
+      "featureType": "country",
+      "label": "金原联邦",
+      "polygon": [
+        [
+          196,
+          203.5
+        ],
+        [
+          298,
+          203.5
+        ],
+        [
+          298,
+          278
+        ],
+        [
+          196,
+          278
+        ],
+        [
+          196,
+          203.5
+        ]
+      ],
+      "countryId": "country_goldfield",
+      "regionId": null,
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_goldfield_capital",
+      "featureType": "region",
+      "label": "金原联邦首府区",
+      "polygon": [
+        [
+          196,
+          203.5
+        ],
+        [
+          230,
+          203.5
+        ],
+        [
+          230,
+          278
+        ],
+        [
+          196,
+          278
+        ],
+        [
+          196,
+          203.5
+        ]
+      ],
+      "countryId": "country_goldfield",
+      "regionId": "region_goldfield_capital",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_goldfield_east",
+      "featureType": "region",
+      "label": "金原联邦东部区",
+      "polygon": [
+        [
+          230,
+          203.5
+        ],
+        [
+          264,
+          203.5
+        ],
+        [
+          264,
+          278
+        ],
+        [
+          230,
+          278
+        ],
+        [
+          230,
+          203.5
+        ]
+      ],
+      "countryId": "country_goldfield",
+      "regionId": "region_goldfield_east",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "region_goldfield_industry",
+      "featureType": "region",
+      "label": "金原联邦产业区",
+      "polygon": [
+        [
+          264,
+          203.5
+        ],
+        [
+          298,
+          203.5
+        ],
+        [
+          298,
+          278
+        ],
+        [
+          264,
+          278
+        ],
+        [
+          264,
+          203.5
+        ]
+      ],
+      "countryId": "country_goldfield",
+      "regionId": "region_goldfield_industry",
+      "cityId": null,
+      "geometryStatus": "schematic"
+    },
+    {
+      "featureId": "city_goldfield_capital",
+      "featureType": "city",
+      "label": "金原城",
+      "point": [
+        213,
+        240.75
+      ],
+      "countryId": "country_goldfield",
+      "regionId": "region_goldfield_capital",
+      "cityId": "city_goldfield_capital",
+      "geometryStatus": "schematic"
+    }
+  ]
+}
