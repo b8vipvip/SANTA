@@ -1,0 +1,109 @@
+using System;
+
+namespace Santa.Client.World
+{
+    [Serializable]
+    public sealed class BirthplaceCatalogResponse { public BirthplaceOption[] items; }
+
+    [Serializable]
+    public sealed class BirthplaceOption
+    {
+        public string cityId;
+        public string cityName;
+        public string countryId;
+        public string countryName;
+        public string continentId;
+        public string currencyId;
+        public string currencyName;
+        public string currencyCode;
+        public string[] languages;
+        public string[] industries;
+        public string cityArchetype;
+        public float localCostIndex;
+        public float wageIndex;
+    }
+
+    [Serializable]
+    public sealed class CharacterCreateRequest
+    {
+        public string birthplaceCityId;
+        public int age;
+        public string backgroundId;
+        public string displayName;
+    }
+
+    [Serializable]
+    public sealed class CharacterEnvelope { public CharacterSnapshot character; public string mode; }
+
+    [Serializable]
+    public sealed class CharacterSnapshot
+    {
+        public string characterId;
+        public string displayName;
+        public int ageAtCreation;
+        public string birthplaceCityId;
+        public string birthplaceCountryId;
+        public string citizenshipCountryId;
+        public string currentCityId;
+        public string currentCountryId;
+        public string educationLevel;
+    }
+
+    [Serializable]
+    public sealed class CityBlockoutFile { public int schemaVersion; public string worldId; public CityBlockout[] blockouts; }
+
+    [Serializable]
+    public sealed class CityBlockout
+    {
+        public string cityId;
+        public string cityName;
+        public string countryId;
+        public string regionId;
+        public string mapProfileId;
+        public string coordinateSystem;
+        public string units;
+        public CityBounds boundsMeters;
+        public string status;
+        public CityRoadNode[] roadNodes;
+        public CityRoad[] roads;
+        public CityParcel[] parcels;
+        public CityPoi[] pois;
+    }
+
+    [Serializable]
+    public sealed class CityBounds { public int width; public int height; }
+
+    [Serializable]
+    public sealed class CityRoadNode { public string nodeId; public float[] position; public string junctionType; }
+
+    [Serializable]
+    public sealed class CityRoad
+    {
+        public string roadId;
+        public string name;
+        public string roadType;
+        public string fromNodeId;
+        public string toNodeId;
+        public float[] start;
+        public float[] end;
+        public float lengthMeters;
+        public float widthMeters;
+        public int lanes;
+        public int speedLimitKph;
+    }
+
+    [Serializable]
+    public sealed class CityParcel
+    {
+        public string parcelId;
+        public string districtId;
+        public string landUse;
+        public float[] center;
+        public float[] footprintMeters;
+        public string buildingType;
+        public int floors;
+    }
+
+    [Serializable]
+    public sealed class CityPoi { public string poiId; public string poiType; public string name; public float[] position; }
+}
