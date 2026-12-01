@@ -33,3 +33,13 @@ test("business license, startup capital and daily settlement use integer units",
  const settled=settleBusinessDay(created.business,{grossRevenueGcuMinor:5000,costOfGoodsGcuMinor:2000,payrollGcuMinor:500,operatingCostGcuMinor:1000,taxRateBps:1200});
  assert.equal(settled.settlement.operatingProfitGcuMinor,1500);assert.equal(settled.settlement.taxGcuMinor,180);assert.equal(settled.settlement.netProfitGcuMinor,1320);
 });
+
+test("world atlas and five city blockout layouts have valid references",async()=>{
+ const {getWorldMap,getAllCityBlockouts,validateMapAssets}=await import("../src/index.js");
+ const validation=validateMapAssets();assert.equal(validation.valid,true,validation.errors.join("; "));
+ const atlas=getWorldMap(),blockouts=getAllCityBlockouts();
+ assert.equal(atlas.features.filter(x=>x.featureType==="country").length,24);
+ assert.equal(atlas.features.filter(x=>x.featureType==="region").length,72);
+ assert.equal(blockouts.length,5);
+ assert.ok(blockouts.every(x=>x.parcels.length===16&&x.roads.length===10&&x.pois.length===8));
+});
