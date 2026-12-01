@@ -1,5 +1,5 @@
 const TYPES=Object.freeze({
- market_stall:{id:"market_stall",name:"社区零售摊位",licenseId:"license_micro_trade",licenseFeeGcu:15,capitalGcu:180,initialInventoryGcu:90,initialInventoryUnits:60,dailySalesLimitUnits:30,markupBps:16667},
+ market_stall:{id:"market_stall",name:"社区零售摊位",licenseId:"license_micro_trade",licenseFeeGcu:15,capitalGcu:160,initialInventoryGcu:80,initialInventoryUnits:60,dailySalesLimitUnits:30,markupBps:16667},
  cafe:{id:"cafe",name:"咖啡与简餐店",licenseId:"license_food_service",licenseFeeGcu:35,capitalGcu:850,initialInventoryGcu:260,initialInventoryUnits:120,dailySalesLimitUnits:60,markupBps:18500},
  repair_shop:{id:"repair_shop",name:"维修服务店",licenseId:"license_service_business",licenseFeeGcu:25,capitalGcu:520,initialInventoryGcu:110,initialInventoryUnits:20,dailySalesLimitUnits:8,markupBps:22000},
  software_studio:{id:"software_studio",name:"软件工作室",licenseId:"license_professional_business",licenseFeeGcu:20,capitalGcu:420,initialInventoryGcu:30,initialInventoryUnits:10,dailySalesLimitUnits:5,markupBps:30000},
@@ -11,8 +11,8 @@ export function estimateBusinessLaunch(character,cityId,businessTypeId,world){
  const type=TYPES[businessTypeId],city=world.cities.find(x=>x.id===cityId);if(!type||!city)throw new Error("unknown business type or city");
  const multiplier=city.localCostIndex/100,capitalGcu=Math.ceil(type.capitalGcu*multiplier),inventoryGcu=Math.ceil(type.initialInventoryGcu*multiplier),licenseFeeGcu=type.licenseFeeGcu,totalGcu=capitalGcu+inventoryGcu+licenseFeeGcu;
  const licenseAlreadyPaid=character.businessLicenses.some(x=>x.licenseId===type.licenseId&&x.status==="valid"&&x.countryId===city.countryId);
- const remainingGcu=capitalGcu+inventoryGcu,requiredLocalMinor=localMinor(remainingGcu,city.currencyId,world);
- return {businessTypeId,cityId,currencyId:city.currencyId,licenseFeeGcu,capitalGcu,initialInventoryGcu:inventoryGcu,initialInventoryUnits:type.initialInventoryUnits,totalGcu,remainingGcu,licenseAlreadyPaid,totalLocalMinor:localMinor(totalGcu,city.currencyId,world),remainingLocalMinor:requiredLocalMinor,ownerHasEnoughFunds:character.currentCityId===cityId&&character.wallet.currencyId===city.currencyId&&character.wallet.balanceMinor>=(requiredLocalMinor+(licenseAlreadyPaid?0:0))};
+ const remainingGcu=capitalGcu+inventoryGcu,requiredLocalMinor=localMinor(remainingGcu,city.currencyId,world),totalLocalMinor=localMinor(totalGcu,city.currencyId,world),fundsRequiredLocalMinor=licenseAlreadyPaid?requiredLocalMinor:totalLocalMinor;
+ return {businessTypeId,cityId,currencyId:city.currencyId,licenseFeeGcu,capitalGcu,initialInventoryGcu:inventoryGcu,initialInventoryUnits:type.initialInventoryUnits,totalGcu,remainingGcu,licenseAlreadyPaid,totalLocalMinor,remainingLocalMinor:requiredLocalMinor,fundsRequiredLocalMinor,ownerHasEnoughFunds:character.currentCityId===cityId&&character.wallet.currencyId===city.currencyId&&character.wallet.balanceMinor>=fundsRequiredLocalMinor};
 }
 export function obtainBusinessLicense(character,businessTypeId,world){
  const type=TYPES[businessTypeId];if(!type)throw new Error("unknown business type");

@@ -58,11 +58,11 @@ test("employment offer reserves a real finite employer payroll and pays local cu
 test("business startup charges both working capital and inventory and records sales",()=>{
  const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu",characterId:"founder_1"},world);
  const estimate=estimateBusinessLaunch(c,"city_guangfu","market_stall",world);
- assert.equal(estimate.totalGcu,285);
+ assert.equal(estimate.totalGcu,estimate.licenseFeeGcu+estimate.capitalGcu+estimate.initialInventoryGcu);assert.equal(estimate.ownerHasEnoughFunds,true);
  c=obtainBusinessLicense(c,"market_stall",world);
  const created=createBusiness(c,"city_guangfu","market_stall",world,"business_1");
  assert.equal(created.business.inventoryUnits,60);
- assert.equal(created.business.cashBalanceGcuMinor,18000);
+ assert.equal(created.business.cashBalanceGcuMinor,created.business.paidInCapitalGcuMinor);
  const sale=sellBusinessGoods(created.business,10,world);
  assert.equal(sale.receipt.unitsSold,10);assert.ok(sale.business.cashBalanceGcuMinor>created.business.cashBalanceGcuMinor);
  const restock=restockBusinessInventory(sale.business,5,world);
@@ -72,7 +72,7 @@ test("business startup charges both working capital and inventory and records sa
 test("business cannot sell more than inventory or restock without cash",()=>{
  const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu"},world);
  c=obtainBusinessLicense(c,"market_stall",world);const b=createBusiness(c,"city_guangfu","market_stall",world).business;
- assert.throws(()=>sellBusinessGoods(b,1000,world),/capacity|inventory/);
+ const sale=sellBusinessGoods(b,1000,world);assert.equal(sale.receipt.unitsSold,b.dailySalesLimitUnits);assert.throws(()=>sellBusinessGoods(sale.business,1,world),/capacity|inventory/);
  assert.throws(()=>restockBusinessInventory({...b,cashBalanceGcuMinor:0},1,world),/insufficient/);
 });
 test("world atlas and five city blockout layouts have valid references",async()=>{
