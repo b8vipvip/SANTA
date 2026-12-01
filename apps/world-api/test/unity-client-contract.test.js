@@ -8,6 +8,7 @@ const authController=read("client-unity/Assets/Scripts/World/AccountAuthControll
 const birthplaceController=read("client-unity/Assets/Scripts/World/BirthplaceSelectionController.cs");
 const dtos=read("client-unity/Assets/Scripts/World/WorldDtos.cs");
 const secureStore=read("client-unity/Assets/Plugins/Android/SantaSecureStorage.androidlib/src/main/java/com/santa/client/SecureTokenStore.java");
+const secureProvider=read("client-unity/Assets/Plugins/Android/SantaSecureStorage.androidlib/src/main/java/com/santa/client/SantaSecureStorageInitProvider.java");
 const secureManifest=read("client-unity/Assets/Plugins/Android/AndroidManifest.xml");
 
 test("Unity client exposes authenticated account lifecycle and protected character access",()=>{
@@ -29,6 +30,7 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(secureStore,/AndroidKeyStore/);
  assert.match(secureStore,/AES\/GCM\/NoPadding/);
  assert.match(secureStore,/GCMParameterSpec/);
+ assert.match(secureProvider,/SecureTokenStore\.initialize/);
  assert.match(secureManifest,/allowBackup="false"/);
  assert.doesNotMatch(apiClient,/PlayerPrefs/,"session tokens must not be stored in plaintext PlayerPrefs");
 });

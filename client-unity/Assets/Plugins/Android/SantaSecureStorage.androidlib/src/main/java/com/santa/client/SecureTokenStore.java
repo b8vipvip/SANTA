@@ -7,8 +7,6 @@ import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import android.util.Log;
 
-import com.unity3d.player.UnityPlayer;
-
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
@@ -26,11 +24,17 @@ public final class SecureTokenStore {
     private static final String TOKEN_KEY = "encrypted_session_token";
     private static final int GCM_IV_BYTES = 12;
     private static final int GCM_TAG_BITS = 128;
+    private static volatile Context applicationContext;
 
     private SecureTokenStore() { }
 
+    public static void initialize(Context context) {
+        if (context != null) applicationContext = context.getApplicationContext();
+    }
+
     private static SharedPreferences preferences() {
-        Context context = UnityPlayer.currentActivity.getApplicationContext();
+        Context context = applicationContext;
+        if (context == null) throw new IllegalStateException("Secure token storage provider is not initialized.");
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 

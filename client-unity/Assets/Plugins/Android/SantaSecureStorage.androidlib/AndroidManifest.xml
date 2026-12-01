@@ -1,3 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application />
+    <application>
+        <provider
+            android:name="com.santa.client.SantaSecureStorageInitProvider"
+            android:authorities="${applicationId}.santa.securestorage.init"
+            android:exported="false"
+            android:initOrder="100" />
+    </application>
 </manifest>
