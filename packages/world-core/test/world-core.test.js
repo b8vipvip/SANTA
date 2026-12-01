@@ -50,12 +50,16 @@ test("employment offer reserves a real finite employer payroll and pays local cu
  const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu"},world);
  c=enrollCourse(c,"course_food_safety",world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=completeCourse(c,"course_food_safety",world);
  c=attemptCertificateExam(c,"cert_food_safety",world,{food_1:"b",food_2:"a",food_3:"c",food_4:"b",food_5:"a"}).character;
+ const reserveBefore=world.employers.find(x=>x.id==="employer_food_group").payrollReserveGcuMinor;
  const hired=acceptJobOffer(c,"job_food_service",world),balanceBefore=hired.character.wallet.balanceMinor;
- const paid=settleEmploymentShift(hired.character,hired.contract.contractId,8,world);
+ assert.equal(world.jobOpenings.job_food_service,24);
+ assert.equal(hired.world.jobOpenings.job_food_service,23);
+ const paid=settleEmploymentShift(hired.character,hired.contract.contractId,8,hired.world);
  assert.ok(paid.character.wallet.balanceMinor>balanceBefore);
  assert.equal(paid.receipt.hoursWorked,8);
- assert.throws(()=>settleEmploymentShift(paid.character,hired.contract.contractId,5,world),/daily work limit/);
- assert.equal(world.jobOpenings.job_food_service,23);
+ assert.equal(paid.world.employers.find(x=>x.id==="employer_food_group").payrollReserveGcuMinor,reserveBefore-paid.receipt.payrollGcuMinor);
+ assert.equal(hired.world.employers.find(x=>x.id==="employer_food_group").payrollReserveGcuMinor,reserveBefore);
+ assert.throws(()=>settleEmploymentShift(paid.character,hired.contract.contractId,5,paid.world),/daily work limit/);
 });
 test("business startup charges both working capital and inventory and records sales",()=>{
  const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu",characterId:"founder_1"},world);
