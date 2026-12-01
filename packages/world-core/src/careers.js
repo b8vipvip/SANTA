@@ -147,25 +147,26 @@ export function evaluateJobApplication(character,jobId,world){
 export function acceptJobOffer(character,jobId,world){
  const evaluation=evaluateJobApplication(character,jobId,world);if(!evaluation.eligible)throw new Error("job application rejected: "+evaluation.reasons.join("; "));
  if((character.employmentContracts??[]).some(x=>x.status==="active"))throw new Error("character already has an active employment contract");
- const employer=world.employers?.find(x=>x.id===evaluation.employerId);if(!employer)throw new Error("employer payroll account is unavailable");
+ const nextWorld=structuredClone(world),employer=nextWorld.employers?.find(x=>x.id===evaluation.employerId);if(!employer)throw new Error("employer payroll account is unavailable");
  const job=JOBS.find(x=>x.id===jobId),updated=structuredClone(character);
  const contract={contractId:"employment_"+character.characterId+"_"+jobId,jobId,employerId:job.employerId,cityId:evaluation.cityId,currencyId:evaluation.currencyId,wageGcuMinorPerHour:Math.round(evaluation.wageGcuPerHour*100),status:"active",acceptedAtWorldTick:world.worldTick,paidWorldTick:world.worldTick,paidHoursAtTick:0};
  updated.employmentContracts??=[];updated.employmentContracts.push(contract);
- world.jobOpenings[jobId]=Math.max(0,(world.jobOpenings[jobId]??job.openings)-1);
- return {character:updated,contract:structuredClone(contract)};
+ nextWorld.jobOpenings[jobId]=Math.max(0,(nextWorld.jobOpenings[jobId]??job.openings)-1);
+ return {character:updated,contract:structuredClone(contract),world:nextWorld,worldEvent:{eventId:"employment_contract_accepted:"+contract.contractId,eventType:"employment_contract_accepted",payload:{characterId:character.characterId,contractId:contract.contractId,jobId,employerId:job.employerId,cityId:evaluation.cityId}}};
 }
 export function settleEmploymentShift(character,contractId,hours,world){
  if(!Number.isInteger(hours)||hours<1||hours>12)throw new RangeError("work shift must be between 1 and 12 whole hours");
- const updated=structuredClone(character),contract=updated.employmentContracts?.find(x=>x.contractId===contractId&&x.status==="active");
+ const updated=structuredClone(character),nextWorld=structuredClone(world),contract=updated.employmentContracts?.find(x=>x.contractId===contractId&&x.status==="active");
  if(!contract)throw new Error("active employment contract not found");
  if(contract.paidWorldTick!==world.worldTick){contract.paidWorldTick=world.worldTick;contract.paidHoursAtTick=0;}
  if(contract.paidHoursAtTick+hours>12)throw new RangeError("daily work limit is 12 hours per world tick");
- const employer=world.employers?.find(x=>x.id===contract.employerId);if(!employer)throw new Error("employer payroll account is unavailable");
+ const employer=nextWorld.employers?.find(x=>x.id===contract.employerId);if(!employer)throw new Error("employer payroll account is unavailable");
  const payrollGcuMinor=contract.wageGcuMinorPerHour*hours;
  if(employer.payrollReserveGcuMinor<payrollGcuMinor)throw new Error("employer payroll reserve is insufficient");
- const fx=world.fxRates.find(x=>x.currencyId===contract.currencyId);if(!fx)throw new Error("employment currency FX unavailable");
+ const fx=nextWorld.fxRates.find(x=>x.currencyId===contract.currencyId);if(!fx)throw new Error("employment currency FX unavailable");
  const paidLocalMinor=Math.round(payrollGcuMinor/fx.rateToGcu);
  employer.payrollReserveGcuMinor-=payrollGcuMinor;updated.wallet.balanceMinor+=paidLocalMinor;
  contract.paidHoursAtTick+=hours;contract.lastPaidAtWorldTick=world.worldTick;
- return {character:updated,receipt:{contractId,employerId:employer.id,hoursWorked:hours,payrollGcuMinor,paidLocalMinor,currencyId:contract.currencyId,worldTick:world.worldTick,remainingEmployerPayrollGcuMinor:employer.payrollReserveGcuMinor}};
+ const receipt={contractId,employerId:employer.id,hoursWorked:hours,payrollGcuMinor,paidLocalMinor,currencyId:contract.currencyId,worldTick:world.worldTick,remainingEmployerPayrollGcuMinor:employer.payrollReserveGcuMinor};
+ return {character:updated,receipt,world:nextWorld,worldEvent:{eventId:"employment_payroll:"+contractId+":"+world.worldTick+":"+contract.paidHoursAtTick,eventType:"employment_payroll_settled",payload:{characterId:character.characterId,contractId,employerId:employer.id,hoursWorked:hours,payrollGcuMinor,paidLocalMinor,currencyId:contract.currencyId}}};
 }

@@ -215,5 +215,13 @@ test("PostgreSQL repository includes business atomicity and fenced world tick le
  assert.match(schema,/fencing_token/);
  assert.match(repository.PostgresRepository.prototype.createBusinessAtomic.toString(),/wallet_ledger/);
  assert.match(repository.PostgresRepository.prototype.executeBusinessCommand.toString(),/business_ledger/);
- assert.match(repository.PostgresRepository.prototype.commitWorldTick.toString(),/fencing_token/);
+ assert.match(repository.PostgresRepository.prototype.executeCharacterWorldCommand.toString(),/world_snapshots/);
+ assert.match(repository.PostgresRepository.prototype.executeCharacterWorldCommand.toString(),/wallet_ledger/);
+ assert.match(repository.PostgresRepository.prototype.commitWorldTick.toString(),/expectedPreviousHash/);
+});
+test("world snapshot hashing is stable across JSONB key order and undefined fields",async()=>{
+ const {hashWorldSnapshot,canonicalJson}=await import("../src/serialization.js");
+ assert.equal(hashWorldSnapshot({b:2,a:1}),hashWorldSnapshot({a:1,b:2}));
+ assert.equal(hashWorldSnapshot({a:1,ignored:undefined}),hashWorldSnapshot({a:1}));
+ assert.equal(canonicalJson([undefined,1]),"[null,1]");
 });

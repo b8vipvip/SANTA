@@ -65,6 +65,38 @@ export class PostgresRepository{
   if(delta!==0){await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);await client.query("INSERT INTO wallet_ledger(transaction_id,account_id,character_id,currency_id,amount_minor,direction,reason,source_type,source_id,idempotency_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",[randomUUID(),accountId,characterId,next.wallet.currencyId,Math.abs(delta),delta>0?"credit":"debit",scope,scope,idempotencyKey,idempotencyKey]);}
   await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response:result});return {replayed:false,status,response:result};
  });}
+ async executeCharacterWorldCommand({accountId,characterId,worldId,idempotencyKey,scope,requestHash,status=200},mutate,hashSnapshot){
+  assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);
+  if(typeof hashSnapshot!=="function")throw fail("world snapshot hash function is required");
+  return this.transaction(async client=>{
+   const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;
+   const characterResult=await client.query("SELECT state FROM characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
+   if(!characterResult.rowCount)throw fail("character not found",404);
+   const worldResult=await client.query("SELECT world_tick,snapshot,snapshot_hash FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[worldId]);
+   if(!worldResult.rowCount)throw fail("world snapshot is not initialized",503);
+   const previous=characterResult.rows[0].state,previousWorld=worldResult.rows[0].snapshot;
+   if(Number(worldResult.rows[0].world_tick)!==Number(previousWorld.worldTick))throw fail("world snapshot tick is inconsistent",409);
+   const result=await mutate(structuredClone(previous),structuredClone(previousWorld));
+   const {world:nextWorld,worldEvent,...response}=result??{},next=response.character;
+   if(!next||next.characterId!==characterId||!nextWorld||nextWorld.worldId!==worldId||nextWorld.worldTick!==previousWorld.worldTick)throw fail("world command returned invalid state",500);
+   if(previous.wallet.currencyId!==next.wallet.currencyId||!Number.isSafeInteger(next.wallet.balanceMinor)||next.wallet.balanceMinor<0)throw fail("invalid world command wallet result",409);
+   await client.query("UPDATE characters SET age_at_creation=$3,birthplace_city_id=$4,birthplace_country_id=$5,current_city_id=$6,current_country_id=$7,state=$8::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,next.ageAtCreation,next.birthplaceCityId,next.birthplaceCountryId,next.currentCityId,next.currentCountryId,JSON.stringify(next)]);
+   const delta=next.wallet.balanceMinor-previous.wallet.balanceMinor;
+   if(delta!==0){
+    const wallet=await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);
+    if(wallet.rowCount!==1)throw fail("character wallet account is missing",409);
+    await client.query("INSERT INTO wallet_ledger(transaction_id,account_id,character_id,currency_id,amount_minor,direction,reason,source_type,source_id,idempotency_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",[randomUUID(),accountId,characterId,next.wallet.currencyId,Math.abs(delta),delta>0?"credit":"debit",scope,worldEvent?.eventType??"world_command",worldEvent?.eventId??scope,idempotencyKey]);
+   }
+   if(!worldEvent?.eventId||!worldEvent?.eventType)throw fail("world command must provide an auditable event",500);
+   const snapshotHash=hashSnapshot(nextWorld);
+   if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash))throw fail("world snapshot hash must be SHA-256 hex");
+   const updated=await client.query("UPDATE world_snapshots SET snapshot=$2::jsonb,snapshot_hash=$3,updated_at=NOW() WHERE world_id=$1 AND world_tick=$4 AND snapshot_hash=$5 RETURNING world_tick",[worldId,JSON.stringify(nextWorld),snapshotHash,previousWorld.worldTick,worldResult.rows[0].snapshot_hash]);
+   if(updated.rowCount!==1)throw fail("world snapshot compare-and-swap conflict",409);
+   await client.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,$4,$5::jsonb)",[worldId,worldEvent.eventId,previousWorld.worldTick,worldEvent.eventType,JSON.stringify(worldEvent.payload??{})]);
+   await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response});
+   return {replayed:false,status,response,world:nextWorld};
+  });
+ }
  async saveBusiness({accountId,business}){assertAccount(accountId);const r=await this.pool.query("INSERT INTO businesses(business_id,account_id,owner_character_id,city_id,country_id,currency_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(business_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state,version=businesses.version+1,updated_at=NOW() WHERE businesses.account_id=EXCLUDED.account_id RETURNING business_id,version",[business.businessId,accountId,business.ownerCharacterId,business.cityId,business.countryId,business.currencyId,business.status,JSON.stringify(business)]);if(!r.rowCount)throw fail("business ownership conflict",409);return r.rows[0];}
  async getBusiness(accountId,businessId){assertAccount(accountId);const r=await this.pool.query("SELECT state FROM businesses WHERE account_id=$1 AND business_id=$2",[accountId,businessId]);return r.rows[0]?.state??null;}
  async listBusinesses(accountId,characterId){assertAccount(accountId);const r=await this.pool.query("SELECT state FROM businesses WHERE account_id=$1 AND ($2::text IS NULL OR owner_character_id=$2) ORDER BY created_at",[accountId,characterId??null]);return r.rows.map(x=>x.state);}
@@ -83,20 +115,20 @@ export class PostgresRepository{
   const r=await this.pool.query("UPDATE world_leases SET lease_until=NOW() WHERE world_id=$1 AND owner_id=$2 AND fencing_token=$3",[worldId,ownerId,fencingToken]);
   return r.rowCount===1;
  }
- async commitWorldTick({snapshot,snapshotHash,ownerId,fencingToken,expectedPreviousTick,events=[]}){
+ async commitWorldTick({snapshot,snapshotHash,ownerId,fencingToken,expectedPreviousTick,expectedPreviousHash,events=[]}){
   if(!snapshot?.worldId||!Number.isInteger(expectedPreviousTick)||snapshot.worldTick!==expectedPreviousTick+1)throw fail("world tick must advance exactly one step");
-  if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash))throw fail("snapshot hash must be SHA-256 hex");
+  if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash)||typeof expectedPreviousHash!=="string"||!/^[0-9a-f]{64}$/i.test(expectedPreviousHash))throw fail("snapshot hashes must be SHA-256 hex");
   return this.transaction(async client=>{
    const lease=await client.query("SELECT owner_id,fencing_token FROM world_leases WHERE world_id=$1 AND lease_until>NOW() FOR UPDATE",[snapshot.worldId]);
    if(!lease.rowCount||lease.rows[0].owner_id!==ownerId||Number(lease.rows[0].fencing_token)!==Number(fencingToken))throw fail("world simulation lease is missing or stale",409);
-   const current=await client.query("SELECT world_tick FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[snapshot.worldId]);
-   const currentTick=current.rowCount?Number(current.rows[0].world_tick):0;
-   if(currentTick!==expectedPreviousTick)throw fail("world snapshot compare-and-swap conflict",409);
+   const current=await client.query("SELECT world_tick,snapshot_hash FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[snapshot.worldId]);
+   const currentTick=current.rowCount?Number(current.rows[0].world_tick):0,currentHash=current.rowCount?current.rows[0].snapshot_hash:null;
+   if(currentTick!==expectedPreviousTick||currentHash!==expectedPreviousHash)throw fail("world snapshot compare-and-swap conflict",409);
    for(const event of events){
     if(event.worldId!==snapshot.worldId||event.worldTick!==snapshot.worldTick||!event.eventId||!event.eventType)throw fail("world event does not match committed tick");
     await client.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(world_id,event_id) DO NOTHING",[event.worldId,event.eventId,event.worldTick,event.eventType,JSON.stringify(event)]);
    }
-   if(current.rowCount)await client.query("UPDATE world_snapshots SET world_version=$2,world_tick=$3,world_time=$4,snapshot=$5::jsonb,snapshot_hash=$6,updated_at=NOW() WHERE world_id=$1 AND world_tick=$7",[snapshot.worldId,snapshot.worldVersion,snapshot.worldTick,snapshot.worldTime,JSON.stringify(snapshot),snapshotHash,expectedPreviousTick]);
+   if(current.rowCount){const updated=await client.query("UPDATE world_snapshots SET world_version=$2,world_tick=$3,world_time=$4,snapshot=$5::jsonb,snapshot_hash=$6,updated_at=NOW() WHERE world_id=$1 AND world_tick=$7 AND snapshot_hash=$8",[snapshot.worldId,snapshot.worldVersion,snapshot.worldTick,snapshot.worldTime,JSON.stringify(snapshot),snapshotHash,expectedPreviousTick,expectedPreviousHash]);if(updated.rowCount!==1)throw fail("world snapshot compare-and-swap conflict",409);}
    else await client.query("INSERT INTO world_snapshots(world_id,world_version,world_tick,world_time,snapshot,snapshot_hash) VALUES($1,$2,$3,$4,$5::jsonb,$6)",[snapshot.worldId,snapshot.worldVersion,snapshot.worldTick,snapshot.worldTime,JSON.stringify(snapshot),snapshotHash]);
    return {worldId:snapshot.worldId,worldTick:snapshot.worldTick,eventsCommitted:events.length,fencingToken};
   });

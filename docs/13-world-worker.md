@@ -28,10 +28,10 @@ DATABASE_URL=postgres://santa:password@127.0.0.1:5432/santa npm run start:world-
 4. 使用确定性世界规则计算恰好下一个 tick。
 5. 构造确定性 event_id（例如 `world_tick:42`）和本 tick 新增的领域事件。
 6. 续期租约。
-7. 在一个数据库事务内验证 owner/fencing token、验证 expected previous tick、写入事件并提交快照。
+7. 在一个数据库事务内验证 owner/fencing token、验证 expected previous tick 和 expected previous snapshot hash、写入事件并提交快照。
 8. 释放租约。若进程崩溃，租约过期后新实例可恢复最后一个已提交快照。
 
-事件与快照在同一事务提交：不会出现快照已推进但事件日志未写入，或事件重复提交后快照未推进的半提交状态。
+事件与快照在同一事务提交：不会出现快照已推进但事件日志未写入，或事件重复提交后快照未推进的半提交状态。角色就业/工资命令也会在同一 world_tick 内更新快照哈希；Worker 以旧哈希提交时会收到 CAS 冲突并在下一轮重新读取，不会覆盖工资或招聘名额变更。
 
 ## 4. API 读模型
 

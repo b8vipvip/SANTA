@@ -49,6 +49,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 - 角色创建、查询、课程学习、证书考试、工作合同和企业操作均要求认证并按 account_id 隔离。
 - 角色/企业经济命令要求 Idempotency-Key 和请求 SHA-256；重复相同请求重放原响应，不同请求复用同 key 返回冲突。
 - 企业创建将角色钱包扣款、企业状态、企业账本和幂等记录放在同一个数据库事务。
+- 雇佣合同接受与工资结算通过角色 + world snapshot 联合事务提交：招聘名额、雇主 payroll reserve、角色钱包、wallet ledger、世界事件和幂等响应一起提交；worker 使用前一快照哈希 CAS，不能覆盖同一 world_tick 内的玩家经济变更。
 - API 启动时恢复最新 world snapshot，并在持久化模式下定期刷新世界读模型；未配置 PostgreSQL 时只允许 loopback 内存模式。
 
 `apps/world-worker/src/worker.js` 已实现：
@@ -62,7 +63,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 ## 5. 尚待完成
 
 - 将课程 enrollment、证书 credential、employment contract 与钱包流水从 JSONB 状态进一步投影到规范化表，并实现一致性审计/重建。
-- 将雇主 payroll、企业会计和个人钱包完整接入复式账本；当前企业经营流水与钱包账本尚未完全构成统一总账。
+- 将企业会计和个人钱包完整接入复式账本；雇主工资储备已纳入世界快照与不可变世界事件，但仍需独立规范化 payroll 子账和月结对账。
 - 完成密码重置、邮箱验证、设备/会话管理、分布式登录限流和更细粒度风控。
 - 配置 PostgreSQL 备份、PITR、恢复演练、迁移回滚、监控和密钥轮换。
 - Redis 高可用、任务队列、实时多人状态同步和跨区域一致性。

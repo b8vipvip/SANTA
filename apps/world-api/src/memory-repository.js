@@ -64,6 +64,19 @@ export class MemoryGameRepository{
   this.storeReplay(accountId,idempotencyKey,scope,requestHash,status,result);
   return {replayed:false,status,response:structuredClone(result)};
  }
+ async executeCharacterWorldCommand({accountId,characterId,idempotencyKey,scope,requestHash,status=200},mutate,hashSnapshot,fallbackWorld){
+  validateKey(idempotencyKey,scope,requestHash);
+  const prior=this.getReplay(accountId,idempotencyKey,scope,requestHash);if(prior)return prior;
+  const record=this.characters.get(accountId+":"+characterId);if(!record)throw fail("character not found",404);
+  if(!fallbackWorld||typeof hashSnapshot!=="function")throw fail("world state is unavailable",503);
+  const result=await mutate(structuredClone(record.character),structuredClone(fallbackWorld));
+  const {world:nextWorld,worldEvent,...response}=result??{},next=response.character;
+  if(!next||next.characterId!==characterId||!nextWorld||nextWorld.worldId!==fallbackWorld.worldId||nextWorld.worldTick!==fallbackWorld.worldTick)throw fail("world command returned invalid state",500);
+  if(next.wallet.currencyId!==record.character.wallet.currencyId||!Number.isSafeInteger(next.wallet.balanceMinor)||next.wallet.balanceMinor<0)throw fail("invalid world command wallet result",409);
+  record.character=structuredClone(next);
+  this.storeReplay(accountId,idempotencyKey,scope,requestHash,status,response);
+  return {replayed:false,status,response:structuredClone(response),world:structuredClone(nextWorld)};
+ }
  async listBusinesses(accountId,characterId){
   return [...this.businesses.values()].filter(x=>x.accountId===accountId&&(!characterId||x.business.ownerCharacterId===characterId)).map(x=>structuredClone(x.business));
  }

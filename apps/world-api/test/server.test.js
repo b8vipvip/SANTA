@@ -78,3 +78,34 @@ test("business license, startup capital, inventory and sales are account-scoped"
   assert.equal((await call(base,"/v1/businesses/business_test_market",{token:other.session.token})).status,404);
  });
 });
+
+test("employment contract acceptance and payroll update shared world state atomically",async()=>{
+ await withServer(async base=>{
+  const account=await register(base,"employment-owner@example.test"),token=account.session.token;
+  const created=await call(base,"/v1/characters",{method:"POST",token,key:"employment-char-0001",body:characterBody("Worker")});
+  assert.equal(created.status,201,JSON.stringify(created.data));
+  const characterId=created.data.character.characterId;
+  const enroll=await call(base,"/v1/characters/"+characterId+"/courses/enroll",{method:"POST",token,key:"employment-enroll-001",body:{courseId:"course_food_safety"}});
+  assert.equal(enroll.status,200,JSON.stringify(enroll.data));
+  for(let i=1;i<=2;i++){
+   const study=await call(base,"/v1/characters/"+characterId+"/courses/study",{method:"POST",token,key:"employment-study-00"+i,body:{courseId:"course_food_safety",hours:4}});
+   assert.equal(study.status,200,JSON.stringify(study.data));
+  }
+  const complete=await call(base,"/v1/characters/"+characterId+"/courses/complete",{method:"POST",token,key:"employment-complete-01",body:{courseId:"course_food_safety"}});
+  assert.equal(complete.status,200,JSON.stringify(complete.data));
+  const exam=await call(base,"/v1/characters/"+characterId+"/certificates/cert_food_safety/exam",{method:"POST",token,key:"employment-exam-001",body:{answers:{food_1:"b",food_2:"a",food_3:"c",food_4:"b",food_5:"a"}}});
+  assert.equal(exam.status,200,JSON.stringify(exam.data));assert.equal(exam.data.passed,true);
+  const hired=await call(base,"/v1/characters/"+characterId+"/jobs/job_food_service/accept",{method:"POST",token,key:"employment-accept-01",body:{}});
+  assert.equal(hired.status,201,JSON.stringify(hired.data));
+  const contractId=hired.data.contract.contractId;
+  const application=await call(base,"/v1/characters/"+characterId+"/jobs/job_food_service/apply",{method:"POST",token,body:{}});
+  assert.equal(application.status,200);assert.equal(application.data.openings,23);
+  const shift=await call(base,"/v1/characters/"+characterId+"/employment/"+contractId+"/settle",{method:"POST",token,key:"employment-payroll-001",body:{hours:8}});
+  assert.equal(shift.status,200,JSON.stringify(shift.data));
+  const replay=await call(base,"/v1/characters/"+characterId+"/employment/"+contractId+"/settle",{method:"POST",token,key:"employment-payroll-001",body:{hours:8}});
+  assert.deepEqual(replay.data,shift.data);
+  const nextShift=await call(base,"/v1/characters/"+characterId+"/employment/"+contractId+"/settle",{method:"POST",token,key:"employment-payroll-002",body:{hours:4}});
+  assert.equal(nextShift.status,200,JSON.stringify(nextShift.data));
+  assert.ok(nextShift.data.receipt.remainingEmployerPayrollGcuMinor<shift.data.receipt.remainingEmployerPayrollGcuMinor);
+ });
+});

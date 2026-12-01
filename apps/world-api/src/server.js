@@ -2,7 +2,7 @@ import {createServer} from "node:http";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
-import {getWorldSeed,getBirthplaceCatalog,initializeWorld,getGlobalMarketSnapshot,calculateCityEconomicImpact,createCharacter,listJobsForCity,evaluateJobApplication,listBusinessTypes,estimateBusinessLaunch,getWorldMap,getCityBlockout,listCourses,getCertificateExamQuestions,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,acceptJobOffer,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory} from "../../../packages/world-core/src/index.js";
+import {getWorldSeed,getBirthplaceCatalog,initializeWorld,hashWorldSnapshot,getGlobalMarketSnapshot,calculateCityEconomicImpact,createCharacter,listJobsForCity,evaluateJobApplication,listBusinessTypes,estimateBusinessLaunch,getWorldMap,getCityBlockout,listCourses,getCertificateExamQuestions,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,acceptJobOffer,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory} from "../../../packages/world-core/src/index.js";
 import {MemoryGameRepository} from "./memory-repository.js";
 import {hashPassword,verifyPassword,hashSessionToken,createSessionToken,sessionExpiry,validateEmail} from "./auth.js";
 const MAX_BODY=1024*1024;
@@ -59,6 +59,11 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
  }
  async function mutateCharacter(req,res,principal,characterId,scope,body,operation,status=200){
   const result=await repository.executeCharacterCommand({accountId:principal.accountId,characterId,idempotencyKey:idempotencyKey(req),scope,requestHash:fingerprint(body),status},operation);
+  return send(res,result.status,result.response);
+ }
+ async function mutateCharacterWorld(req,res,principal,characterId,scope,body,operation,status=200){
+  const result=await repository.executeCharacterWorldCommand({accountId:principal.accountId,characterId,worldId:world.worldId,idempotencyKey:idempotencyKey(req),scope,requestHash:fingerprint(body),status},operation,hashWorldSnapshot,world);
+  if(result.world){world=result.world;lastWorldRefreshAt=Date.now();worldSnapshotPersisted=Boolean(repository.isPersistent);}
   return send(res,result.status,result.response);
  }
  return createServer(async(req,res)=>{
@@ -150,8 +155,8 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
     if(action==="courses/complete")return await mutateCharacter(req,res,principal,characterId,characterId+":course:complete",body,c=>({character:completeCourse(c,body.courseId,world)}));
     if((m=action.match(/^certificates\/([^/]+)\/exam$/)))return await mutateCharacter(req,res,principal,characterId,characterId+":exam:"+m[1],body,c=>attemptCertificateExam(c,m[1],world,body.answers));
     if((m=action.match(/^jobs\/([^/]+)\/apply$/)))return send(res,200,evaluateJobApplication(character,m[1],world));
-    if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return await mutateCharacter(req,res,principal,characterId,characterId+":job:accept:"+m[1],body,c=>acceptJobOffer(c,m[1],world),201);
-    if((m=action.match(/^employment\/([^/]+)\/settle$/)))return await mutateCharacter(req,res,principal,characterId,characterId+":employment:settle:"+m[1],body,c=>settleEmploymentShift(c,m[1],body.hours,world));
+    if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return await mutateCharacterWorld(req,res,principal,characterId,characterId+":job:accept:"+m[1],body,(c,w)=>acceptJobOffer(c,m[1],w),201);
+    if((m=action.match(/^employment\/([^/]+)\/settle$/)))return await mutateCharacterWorld(req,res,principal,characterId,characterId+":employment:settle:"+m[1],body,(c,w)=>settleEmploymentShift(c,m[1],body.hours,w));
     if(action==="businesses/license")return await mutateCharacter(req,res,principal,characterId,characterId+":business:license",body,c=>({character:obtainBusinessLicense(c,body.businessTypeId,world)}));
     if(action==="businesses"){
      const result=await repository.createBusinessAtomic({accountId:principal.accountId,characterId,idempotencyKey:idempotencyKey(req),scope:characterId+":business:create",requestHash:fingerprint(body),status:201},c=>createBusiness(c,body.cityId,body.businessTypeId,world,body.businessId));

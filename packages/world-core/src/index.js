@@ -4,3 +4,4 @@ export {ADULT_MIN_AGE,ADULT_MAX_AGE,BACKGROUNDS,createCharacter} from "./charact
 export {COURSES,CERTIFICATES,EMPLOYERS,JOBS,listCourses,listJobsForCity,getCertificateExamQuestions,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,evaluateJobApplication,acceptJobOffer,settleEmploymentShift} from "./careers.js";
 export {listBusinessTypes,estimateBusinessLaunch,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory,settleBusinessDay} from "./business.js";
 export {getWorldMap,getCityBlockout,getAllCityBlockouts,validateMapAssets} from "./maps.js";
+export {canonicalJson,hashWorldSnapshot} from "./serialization.js";
