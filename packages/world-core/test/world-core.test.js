@@ -152,3 +152,11 @@ test("Unity Android project bundles the canonical five-city assets",()=>{
  assert.equal(bundled.blockouts.length,5);
  assert.match(androidManifest,/usesCleartextTraffic="true"/);
 });
+
+test("Unity Android build profile pins API 36, IL2CPP and ARM64",()=>{
+ const profile=readFileSync(new URL("../../../client-unity/Assets/Editor/AndroidBuildProfile.cs",import.meta.url),"utf8");
+ assert.match(profile,/AndroidApiLevel36/);
+ assert.match(profile,/ScriptingImplementation\.IL2CPP/);
+ assert.match(profile,/AndroidArchitecture\.ARM64/);
+ assert.match(profile,/buildAppBundle\s*=\s*true/);
+});

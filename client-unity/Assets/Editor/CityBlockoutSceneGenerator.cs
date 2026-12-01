@@ -1,4 +1,6 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
+using Santa.Client.Bootstrap;
 using Santa.Client.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -24,6 +26,7 @@ namespace Santa.Client.Editor
             if (!AssetDatabase.IsValidFolder("Assets/Scenes")) AssetDatabase.CreateFolder("Assets", "Scenes");
             if (!AssetDatabase.IsValidFolder("Assets/Scenes/CityBlockouts")) AssetDatabase.CreateFolder("Assets/Scenes", "CityBlockouts");
 
+            var buildScenes = new List<EditorBuildSettingsScene>();
             foreach (var city in file.blockouts)
             {
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -34,14 +37,18 @@ namespace Santa.Client.Editor
                     camera.transform.rotation = Quaternion.Euler(55f, 0f, 0f);
                     camera.fieldOfView = 60f;
                 }
-                var builderObject = new GameObject("CityBlockoutBuilder");
+                var builderObject = new GameObject("SANTA_RuntimeBootstrap");
+                builderObject.AddComponent<SantaAndroidBootstrap>();
                 var builder = builderObject.AddComponent<CityBlockoutSceneBuilder>();
                 var serialized = new SerializedObject(builder);
                 serialized.FindProperty("cityId").stringValue = city.cityId;
                 serialized.FindProperty("cityBlockouts").objectReferenceValue = data;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
-                EditorSceneManager.SaveScene(scene, "Assets/Scenes/CityBlockouts/" + city.cityId + ".unity");
+                var scenePath = "Assets/Scenes/CityBlockouts/" + city.cityId + ".unity";
+                EditorSceneManager.SaveScene(scene, scenePath);
+                buildScenes.Add(new EditorBuildSettingsScene(scenePath, true));
             }
+            EditorBuildSettings.scenes = buildScenes.ToArray();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("Generated five city greybox scenes. Open one and press Play.");

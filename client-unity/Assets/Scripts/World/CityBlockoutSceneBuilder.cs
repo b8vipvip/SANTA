@@ -110,7 +110,11 @@ namespace Santa.Client.World
             go.name = objectName;
             go.transform.SetParent(parent, false);
             var collider = go.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
+            if (collider != null)
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(collider);
+                else UnityEngine.Object.DestroyImmediate(collider);
+            }
             var renderer = go.GetComponent<Renderer>();
             if (renderer != null) renderer.sharedMaterial = material;
             return go;
@@ -125,8 +129,8 @@ namespace Santa.Client.World
         private static void DestroyMaterial(Material material)
         {
             if (material == null) return;
-            if (Application.isPlaying) Destroy(material);
-            else DestroyImmediate(material);
+            if (Application.isPlaying) UnityEngine.Object.Destroy(material);
+            else UnityEngine.Object.DestroyImmediate(material);
         }
     }
 }
