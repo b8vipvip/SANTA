@@ -149,6 +149,10 @@ test("character presence is bounded, speed-checked, session-leased and expires o
   assert.equal(stale.status,200);assert.equal(stale.data.stale,true);
   const moved=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x:x+1,z,heading:0,sequence:2}});
   assert.equal(moved.status,200,JSON.stringify(moved.data));assert.equal(moved.data.accepted,true);
+  const secondSession=await call(base,"/v1/auth/login",{method:"POST",body:{email:"presence-owner@example.test",password:"a-very-long-test-password-2026"}});
+  assert.equal(secondSession.status,200);
+  const sessionConflict=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:secondSession.data.session.token,body:{cityId,x:x+2,z,heading:0,sequence:1}});
+  assert.equal(sessionConflict.status,409,"a second device cannot silently take over a live character lease");
   const teleport=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x:x+100,z,heading:0,sequence:3}});
   assert.equal(teleport.status,409);
   const outside=await call(base,"/v1/characters/"+characterId+"/presence",{method:"POST",token:owner.session.token,body:{cityId,x:blockout.data.boundsMeters.width+1,z,heading:0,sequence:4}});

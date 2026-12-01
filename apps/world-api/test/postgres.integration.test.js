@@ -41,6 +41,22 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
   const created=await repository.createCharacter({accountId,character,idempotencyKey:"character-create-"+suffix.slice(0,12),scope:"integration:character:create",requestHash:requestHash({characterId}),status:201});
   assert.equal(created.response.character.characterId,characterId);
   assert.equal(await repository.getCharacter(other.account_id,characterId),null,"another account must not read this character");
+  const firstPresence=await repository.updateCharacterPresence({
+   accountId,sessionId:rotated.session_id,worldId,characterId,cityId:character.currentCityId,x:10,z:20,heading:0,sequence:1
+  });
+  assert.equal(firstPresence.accepted,true);
+  assert.equal((await repository.listCityPresence({worldId,cityId:character.currentCityId})).items.length,1);
+  const presenceRotated=await repository.rotateSession({
+   sessionId:rotated.session_id,accountId,tokenHash:sha("presence-rotated-"+suffix),expiresAt
+  });
+  assert.ok(presenceRotated,"session refresh must retain the active presence lease");
+  const secondPresence=await repository.updateCharacterPresence({
+   accountId,sessionId:presenceRotated.session_id,worldId,characterId,cityId:character.currentCityId,x:11,z:20,heading:0,sequence:2
+  });
+  assert.equal(secondPresence.accepted,true);
+  assert.equal((await repository.listCityPresence({worldId,cityId:character.currentCityId})).items.length,1);
+  await repository.revokeSession(presenceRotated.session_id,accountId);
+  assert.equal((await repository.listCityPresence({worldId,cityId:character.currentCityId})).items.length,0);
 
   const currentCountry=world.cities.find(city=>city.id==="city_guangfu").countryId;
   const enrollment={enrollmentId:"enroll_"+characterId+"_food",courseId:"course_food_safety",status:"completed",completedHours:8,enrolledAtWorldTick:0,completedAtWorldTick:0,studyWorldTick:0,studyHoursAtTick:8};
