@@ -1,0 +1,104 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHash,randomUUID} from "node:crypto";
+import {PostgresRepository} from "../../../storage/postgres/repository.js";
+import {createCharacter,getWorldSeed,initializeWorld,acceptJobOffer,settleEmploymentShift,hashWorldSnapshot,advanceWorldTick} from "../../../packages/world-core/src/index.js";
+import {advanceOneWorldTick} from "../../world-worker/src/worker.js";
+
+const sha=value=>createHash("sha256").update(value).digest("hex");
+const requestHash=value=>sha(JSON.stringify(value));
+
+test("PostgreSQL persists accounts, sessions, career projections, payroll and recoverable world ticks",{
+ skip:process.env.SANTA_RUN_POSTGRES_INTEGRATION!=="1"
+},async()=>{
+ const repository=await PostgresRepository.connect({connectionString:process.env.DATABASE_URL});
+ const suffix=randomUUID().replace(/-/g,""),accountId=randomUUID(),otherAccountId=randomUUID();
+ const worldId="integration-world-"+suffix;
+ try{
+  await repository.migrate();
+  await repository.migrate();
+  const account=await repository.createAccount({accountId,email:"integration-"+suffix+"@example.test",passwordHash:"scrypt$integration-test-password-hash"});
+  const other=await repository.createAccount({accountId:otherAccountId,email:"other-"+suffix+"@example.test",passwordHash:"scrypt$integration-test-password-hash"});
+  const expiresAt=new Date(Date.now()+60*60*1000).toISOString();
+  const oldTokenHash=sha("old-token-"+suffix),takenTokenHash=sha("taken-token-"+suffix),newTokenHash=sha("new-token-"+suffix);
+  const oldSession=await repository.createSession({accountId,tokenHash:oldTokenHash,expiresAt});
+  await repository.createSession({accountId,tokenHash:takenTokenHash,expiresAt});
+  await assert.rejects(()=>repository.rotateSession({sessionId:oldSession.session_id,accountId,tokenHash:takenTokenHash,expiresAt}),error=>error.code==="23505");
+  assert.ok(await repository.findActiveSession(oldTokenHash),"failed refresh rotation must leave the old token active");
+  const rotated=await repository.rotateSession({sessionId:oldSession.session_id,accountId,tokenHash:newTokenHash,expiresAt});
+  assert.ok(rotated);
+  assert.equal(await repository.findActiveSession(oldTokenHash),null);
+  assert.ok(await repository.findActiveSession(newTokenHash));
+
+  let world=initializeWorld(getWorldSeed());world.worldId=worldId;
+  const leaseOwner="seed-"+suffix,lease=await repository.acquireWorldLease(worldId,leaseOwner,30);
+  const initialHash=hashWorldSnapshot(world);
+  await repository.initializeWorldSnapshot({snapshot:world,snapshotHash:initialHash,ownerId:leaseOwner,fencingToken:Number(lease.fencing_token)});
+  await repository.releaseWorldLease(worldId,leaseOwner,Number(lease.fencing_token));
+
+  const characterId="it_"+suffix.slice(0,20);
+  const character=createCharacter({characterId,birthplaceCityId:"city_guangfu",age:18,backgroundId:"secondary_graduate"},world);
+  const created=await repository.createCharacter({accountId,character,idempotencyKey:"character-create-"+suffix.slice(0,12),scope:"integration:character:create",requestHash:requestHash({characterId}),status:201});
+  assert.equal(created.response.character.characterId,characterId);
+  assert.equal(await repository.getCharacter(other.account_id,characterId),null,"another account must not read this character");
+
+  const currentCountry=world.cities.find(city=>city.id==="city_guangfu").countryId;
+  const enrollment={enrollmentId:"enroll_"+characterId+"_food",courseId:"course_food_safety",status:"completed",completedHours:8,enrolledAtWorldTick:0,completedAtWorldTick:0,studyWorldTick:0,studyHoursAtTick:8};
+  const credential={credentialId:"credential_"+characterId+"_food",certificateId:"cert_food_safety",name:"食品安全操作证",issuerId:"authority_"+currentCountry,issuedAtWorldTick:0,examScore:100,recognizedCountryIds:"all",status:"valid"};
+  const profileBody={characterId,educationLevel:"bachelor",courseId:enrollment.courseId,certificateId:credential.certificateId};
+  await repository.executeCharacterCommand({
+   accountId,characterId,idempotencyKey:"profile-projection-"+suffix.slice(0,12),scope:"integration:profile",requestHash:requestHash(profileBody)
+  },previous=>({character:{
+   ...previous,educationLevel:"bachelor",
+   skills:{...previous.skills,food_safety:{level:100,xp:0},customer_service:{level:100,xp:0}},
+   workAuthorizationCountryIds:[...new Set([...(previous.workAuthorizationCountryIds??[]),currentCountry])],
+   courseEnrollments:[...(previous.courseEnrollments??[]),enrollment],
+   certificates:[...(previous.certificates??[]),credential]
+  }}));
+  const courseRows=await repository.pool.query("SELECT status,completed_hours FROM course_enrollments WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  const credentialRows=await repository.pool.query("SELECT status FROM certificate_credentials WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  assert.equal(courseRows.rowCount,1);assert.equal(courseRows.rows[0].status,"completed");
+  assert.equal(Number(courseRows.rows[0].completed_hours),8);assert.equal(credentialRows.rowCount,1);
+
+  const hireBody={jobId:"job_food_service"};
+  const hired=await repository.executeCharacterWorldCommand({
+   accountId,characterId,worldId,idempotencyKey:"hire-"+suffix.slice(0,12),scope:"integration:job:accept",requestHash:requestHash(hireBody),status:201
+  },(c,w)=>acceptJobOffer(c,hireBody.jobId,w),hashWorldSnapshot);
+  const contractId=hired.response.contract.contractId;
+  assert.equal(hired.world.jobOpenings.job_food_service,23);
+  const contractRows=await repository.pool.query("SELECT status FROM employment_contracts WHERE account_id=$1 AND character_id=$2 AND contract_id=$3",[accountId,characterId,contractId]);
+  assert.equal(contractRows.rowCount,1);assert.equal(contractRows.rows[0].status,"active");
+
+  const staleWorld=advanceWorldTick(world,{hours:24}),staleOwner="stale-"+suffix;
+  const staleLease=await repository.acquireWorldLease(worldId,staleOwner,30);
+  await assert.rejects(()=>repository.commitWorldTick({
+   snapshot:staleWorld,snapshotHash:hashWorldSnapshot(staleWorld),ownerId:staleOwner,
+   fencingToken:Number(staleLease.fencing_token),expectedPreviousTick:0,expectedPreviousHash:initialHash,events:[]
+  }),error=>error.statusCode===409);
+  await repository.releaseWorldLease(worldId,staleOwner,Number(staleLease.fencing_token));
+
+  const payrollBody={hours:8},payrollKey="payroll-"+suffix.slice(0,12);
+  const payroll=await repository.executeCharacterWorldCommand({
+   accountId,characterId,worldId,idempotencyKey:payrollKey,scope:"integration:employment:payroll",requestHash:requestHash(payrollBody)
+  },(c,w)=>settleEmploymentShift(c,contractId,payrollBody.hours,w),hashWorldSnapshot);
+  let callbackCalled=false;
+  const replay=await repository.executeCharacterWorldCommand({
+   accountId,characterId,worldId,idempotencyKey:payrollKey,scope:"integration:employment:payroll",requestHash:requestHash(payrollBody)
+  },()=>{callbackCalled=true;throw new Error("idempotent replay must not execute mutation");},hashWorldSnapshot);
+  assert.equal(callbackCalled,false);assert.deepEqual(replay.response,payroll.response);
+  const walletRows=await repository.pool.query("SELECT balance_minor FROM wallet_accounts WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  const ledgerRows=await repository.pool.query("SELECT direction,amount_minor,source_type FROM wallet_ledger WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  assert.equal(ledgerRows.rowCount,1);assert.equal(ledgerRows.rows[0].direction,"credit");
+  assert.equal(ledgerRows.rows[0].source_type,"employment_payroll_settled");
+  assert.equal(Number(walletRows.rows[0].balance_minor),payroll.response.character.wallet.balanceMinor);
+  const payrollEvents=await repository.pool.query("SELECT event_type FROM world_events WHERE world_id=$1 AND event_type='employment_payroll_settled'",[worldId]);
+  assert.equal(payrollEvents.rowCount,1);
+
+  const next=await advanceOneWorldTick({repository,worldId,ownerId:"worker-"+suffix,leaseSeconds:30,hours:24});
+  assert.equal(next.snapshot.worldTick,1);
+  assert.equal(next.snapshot.jobOpenings.job_food_service,23);
+  assert.equal(next.snapshot.employers.find(x=>x.id==="employer_food_group").payrollReserveGcuMinor,payroll.world.employers.find(x=>x.id==="employer_food_group").payrollReserveGcuMinor);
+  const saved=await repository.getWorldSnapshot(worldId);
+  assert.equal(saved.snapshot_hash,hashWorldSnapshot(saved.snapshot));
+ }finally{await repository.close();}
+});
