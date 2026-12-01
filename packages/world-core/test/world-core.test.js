@@ -95,19 +95,21 @@ test("API exposes city blockout and persists authoritative career/business state
  await withApi(async base=>{
   const blockout=await fetch(base+"/v1/worlds/santa-world-v1/cities/city_guangfu/blockout");
   assert.equal(blockout.status,200);assert.equal((await blockout.json()).parcels.length,16);
-  const created=await fetch(base+"/v1/characters",{method:"POST",headers:{"content-type":"application/json","idempotency-key":"character-create-01"},body:JSON.stringify({birthplaceCityId:"city_guangfu",age:18})});
+  const registered=await fetch(base+"/v1/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:"api-test@example.test",password:"a-long-api-test-password-2026"})});
+  assert.equal(registered.status,201);const session=(await registered.json()).session,token=session.token;
+  const created=await fetch(base+"/v1/characters",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token,"idempotency-key":"character-create-01"},body:JSON.stringify({birthplaceCityId:"city_guangfu",age:18})});
   assert.equal(created.status,201);const {character}=await created.json();
   const enrollBody=JSON.stringify({courseId:"course_food_safety"});
-  const headers={"content-type":"application/json","idempotency-key":"course-enroll-01"};
+  const headers={"content-type":"application/json","authorization":"Bearer "+token,"idempotency-key":"course-enroll-01"};
   const first=await fetch(base+"/v1/characters/"+character.characterId+"/courses/enroll",{method:"POST",headers,body:enrollBody});
   const firstJson=await first.json();assert.equal(first.status,200);
   const repeat=await fetch(base+"/v1/characters/"+character.characterId+"/courses/enroll",{method:"POST",headers,body:enrollBody});
   assert.deepEqual(await repeat.json(),firstJson);
   const conflict=await fetch(base+"/v1/characters/"+character.characterId+"/courses/enroll",{method:"POST",headers,body:JSON.stringify({courseId:"course_customer_service"})});
   assert.equal(conflict.status,409);
-  const forged=await fetch(base+"/v1/characters/"+character.characterId+"/courses/complete",{method:"POST",headers:{"content-type":"application/json","idempotency-key":"course-complete-01"},body:JSON.stringify({courseId:"course_food_safety",character:{skills:{food_safety:{level:100}},courseEnrollments:[{courseId:"course_food_safety",status:"enrolled",completedHours:999}]}})});
+  const forged=await fetch(base+"/v1/characters/"+character.characterId+"/courses/complete",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token,"idempotency-key":"course-complete-01"},body:JSON.stringify({courseId:"course_food_safety",character:{skills:{food_safety:{level:100}},courseEnrollments:[{courseId:"course_food_safety",status:"enrolled",completedHours:999}]}})});
   assert.equal(forged.status,400);
-  const health=await fetch(base+"/health");const status=await health.json();assert.equal(status.productionReady,false);assert.equal(status.authentication,"disabled");
+  const health=await fetch(base+"/health");const status=await health.json();assert.equal(status.productionReady,false);assert.equal(status.authentication,"enabled");
   const publicSettlement=await fetch(base+"/v1/businesses/settle",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
   assert.equal(publicSettlement.status,404);
  });
