@@ -247,6 +247,13 @@ test("PostgreSQL repository includes business atomicity and fenced world tick le
  assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/employment_contracts/);
  assert.match(repository.PostgresRepository.prototype.auditCharacterProjections.toString(),/state_mismatch/);
  assert.match(repository.PostgresRepository.prototype.rebuildCharacterProjections.toString(),/pruneOrphans/);
+ const payrollSchema=readFileSync(new URL("../../../storage/postgres/migrations/004_business_and_payroll_projections.sql",import.meta.url),"utf8");
+ assert.match(payrollSchema,/employer_payroll_ledger/);
+ assert.match(payrollSchema,/business_licenses/);
+ assert.match(repository.PostgresRepository.prototype.syncCharacterProjections.toString(),/business_licenses/);
+ assert.match(repository.PostgresRepository.prototype.syncEmployerPayrollAccounts.toString(),/employer_payroll_ledger/);
+ assert.match(repository.PostgresRepository.prototype.auditEmployerPayrollProjection.toString(),/ledger_mismatch/);
+ assert.match(repository.PostgresRepository.prototype.rebuildEmployerPayrollProjection.toString(),/employer_payroll_accounts/);
  await assert.rejects(()=>repository.PostgresRepository.prototype.saveWorldSnapshot.call({},"not-allowed"),/unfenced/);
  assert.match(repository.PostgresRepository.prototype.commitWorldTick.toString(),/expectedPreviousHash/);
  assert.match(repository.PostgresRepository.prototype.rotateSession.toString(),/transaction/);

@@ -13,7 +13,7 @@ export class PostgresRepository{
  }
  async ping(){await this.pool.query("SELECT 1");return true;}
  async close(){await this.pool.end();}
- async migrate(){for(const file of ["001_initial_schema.sql","002_world_leases.sql","003_career_projection_lifecycle.sql"]){const sql=await readFile(new URL("./migrations/"+file,import.meta.url),"utf8");await this.pool.query(sql);}return {version:3,applied:true};}
+ async migrate(){for(const file of ["001_initial_schema.sql","002_world_leases.sql","003_career_projection_lifecycle.sql","004_business_and_payroll_projections.sql"]){const sql=await readFile(new URL("./migrations/"+file,import.meta.url),"utf8");await this.pool.query(sql);}return {version:4,applied:true};}
  async transaction(work){const client=await this.pool.connect();try{await client.query("BEGIN");const result=await work(client);await client.query("COMMIT");return result;}catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}}
  async createAccount({accountId=randomUUID(),email,passwordHash}){if(typeof email!=="string"||!email.includes("@")||typeof passwordHash!=="string"||passwordHash.length<20)throw fail("valid email and password hash are required");const r=await this.pool.query("INSERT INTO accounts(account_id,email_normalized,password_hash) VALUES($1,$2,$3) RETURNING account_id,email_normalized,status,created_at",[accountId,email.trim().toLowerCase(),passwordHash]);return r.rows[0];}
  async findAccountByEmail(email){const r=await this.pool.query("SELECT account_id,email_normalized,password_hash,status,created_at FROM accounts WHERE email_normalized=$1",[String(email).trim().toLowerCase()]);return r.rows[0]??null;}
@@ -42,6 +42,10 @@ export class PostgresRepository{
    const existing=await client.query("SELECT world_tick FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[snapshot.worldId]);
    if(existing.rowCount)return {initialized:false,worldTick:Number(existing.rows[0].world_tick)};
    await client.query("INSERT INTO world_snapshots(world_id,world_version,world_tick,world_time,snapshot,snapshot_hash) VALUES($1,$2,0,$3,$4::jsonb,$5)",[snapshot.worldId,snapshot.worldVersion,snapshot.worldTime,JSON.stringify(snapshot),snapshotHash]);
+   for(const employer of snapshot.employers??[]){
+    if(!employer.id||!Number.isSafeInteger(employer.payrollReserveGcuMinor)||employer.payrollReserveGcuMinor<0)throw fail("invalid initial employer payroll reserve");
+    await client.query("INSERT INTO employer_payroll_accounts(world_id,employer_id,opening_reserve_gcu_minor,reserve_gcu_minor) VALUES($1,$2,$3,$3) ON CONFLICT(world_id,employer_id) DO NOTHING",[snapshot.worldId,employer.id,employer.payrollReserveGcuMinor]);
+   }
    return {initialized:true,worldTick:0};
   });
  }
@@ -68,7 +72,7 @@ export class PostgresRepository{
   const response={character,slot};await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response});return {replayed:false,status,response};
  });}
  async syncCharacterProjections(client,accountId,characterId,character,{pruneOrphans=false}={}){
-  const courses=character.courseEnrollments??[],certificates=character.certificates??[],contracts=character.employmentContracts??[];
+  const courses=character.courseEnrollments??[],certificates=character.certificates??[],contracts=character.employmentContracts??[],licenses=character.businessLicenses??[];
   const validateIds=(items,kind,idProperty)=>{
    if(!Array.isArray(items))throw fail("invalid "+kind+" projection collection",409);
    const seen=new Set();
@@ -83,6 +87,13 @@ export class PostgresRepository{
   validateIds(courses,"course enrollment","enrollmentId");
   validateIds(certificates,"certificate credential","credentialId");
   validateIds(contracts,"employment contract","contractId");
+  if(!Array.isArray(licenses))throw fail("invalid business license projection collection",409);
+  const seenLicenses=new Set();
+  for(const license of licenses){
+   if(!license||typeof license!=="object"||Array.isArray(license)||typeof license.licenseId!=="string"||!license.licenseId.trim()||typeof license.countryId!=="string"||!license.countryId.trim())throw fail("invalid business license projection record",409);
+   const key=license.licenseId+":"+license.countryId;if(seenLicenses.has(key))throw fail("duplicate business license projection",409);seenLicenses.add(key);
+   if(!license.businessTypeId||!["valid","expired","revoked"].includes(license.status)||!Number.isInteger(license.issuedAtWorldTick)||license.issuedAtWorldTick<0||!Number.isSafeInteger(license.feePaidMinor)||license.feePaidMinor<0||typeof license.currencyId!=="string")throw fail("invalid business license projection",409);
+  }
   for(const enrollment of courses){
    if(!enrollment.courseId||!["enrolled","completed","cancelled"].includes(enrollment.status)||!Number.isFinite(enrollment.completedHours??0)||(enrollment.completedHours??0)<0)throw fail("invalid course enrollment projection",409);
    const saved=await client.query("INSERT INTO course_enrollments(enrollment_id,account_id,character_id,course_id,status,completed_hours,state) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(enrollment_id) DO UPDATE SET status=EXCLUDED.status,completed_hours=EXCLUDED.completed_hours,state=EXCLUDED.state,updated_at=NOW() WHERE course_enrollments.account_id=EXCLUDED.account_id AND course_enrollments.character_id=EXCLUDED.character_id AND course_enrollments.course_id=EXCLUDED.course_id RETURNING enrollment_id",[enrollment.enrollmentId,accountId,characterId,enrollment.courseId,enrollment.status,enrollment.completedHours??0,JSON.stringify(enrollment)]);
@@ -98,12 +109,19 @@ export class PostgresRepository{
    const saved=await client.query("INSERT INTO employment_contracts(contract_id,account_id,character_id,job_id,employer_id,city_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT(contract_id) DO UPDATE SET status=EXCLUDED.status,state=EXCLUDED.state WHERE employment_contracts.account_id=EXCLUDED.account_id AND employment_contracts.character_id=EXCLUDED.character_id AND employment_contracts.job_id=EXCLUDED.job_id RETURNING contract_id",[contract.contractId,accountId,characterId,contract.jobId,contract.employerId,contract.cityId,contract.status,JSON.stringify(contract)]);
    if(saved.rowCount!==1)throw fail("employment contract ownership or identity conflict",409);
   }
+  for(const license of licenses){
+   const saved=await client.query("INSERT INTO business_licenses(account_id,character_id,license_id,country_id,business_type_id,status,issued_at_world_tick,fee_paid_minor,currency_id,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) ON CONFLICT(account_id,character_id,license_id,country_id) DO UPDATE SET business_type_id=EXCLUDED.business_type_id,status=EXCLUDED.status,issued_at_world_tick=EXCLUDED.issued_at_world_tick,fee_paid_minor=EXCLUDED.fee_paid_minor,currency_id=EXCLUDED.currency_id,state=EXCLUDED.state,updated_at=NOW() RETURNING license_id",[accountId,characterId,license.licenseId,license.countryId,license.businessTypeId,license.status,license.issuedAtWorldTick,license.feePaidMinor,license.currencyId,JSON.stringify(license)]);
+   if(saved.rowCount!==1)throw fail("business license ownership or identity conflict",409);
+  }
   let orphansPruned=0;
   if(pruneOrphans){
    for(const [table,column,ids] of [["course_enrollments","enrollment_id",courses.map(x=>x.enrollmentId)],["certificate_credentials","credential_id",certificates.map(x=>x.credentialId)],["employment_contracts","contract_id",contracts.map(x=>x.contractId)]]){
     const removed=await client.query("DELETE FROM "+table+" WHERE account_id=$1 AND character_id=$2 AND NOT ("+column+"=ANY($3::text[]))",[accountId,characterId,ids]);
     orphansPruned+=removed.rowCount;
    }
+   const licenseIds=licenses.map(x=>x.licenseId+":"+x.countryId);
+   const removed=await client.query("DELETE FROM business_licenses WHERE account_id=$1 AND character_id=$2 AND NOT ((license_id || ':' || country_id)=ANY($3::text[]))",[accountId,characterId,licenseIds]);
+   orphansPruned+=removed.rowCount;
   }
   return {orphansPruned};
  }
@@ -114,18 +132,20 @@ export class PostgresRepository{
   const definitions=[
    {kind:"course_enrollment",property:"courseEnrollments",idProperty:"enrollmentId",table:"course_enrollments",idColumn:"enrollment_id"},
    {kind:"certificate_credential",property:"certificates",idProperty:"credentialId",table:"certificate_credentials",idColumn:"credential_id"},
-   {kind:"employment_contract",property:"employmentContracts",idProperty:"contractId",table:"employment_contracts",idColumn:"contract_id"}
+   {kind:"employment_contract",property:"employmentContracts",idProperty:"contractId",table:"employment_contracts",idColumn:"contract_id"},
+   {kind:"business_license",property:"businessLicenses",idProperty:"licenseId",table:"business_licenses",idColumn:"license_id",itemKey:item=>item.licenseId+":"+item.countryId,rowKey:row=>row.license_id+":"+row.country_id}
   ];
   for(const character of characters.rows){
    for(const definition of definitions){
     const raw=character.state?.[definition.property];
     const expected=raw==null?[]:Array.isArray(raw)?raw:[];
     if(raw!=null&&!Array.isArray(raw))drift.push({characterId:character.character_id,kind:definition.kind,issue:"invalid_source_collection"});
-    const rows=await this.pool.query("SELECT "+definition.idColumn+",status,state FROM "+definition.table+" WHERE account_id=$1 AND character_id=$2",[accountId,character.character_id]);
-    const normalized=new Map(rows.rows.map(row=>[row[definition.idColumn],row])),seen=new Set();
+    const selectColumns=definition.kind==="business_license"?"license_id,country_id,status,state":definition.idColumn+",status,state";
+    const rows=await this.pool.query("SELECT "+selectColumns+" FROM "+definition.table+" WHERE account_id=$1 AND character_id=$2",[accountId,character.character_id]);
+    const normalized=new Map(rows.rows.map(row=>[definition.rowKey?definition.rowKey(row):row[definition.idColumn],row])),seen=new Set();
     for(const item of expected){
      if(!item||typeof item!=="object"||Array.isArray(item)){drift.push({characterId:character.character_id,kind:definition.kind,issue:"invalid_source_record"});continue;}
-     const id=item[definition.idProperty];
+     const id=definition.itemKey?definition.itemKey(item):item[definition.idProperty];
      if(typeof id!=="string"||!id.trim()){drift.push({characterId:character.character_id,kind:definition.kind,issue:"missing_source_id"});continue;}
      if(seen.has(id)){drift.push({characterId:character.character_id,kind:definition.kind,id,issue:"duplicate_source_id"});continue;}
      seen.add(id);
@@ -147,10 +167,70 @@ export class PostgresRepository{
    for(const character of characters.rows){
     const state=character.state,id=character.character_id;
     const sync=await this.syncCharacterProjections(client,accountId,id,state,{pruneOrphans});
-    projectionsWritten+=(state.courseEnrollments??[]).length+(state.certificates??[]).length+(state.employmentContracts??[]).length;
+    projectionsWritten+=(state.courseEnrollments??[]).length+(state.certificates??[]).length+(state.employmentContracts??[]).length+(state.businessLicenses??[]).length;
     orphansPruned+=sync.orphansPruned;
    }
    return {accountId,charactersRebuilt:characters.rowCount,projectionsWritten,orphansPruned,prunedOrphans:pruneOrphans};
+  });
+ }
+ async assertEmployerPayrollProjection(client,worldId,snapshot){
+  for(const employer of snapshot.employers??[]){
+   if(!employer.id||!Number.isSafeInteger(employer.payrollReserveGcuMinor)||employer.payrollReserveGcuMinor<0)throw fail("invalid employer payroll reserve in world snapshot",503);
+   const row=await client.query("SELECT reserve_gcu_minor FROM employer_payroll_accounts WHERE world_id=$1 AND employer_id=$2 FOR UPDATE",[worldId,employer.id]);
+   if(!row.rowCount||BigInt(row.rows[0].reserve_gcu_minor)!==BigInt(employer.payrollReserveGcuMinor))throw fail("employer payroll projection does not match world snapshot",409);
+  }
+ }
+ async syncEmployerPayrollAccounts(client,worldId,previousWorld,nextWorld,worldEvent,{accountId,characterId,idempotencyKey}){
+  const before=new Map((previousWorld.employers??[]).map(x=>[x.id,x])),after=new Map((nextWorld.employers??[]).map(x=>[x.id,x]));
+  if(before.size!==after.size||[...before.keys()].some(id=>!after.has(id)))throw fail("world command cannot change employer registry",409);
+  await this.assertEmployerPayrollProjection(client,worldId,previousWorld);
+  let payrollEventMatched=false;
+  for(const [employerId,next] of after){
+   const previous=before.get(employerId);
+   if(!Number.isSafeInteger(next.payrollReserveGcuMinor)||next.payrollReserveGcuMinor<0)throw fail("invalid employer payroll reserve",409);
+   const delta=previous.payrollReserveGcuMinor-next.payrollReserveGcuMinor;
+   if(delta===0)continue;
+   if(delta<0)throw fail("employer payroll reserve cannot increase without a funding command",409);
+   const payload=worldEvent?.payload??{};
+   if(worldEvent?.eventType!=="employment_payroll_settled"||payload.employerId!==employerId||payload.characterId!==characterId||!payload.contractId||payload.payrollGcuMinor!==delta||!Number.isSafeInteger(payload.paidLocalMinor)||payload.paidLocalMinor<=0||typeof payload.currencyId!=="string"||!Number.isFinite(payload.fxRateToGcu)||payload.fxRateToGcu<=0)throw fail("employer reserve reduction does not match a valid payroll event",409);
+   const updated=await client.query("UPDATE employer_payroll_accounts SET reserve_gcu_minor=$3,updated_at=NOW() WHERE world_id=$1 AND employer_id=$2 AND reserve_gcu_minor=$4",[worldId,employerId,next.payrollReserveGcuMinor,previous.payrollReserveGcuMinor]);
+   if(updated.rowCount!==1)throw fail("employer payroll reserve compare-and-swap conflict",409);
+   await client.query("INSERT INTO employer_payroll_ledger(world_id,event_id,employer_id,account_id,character_id,contract_id,world_tick,direction,amount_gcu_minor,paid_local_minor,currency_id,fx_rate_to_gcu,idempotency_key,payload) VALUES($1,$2,$3,$4,$5,$6,$7,'debit',$8,$9,$10,$11,$12,$13::jsonb)",[worldId,worldEvent.eventId,employerId,accountId,characterId,payload.contractId,previousWorld.worldTick,delta,payload.paidLocalMinor,payload.currencyId,String(payload.fxRateToGcu),idempotencyKey,JSON.stringify(payload)]);
+   payrollEventMatched=true;
+  }
+  if(worldEvent?.eventType==="employment_payroll_settled"&&!payrollEventMatched)throw fail("payroll event did not change an employer reserve",409);
+ }
+ async auditEmployerPayrollProjection(worldId){
+  return this.transaction(async client=>{
+   const saved=await client.query("SELECT snapshot,snapshot_hash FROM world_snapshots WHERE world_id=$1 FOR SHARE",[worldId]);
+   if(!saved.rowCount)throw fail("world snapshot not found",404);
+   if(hashWorldSnapshot(saved.rows[0].snapshot)!==String(saved.rows[0].snapshot_hash).trim())throw fail("world snapshot integrity check failed",503);
+   const rows=await client.query("SELECT a.employer_id,a.opening_reserve_gcu_minor,a.reserve_gcu_minor,COALESCE(SUM(CASE WHEN l.direction='credit' THEN l.amount_gcu_minor ELSE -l.amount_gcu_minor END),0)::text AS ledger_delta FROM employer_payroll_accounts a LEFT JOIN employer_payroll_ledger l ON l.world_id=a.world_id AND l.employer_id=a.employer_id WHERE a.world_id=$1 GROUP BY a.world_id,a.employer_id,a.opening_reserve_gcu_minor,a.reserve_gcu_minor",[worldId]);
+   const projected=new Map(rows.rows.map(row=>[row.employer_id,row])),expected=new Map((saved.rows[0].snapshot.employers??[]).map(x=>[x.id,x.payrollReserveGcuMinor])),drift=[];
+   for(const [id,reserve] of expected){
+    const row=projected.get(id);
+    if(!row){drift.push({employerId:id,issue:"missing_projection"});continue;}
+    const ledgerBalance=BigInt(row.opening_reserve_gcu_minor)+BigInt(row.ledger_delta);
+    if(BigInt(row.reserve_gcu_minor)!==BigInt(reserve))drift.push({employerId:id,issue:"snapshot_mismatch"});
+    if(ledgerBalance!==BigInt(row.reserve_gcu_minor))drift.push({employerId:id,issue:"ledger_mismatch"});
+    projected.delete(id);
+   }
+   for(const id of projected.keys())drift.push({employerId:id,issue:"orphan_projection"});
+   return {worldId,employersChecked:expected.size,consistent:drift.length===0,drift};
+  });
+ }
+ async rebuildEmployerPayrollProjection(worldId){
+  return this.transaction(async client=>{
+   const saved=await client.query("SELECT snapshot,snapshot_hash FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[worldId]);
+   if(!saved.rowCount)throw fail("world snapshot not found",404);
+   if(hashWorldSnapshot(saved.rows[0].snapshot)!==String(saved.rows[0].snapshot_hash).trim())throw fail("world snapshot integrity check failed",503);
+   let rowsWritten=0;
+   for(const employer of saved.rows[0].snapshot.employers??[]){
+    if(!employer.id||!Number.isSafeInteger(employer.payrollReserveGcuMinor)||employer.payrollReserveGcuMinor<0)throw fail("invalid employer payroll reserve",503);
+    await client.query("INSERT INTO employer_payroll_accounts(world_id,employer_id,opening_reserve_gcu_minor,reserve_gcu_minor) VALUES($1,$2,$3,$3) ON CONFLICT(world_id,employer_id) DO UPDATE SET reserve_gcu_minor=EXCLUDED.reserve_gcu_minor,updated_at=NOW()",[worldId,employer.id,employer.payrollReserveGcuMinor]);
+    rowsWritten++;
+   }
+   return {worldId,rowsWritten};
   });
  }
  async executeCharacterCommand({accountId,characterId,idempotencyKey,scope,requestHash,status=200},mutate){assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);return this.transaction(async client=>{
@@ -184,6 +264,7 @@ export class PostgresRepository{
    if(previous.wallet.currencyId!==next.wallet.currencyId||!Number.isSafeInteger(next.wallet.balanceMinor)||next.wallet.balanceMinor<0)throw fail("invalid world command wallet result",409);
    await client.query("UPDATE characters SET age_at_creation=$3,birthplace_city_id=$4,birthplace_country_id=$5,current_city_id=$6,current_country_id=$7,state=$8::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,next.ageAtCreation,next.birthplaceCityId,next.birthplaceCountryId,next.currentCityId,next.currentCountryId,JSON.stringify(next)]);
    await this.syncCharacterProjections(client,accountId,characterId,next,{pruneOrphans:true});
+   await this.syncEmployerPayrollAccounts(client,worldId,previousWorld,nextWorld,worldEvent,{accountId,characterId,idempotencyKey});
    const delta=next.wallet.balanceMinor-previous.wallet.balanceMinor;
    if(delta!==0){
     const wallet=await client.query("UPDATE wallet_accounts SET balance_minor=$4,updated_at=NOW() WHERE account_id=$1 AND character_id=$2 AND currency_id=$3",[accountId,characterId,next.wallet.currencyId,next.wallet.balanceMinor]);
@@ -224,9 +305,17 @@ export class PostgresRepository{
   return this.transaction(async client=>{
    const lease=await client.query("SELECT owner_id,fencing_token FROM world_leases WHERE world_id=$1 AND lease_until>NOW() FOR UPDATE",[snapshot.worldId]);
    if(!lease.rowCount||lease.rows[0].owner_id!==ownerId||Number(lease.rows[0].fencing_token)!==Number(fencingToken))throw fail("world simulation lease is missing or stale",409);
-   const current=await client.query("SELECT world_tick,snapshot_hash FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[snapshot.worldId]);
+   const current=await client.query("SELECT world_tick,snapshot_hash,snapshot FROM world_snapshots WHERE world_id=$1 FOR UPDATE",[snapshot.worldId]);
    const currentTick=current.rowCount?Number(current.rows[0].world_tick):0,currentHash=current.rowCount?current.rows[0].snapshot_hash:null;
    if(currentTick!==expectedPreviousTick||currentHash!==expectedPreviousHash)throw fail("world snapshot compare-and-swap conflict",409);
+   if(current.rowCount&&hashWorldSnapshot(current.rows[0].snapshot)!==String(currentHash).trim())throw fail("current world snapshot integrity check failed",503);
+   if(current.rowCount)await this.assertEmployerPayrollProjection(client,snapshot.worldId,current.rows[0].snapshot);
+   if(current.rowCount){
+    const priorEmployers=new Map((current.rows[0].snapshot.employers??[]).map(x=>[x.id,x.payrollReserveGcuMinor]));
+    const nextEmployers=snapshot.employers??[];
+    if(priorEmployers.size!==nextEmployers.length)throw fail("world tick cannot change employer registry",409);
+    for(const employer of nextEmployers)if(priorEmployers.get(employer.id)!==employer.payrollReserveGcuMinor)throw fail("world tick cannot change employer payroll reserves without an auditable payroll command",409);
+   }
    for(const event of events){
     if(event.worldId!==snapshot.worldId||event.worldTick!==snapshot.worldTick||!event.eventId||!event.eventType)throw fail("world event does not match committed tick");
     await client.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(world_id,event_id) DO NOTHING",[event.worldId,event.eventId,event.worldTick,event.eventType,JSON.stringify(event)]);

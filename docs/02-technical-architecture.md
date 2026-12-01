@@ -282,9 +282,9 @@ AI 生成不能直接创建职业、资金、技能、身份特权或真实人�
 
 已确定：Unity 6.3 LTS + URP + C#（Android）；Node.js 26 LTS ESM（服务端原型）；PostgreSQL（权威持久化目标）；Redis（缓存/队列目标）；对象存储 + CDN（城市资源）。Android 构建配置已设为 API 36、min API 29、IL2CPP、ARM64、Vulkan 优先和 OpenGL ES 回退。
 
-已实现：账户认证与 session 轮换、角色/企业账户隔离、PostgreSQL API 运行时选择、钱包事务、企业创建原子提交和世界 tick fenced lease 基础。
+已实现：账户认证与原子 session 轮换、角色/企业账户隔离、PostgreSQL API 持久化、全球模拟 Worker、快照校验与 fenced lease、课程/证书/合同/营业执照规范化投影、雇主工资储备与工资流水事务、企业经营流水和世界事件。
 
-待完成：全球模拟 Worker 与 PostgreSQL snapshot/lease 完整接线、实时多人同步、正式 Addressables 资源包、真实地图数据源授权和 Android 实机性能验证。
+待完成：实时多人状态同步、完整玩家交易/物品托管、统一复式总账、NPC 经济与事件模拟、正式 Addressables 资源包、真实地图数据源授权、备份/PITR 演练和 Android 实机性能验证。
 
 待确认：
 - 引擎版本、渲染方案、目标平台和最低配置。

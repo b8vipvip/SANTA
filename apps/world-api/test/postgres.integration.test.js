@@ -109,6 +109,20 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
   assert.equal(Number(walletRows.rows[0].balance_minor),payroll.response.character.wallet.balanceMinor);
   const payrollEvents=await repository.pool.query("SELECT event_type FROM world_events WHERE world_id=$1 AND event_type='employment_payroll_settled'",[worldId]);
   assert.equal(payrollEvents.rowCount,1);
+  const payrollAccount=await repository.pool.query("SELECT opening_reserve_gcu_minor,reserve_gcu_minor FROM employer_payroll_accounts WHERE world_id=$1 AND employer_id=$2",[worldId,payroll.response.receipt.employerId]);
+  const payrollLedger=await repository.pool.query("SELECT direction,amount_gcu_minor,paid_local_minor,currency_id,fx_rate_to_gcu FROM employer_payroll_ledger WHERE world_id=$1 AND employer_id=$2",[worldId,payroll.response.receipt.employerId]);
+  assert.equal(payrollAccount.rowCount,1);
+  assert.equal(BigInt(payrollAccount.rows[0].reserve_gcu_minor),BigInt(payroll.world.employers.find(x=>x.id===payroll.response.receipt.employerId).payrollReserveGcuMinor));
+  assert.equal(payrollLedger.rowCount,1);assert.equal(payrollLedger.rows[0].direction,"debit");
+  assert.equal(BigInt(payrollLedger.rows[0].amount_gcu_minor),BigInt(payroll.response.receipt.payrollGcuMinor));
+  assert.equal(BigInt(payrollLedger.rows[0].paid_local_minor),BigInt(payroll.response.receipt.paidLocalMinor));
+  assert.equal(Number(payrollLedger.rows[0].fx_rate_to_gcu),payroll.response.receipt.fxRateToGcu);
+  const payrollAudit=await repository.auditEmployerPayrollProjection(worldId);
+  assert.equal(payrollAudit.consistent,true,JSON.stringify(payrollAudit.drift));
+  await repository.pool.query("UPDATE employer_payroll_accounts SET reserve_gcu_minor=0 WHERE world_id=$1 AND employer_id=$2",[worldId,payroll.response.receipt.employerId]);
+  assert.equal((await repository.auditEmployerPayrollProjection(worldId)).consistent,false);
+  await repository.rebuildEmployerPayrollProjection(worldId);
+  assert.equal((await repository.auditEmployerPayrollProjection(worldId)).consistent,true);
 
   const next=await advanceOneWorldTick({repository,worldId,ownerId:"worker-"+suffix,leaseSeconds:30,hours:24});
   assert.equal(next.snapshot.worldTick,1);
@@ -129,6 +143,10 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
    return {character:updated,world:w,worldEvent:{eventId:"business_license_test:"+characterId,eventType:"business_license_issued",payload:{characterId}}};
   },hashWorldSnapshot);
   assert.equal(licensed.response.character.businessLicenses.at(-1).status,"valid");
+  const licenseRows=await repository.pool.query("SELECT status,fee_paid_minor FROM business_licenses WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  assert.equal(licenseRows.rowCount,1);assert.equal(licenseRows.rows[0].status,"valid");assert.equal(Number(licenseRows.rows[0].fee_paid_minor),1);
+  const licenseAudit=await repository.auditCharacterProjections(accountId,characterId);
+  assert.equal(licenseAudit.consistent,true,JSON.stringify(licenseAudit.drift));
   const businessBody={businessTypeId:"market_stall"};
   const createdBusiness=await repository.createBusinessAtomic({
    accountId,characterId,worldId,idempotencyKey:"business-create-"+suffix.slice(0,12),scope:"integration:business:create",requestHash:requestHash(businessBody),status:201

@@ -189,6 +189,6 @@ export function settleEmploymentShift(character,contractId,hours,world){
  const paidLocalMinor=Math.round(payrollGcuMinor/fx.rateToGcu);
  employer.payrollReserveGcuMinor-=payrollGcuMinor;updated.wallet.balanceMinor+=paidLocalMinor;
  contract.paidHoursAtTick+=hours;contract.lastPaidAtWorldTick=world.worldTick;
- const receipt={contractId,employerId:employer.id,hoursWorked:hours,payrollGcuMinor,paidLocalMinor,currencyId:contract.currencyId,worldTick:world.worldTick,remainingEmployerPayrollGcuMinor:employer.payrollReserveGcuMinor};
- return {character:updated,receipt,world:nextWorld,worldEvent:{eventId:"employment_payroll:"+contractId+":"+world.worldTick+":"+contract.paidHoursAtTick,eventType:"employment_payroll_settled",payload:{characterId:character.characterId,contractId,employerId:employer.id,hoursWorked:hours,payrollGcuMinor,paidLocalMinor,currencyId:contract.currencyId}}};
+ const receipt={contractId,employerId:employer.id,hoursWorked:hours,payrollGcuMinor,paidLocalMinor,currencyId:contract.currencyId,fxRateToGcu:fx.rateToGcu,worldTick:world.worldTick,remainingEmployerPayrollGcuMinor:employer.payrollReserveGcuMinor};
+ return {character:updated,receipt,world:nextWorld,worldEvent:{eventId:"employment_payroll:"+contractId+":"+world.worldTick+":"+contract.paidHoursAtTick,eventType:"employment_payroll_settled",payload:{characterId:character.characterId,contractId,employerId:employer.id,hoursWorked:hours,payrollGcuMinor,paidLocalMinor,currencyId:contract.currencyId,fxRateToGcu:fx.rateToGcu}}};
 }
