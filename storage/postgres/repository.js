@@ -24,8 +24,16 @@ export class PostgresRepository{
  async appendWorldEvent(event){if(!event?.worldId||!event.eventId||!event.eventType||!Number.isInteger(event.worldTick))throw fail("invalid world event");const r=await this.pool.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(world_id,event_id) DO NOTHING RETURNING event_id",[event.worldId,event.eventId,event.worldTick,event.eventType,JSON.stringify(event)]);return {inserted:r.rowCount===1,eventId:event.eventId};}
  async readIdempotency(client,{accountId,idempotencyKey,scope,requestHash}){const r=await client.query("SELECT scope,request_hash,http_status,response_json FROM idempotency_records WHERE account_id=$1 AND idempotency_key=$2 FOR UPDATE",[accountId,idempotencyKey]);if(!r.rowCount)return null;const p=r.rows[0];if(p.scope!==scope||p.request_hash!==requestHash)throw fail("idempotency key reused with different scope or request",409);return {replayed:true,status:p.http_status,response:p.response_json};}
  async writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status=200,response}){await client.query("INSERT INTO idempotency_records(account_id,idempotency_key,scope,request_hash,http_status,response_json) VALUES($1,$2,$3,$4,$5,$6::jsonb)",[accountId,idempotencyKey,scope,requestHash,status,JSON.stringify(response)]);}
- async listCharacters(accountId){assertAccount(accountId);const r=await this.pool.query("SELECT state FROM characters WHERE account_id=assertAccount(accountId);const r=await this.pool.query("SELECT character_id,slot,world_id,age_at_creation,birthplace_city_id,current_city_id,state,version,created_at,updated_at FROM characters WHERE account_id=$1 ORDER BY slot",[accountId]); ORDER BY slot",[accountId]);return r.rows.map(x=>x.state);}
- async getCharacter(accountId,characterId){assertAccount(accountId);const r=await this.pool.query("SELECT state FROM characters WHERE account_id=assertAccount(accountId);const r=await this.pool.query("SELECT state,version FROM characters WHERE account_id=$1 AND character_id=$2",[accountId,characterId]); AND character_id=$2",[accountId,characterId]);return r.rows[0]?.state??null;}
+ async listCharacters(accountId){
+  assertAccount(accountId);
+  const r=await this.pool.query("SELECT state FROM characters WHERE account_id=$1 ORDER BY slot",[accountId]);
+  return r.rows.map(x=>x.state);
+ }
+ async getCharacter(accountId,characterId){
+  assertAccount(accountId);
+  const r=await this.pool.query("SELECT state FROM characters WHERE account_id=$1 AND character_id=$2",[accountId,characterId]);
+  return r.rows[0]?.state??null;
+ }
  async createCharacter({accountId,character,idempotencyKey,scope="character:create",requestHash,status=201}){assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);return this.transaction(async client=>{
   const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;
   const account=await client.query("SELECT account_id FROM accounts WHERE account_id=$1 AND status='active' FOR UPDATE",[accountId]);if(!account.rowCount)throw fail("account is not active",403);
