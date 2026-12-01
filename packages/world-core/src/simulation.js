@@ -1,7 +1,8 @@
 import {getWorldSeed} from "./catalog.js";
+import {EMPLOYERS,JOBS} from "./careers.js";
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export function initializeWorld(seed=getWorldSeed()){
- return {worldId:seed.worldId,worldVersion:seed.worldVersion,worldTick:0,worldTime:seed.initialWorldTime,continents:structuredClone(seed.continents),countries:structuredClone(seed.countries),regions:structuredClone(seed.regions),cities:structuredClone(seed.cities).map(c=>({...c,localPriceIndex:100})),currencies:structuredClone(seed.currencies),fxRates:seed.currencies.map(c=>({currencyId:c.id,rateToGcu:c.fxToGcu,baseRateToGcu:c.fxToGcu})),markets:seed.markets.map(m=>({...structuredClone(m),currentPriceGcu:m.basePriceGcu})),tradeFlows:structuredClone(seed.tradeFlows),events:[],lastCommittedTick:0};
+ return {worldId:seed.worldId,worldVersion:seed.worldVersion,worldTick:0,worldTime:seed.initialWorldTime,continents:structuredClone(seed.continents),countries:structuredClone(seed.countries),regions:structuredClone(seed.regions),cities:structuredClone(seed.cities).map(c=>({...c,localPriceIndex:100})),currencies:structuredClone(seed.currencies),fxRates:seed.currencies.map(c=>({currencyId:c.id,rateToGcu:c.fxToGcu,baseRateToGcu:c.fxToGcu})),markets:seed.markets.map(m=>({...structuredClone(m),currentPriceGcu:m.basePriceGcu})),tradeFlows:structuredClone(seed.tradeFlows),employers:EMPLOYERS.map(x=>structuredClone(x)),jobOpenings:Object.fromEntries(JOBS.map(x=>[x.id,x.openings])),events:[],lastCommittedTick:0};
 }
 export function applyMarketSupplyShock(state,marketId,supplyDeltaPct,eventId){
  if(!Number.isFinite(supplyDeltaPct)||supplyDeltaPct<-.95||supplyDeltaPct>5)throw new RangeError("invalid supply shock");

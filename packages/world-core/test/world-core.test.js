@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,advanceWorldTick,calculateCityEconomicImpact,createCharacter,enrollCourse,completeCourse,attemptCertificateExam,evaluateJobApplication,obtainBusinessLicense,createBusiness,settleBusinessDay} from "../src/index.js";
+import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,advanceWorldTick,calculateCityEconomicImpact,createCharacter,enrollCourse,studyCourse,completeCourse,attemptCertificateExam,getCertificateExamQuestions,evaluateJobApplication,acceptJobOffer,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory,estimateBusinessLaunch} from "../src/index.js";
+import {createApiServer} from "../../../apps/world-api/src/server.js";
 test("global seed contains 24 countries, 72 regions and five birthplaces",()=>{
  const result=validateWorldSeed(getWorldSeed());assert.equal(result.valid,true,result.errors.join("; "));
  assert.deepEqual(result.counts,{countries:24,regions:72,cities:24,playableCities:5,currencies:24,markets:5,tradeFlows:8});
@@ -20,20 +21,60 @@ test("global supply shock changes deterministic city cost with source trace",()=
  const a=advanceWorldTick(shocked,{hours:24}),b=advanceWorldTick(shocked,{hours:24});assert.deepEqual(a,b);
  const impact=calculateCityEconomicImpact(a,"city_guangfu");assert.equal(impact.worldTick,1);assert.ok(impact.components.some(x=>x.sourceId==="market_energy"));assert.ok(Number.isFinite(impact.localPriceIndex));
 });
-test("course completion and certificate unlock a regulated job",()=>{
+test("course progress is server-counted, capped and required before completion",()=>{
  const world=initializeWorld(),initial=createCharacter({birthplaceCityId:"city_guangfu",characterId:"learner_1"},world);
  assert.equal(evaluateJobApplication(initial,"job_food_service",world).eligible,false);
- let c=enrollCourse(initial,"course_food_safety",world).character;c=completeCourse(c,"course_food_safety",8,world);
- const exam=attemptCertificateExam(c,"cert_food_safety",world);assert.equal(exam.passed,true);
+ let c=enrollCourse(initial,"course_food_safety",world).character;
+ assert.throws(()=>completeCourse(c,"course_food_safety",world),/duration/);
+ c=studyCourse(c,"course_food_safety",4,world).character;
+ assert.throws(()=>studyCourse(c,"course_food_safety",4.5,world),/at most 4/);
+ c=studyCourse(c,"course_food_safety",4,world).character;
+ assert.throws(()=>studyCourse(c,"course_food_safety",1,world),/daily study limit/);
+ c=completeCourse(c,"course_food_safety",world);
+ assert.equal(c.skills.food_safety.level,32);
+ const examQuestions=getCertificateExamQuestions("cert_food_safety");
+ const answers={food_1:"b",food_2:"a",food_3:"c",food_4:"b",food_5:"a"};
+ assert.equal(examQuestions.length,5);
+ const exam=attemptCertificateExam(c,"cert_food_safety",world,answers);assert.equal(exam.passed,true);assert.equal(exam.score,100);
  assert.equal(evaluateJobApplication(exam.character,"job_food_service",world).eligible,true);
 });
-test("business license, startup capital and daily settlement use integer units",()=>{
- const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu",characterId:"founder_1"},world);
- c=obtainBusinessLicense(c,"market_stall",world);const created=createBusiness(c,"city_guangfu","market_stall",world,"business_1");
- const settled=settleBusinessDay(created.business,{grossRevenueGcuMinor:5000,costOfGoodsGcuMinor:2000,payrollGcuMinor:500,operatingCostGcuMinor:1000,taxRateBps:1200});
- assert.equal(settled.settlement.operatingProfitGcuMinor,1500);assert.equal(settled.settlement.taxGcuMinor,180);assert.equal(settled.settlement.netProfitGcuMinor,1320);
+test("certificate exam grades answers rather than automatically granting a credential",()=>{
+ const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu"},world);
+ c=enrollCourse(c,"course_food_safety",world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=completeCourse(c,"course_food_safety",world);
+ const result=attemptCertificateExam(c,"cert_food_safety",world,{food_1:"a",food_2:"b",food_3:"a",food_4:"a",food_5:"c"});
+ assert.equal(result.passed,false);assert.equal(result.score,0);assert.equal(result.character.certificates.length,0);
 });
-
+test("employment offer reserves a real finite employer payroll and pays local currency",()=>{
+ const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu"},world);
+ c=enrollCourse(c,"course_food_safety",world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=studyCourse(c,"course_food_safety",4,world).character;c=completeCourse(c,"course_food_safety",world);
+ c=attemptCertificateExam(c,"cert_food_safety",world,{food_1:"b",food_2:"a",food_3:"c",food_4:"b",food_5:"a"}).character;
+ const hired=acceptJobOffer(c,"job_food_service",world),balanceBefore=hired.character.wallet.balanceMinor;
+ const paid=settleEmploymentShift(hired.character,hired.contract.contractId,8,world);
+ assert.ok(paid.character.wallet.balanceMinor>balanceBefore);
+ assert.equal(paid.receipt.hoursWorked,8);
+ assert.throws(()=>settleEmploymentShift(paid.character,hired.contract.contractId,5,world),/daily work limit/);
+ assert.equal(world.jobOpenings.job_food_service,23);
+});
+test("business startup charges both working capital and inventory and records sales",()=>{
+ const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu",characterId:"founder_1"},world);
+ const estimate=estimateBusinessLaunch(c,"city_guangfu","market_stall",world);
+ assert.equal(estimate.totalGcu,285);
+ c=obtainBusinessLicense(c,"market_stall",world);
+ const created=createBusiness(c,"city_guangfu","market_stall",world,"business_1");
+ assert.equal(created.business.inventoryUnits,60);
+ assert.equal(created.business.cashBalanceGcuMinor,18000);
+ const sale=sellBusinessGoods(created.business,10,world);
+ assert.equal(sale.receipt.unitsSold,10);assert.ok(sale.business.cashBalanceGcuMinor>created.business.cashBalanceGcuMinor);
+ const restock=restockBusinessInventory(sale.business,5,world);
+ assert.equal(restock.business.inventoryUnits,55);
+ assert.equal(restock.business.cashBalanceGcuMinor<sale.business.cashBalanceGcuMinor,true);
+});
+test("business cannot sell more than inventory or restock without cash",()=>{
+ const world=initializeWorld();let c=createCharacter({birthplaceCityId:"city_guangfu"},world);
+ c=obtainBusinessLicense(c,"market_stall",world);const b=createBusiness(c,"city_guangfu","market_stall",world).business;
+ assert.throws(()=>sellBusinessGoods(b,1000,world),/capacity|inventory/);
+ assert.throws(()=>restockBusinessInventory({...b,cashBalanceGcuMinor:0},1,world),/insufficient/);
+});
 test("world atlas and five city blockout layouts have valid references",async()=>{
  const {getWorldMap,getAllCityBlockouts,validateMapAssets}=await import("../src/index.js");
  const validation=validateMapAssets();assert.equal(validation.valid,true,validation.errors.join("; "));
@@ -42,4 +83,30 @@ test("world atlas and five city blockout layouts have valid references",async()=
  assert.equal(atlas.features.filter(x=>x.featureType==="region").length,72);
  assert.equal(blockouts.length,5);
  assert.ok(blockouts.every(x=>x.parcels.length===16&&x.roads.length===10&&x.pois.length===8));
+});
+async function withApi(fn){
+ const server=createApiServer();await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
+ const address=server.address(),base="http://127.0.0.1:"+address.port;
+ try{return await fn(base);}finally{await new Promise(resolve=>server.close(resolve));}
+}
+test("API exposes city blockout and persists authoritative career/business state for its process",async()=>{
+ await withApi(async base=>{
+  const blockout=await fetch(base+"/v1/worlds/santa-world-v1/cities/city_guangfu/blockout");
+  assert.equal(blockout.status,200);assert.equal((await blockout.json()).parcels.length,16);
+  const created=await fetch(base+"/v1/characters",{method:"POST",headers:{"content-type":"application/json","idempotency-key":"character-create-01"},body:JSON.stringify({birthplaceCityId:"city_guangfu",age:18})});
+  assert.equal(created.status,201);const {character}=await created.json();
+  const enrollBody=JSON.stringify({courseId:"course_food_safety"});
+  const headers={"content-type":"application/json","idempotency-key":"course-enroll-01"};
+  const first=await fetch(base+"/v1/characters/"+character.characterId+"/courses/enroll",{method:"POST",headers,body:enrollBody});
+  const firstJson=await first.json();assert.equal(first.status,200);
+  const repeat=await fetch(base+"/v1/characters/"+character.characterId+"/courses/enroll",{method:"POST",headers,body:enrollBody});
+  assert.deepEqual(await repeat.json(),firstJson);
+  const conflict=await fetch(base+"/v1/characters/"+character.characterId+"/courses/enroll",{method:"POST",headers,body:JSON.stringify({courseId:"course_customer_service"})});
+  assert.equal(conflict.status,409);
+  const forged=await fetch(base+"/v1/characters/"+character.characterId+"/courses/complete",{method:"POST",headers:{"content-type":"application/json","idempotency-key":"course-complete-01"},body:JSON.stringify({courseId:"course_food_safety",character:{skills:{food_safety:{level:100}},courseEnrollments:[{courseId:"course_food_safety",status:"enrolled",completedHours:999}]}})});
+  assert.equal(forged.status,400);
+  const health=await fetch(base+"/health");const status=await health.json();assert.equal(status.productionReady,false);assert.equal(status.authentication,"disabled");
+  const publicSettlement=await fetch(base+"/v1/businesses/settle",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+  assert.equal(publicSettlement.status,404);
+ });
 });
