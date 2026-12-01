@@ -18,7 +18,7 @@ DATABASE_URL=postgres://santa:password@127.0.0.1:5432/santa npm run start:world-
 - `SANTA_WORLD_TICK_INTERVAL_MS`：现实时间 tick 间隔，默认 60000ms。
 - `SANTA_WORLD_LEASE_SECONDS`：数据库写入租约，默认 30 秒，允许范围 5–120 秒。
 
-可运行多个 Worker 实例；同一 world_id 只有持有有效 fencing token 的实例可以提交 tick。遇到租约冲突时实例等待下一轮，不会强行覆盖当前 owner。
+可运行多个 Worker 实例；同一 world_id 只有持有有效 fencing token 的实例可以提交 tick。遇到租约冲突时实例等待下一轮，不会强行覆盖当前 owner。遇到可识别的 PostgreSQL 瞬时断连、死锁、序列化冲突和连接超时，会采用有上限的指数退避自动重试；配置错误、约束错误等永久故障仍会退出并报告。
 
 ## 3. Tick 提交协议
 
@@ -39,6 +39,6 @@ DATABASE_URL=postgres://santa:password@127.0.0.1:5432/santa npm run start:world-
 
 ## 5. 验收与限制
 
-CI 覆盖首次初始化、连续 tick、重启恢复、快照哈希校验和异常释放租约。尚需在真实 PostgreSQL 环境执行多 Worker 竞争、Worker 强杀、数据库短暂不可用、租约过期、旧 fencing token 拒绝和恢复点一致性测试。
+CI 覆盖首次初始化、连续 tick、重启恢复、快照哈希校验、瞬时数据库断连重试、永久错误不重试和异常释放租约。尚需在真实 PostgreSQL 环境执行多 Worker 竞争、Worker 强杀、数据库短暂不可用、租约过期、旧 fencing token 拒绝和恢复点一致性测试。
 
 生产上线前仍需完成数据库备份/PITR、监控告警、实时多人玩家状态同步、压测和安全审计；health 的 `productionReady` 保持 false。

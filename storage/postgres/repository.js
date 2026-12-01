@@ -1,6 +1,6 @@
 import {readFile} from "node:fs/promises";
 import {randomUUID} from "node:crypto";
-import {canonicalJson} from "../../packages/world-core/src/serialization.js";
+import {canonicalJson,hashWorldSnapshot} from "../../packages/world-core/src/serialization.js";
 function fail(message,statusCode=400){return Object.assign(new Error(message),{statusCode});}
 function assertAccount(accountId){if(typeof accountId!=="string"||!/^[0-9a-f-]{36}$/i.test(accountId))throw fail("valid accountId is required");}
 function assertIdempotency(key,scope,hash){if(typeof key!=="string"||key.length<8||key.length>128||typeof scope!=="string"||!scope||typeof hash!=="string"||!/^[0-9a-f]{64}$/i.test(hash))throw fail("valid idempotency key, scope and SHA-256 request hash are required");}
@@ -35,7 +35,7 @@ export class PostgresRepository{
  async getWorldSnapshot(worldId){const r=await this.pool.query("SELECT world_id,world_version,world_tick,world_time,snapshot,snapshot_hash,updated_at FROM world_snapshots WHERE world_id=$1",[worldId]);return r.rows[0]??null;}
  async initializeWorldSnapshot({snapshot,snapshotHash,ownerId,fencingToken}){
   if(!snapshot?.worldId||snapshot.worldTick!==0||typeof snapshot.worldTime!=="string")throw fail("initial world snapshot must start at tick zero");
-  if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash))throw fail("snapshot hash must be SHA-256 hex");
+  if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash)||hashWorldSnapshot(snapshot)!==snapshotHash)throw fail("initial world snapshot hash is invalid");
   return this.transaction(async client=>{
    const lease=await client.query("SELECT owner_id,fencing_token FROM world_leases WHERE world_id=$1 AND lease_until>NOW() FOR UPDATE",[snapshot.worldId]);
    if(!lease.rowCount||lease.rows[0].owner_id!==ownerId||Number(lease.rows[0].fencing_token)!==Number(fencingToken))throw fail("world simulation lease is missing or stale",409);
@@ -154,6 +154,7 @@ export class PostgresRepository{
    if(!worldResult.rowCount)throw fail("world snapshot is not initialized",503);
    const previous=characterResult.rows[0].state,previousWorld=worldResult.rows[0].snapshot;
    if(Number(worldResult.rows[0].world_tick)!==Number(previousWorld.worldTick))throw fail("world snapshot tick is inconsistent",409);
+   if(hashSnapshot(previousWorld)!==String(worldResult.rows[0].snapshot_hash).trim())throw fail("world snapshot integrity check failed",503);
    const result=await mutate(structuredClone(previous),structuredClone(previousWorld));
    const {world:nextWorld,worldEvent,...response}=result??{},next=response.character;
    if(!next||next.characterId!==characterId||!nextWorld||nextWorld.worldId!==worldId||nextWorld.worldTick!==previousWorld.worldTick)throw fail("world command returned invalid state",500);
@@ -196,7 +197,7 @@ export class PostgresRepository{
  }
  async commitWorldTick({snapshot,snapshotHash,ownerId,fencingToken,expectedPreviousTick,expectedPreviousHash,events=[]}){
   if(!snapshot?.worldId||!Number.isInteger(expectedPreviousTick)||snapshot.worldTick!==expectedPreviousTick+1)throw fail("world tick must advance exactly one step");
-  if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash)||typeof expectedPreviousHash!=="string"||!/^[0-9a-f]{64}$/i.test(expectedPreviousHash))throw fail("snapshot hashes must be SHA-256 hex");
+  if(typeof snapshotHash!=="string"||!/^[0-9a-f]{64}$/i.test(snapshotHash)||hashWorldSnapshot(snapshot)!==snapshotHash||typeof expectedPreviousHash!=="string"||!/^[0-9a-f]{64}$/i.test(expectedPreviousHash))throw fail("snapshot hashes must be valid SHA-256 digests");
   return this.transaction(async client=>{
    const lease=await client.query("SELECT owner_id,fencing_token FROM world_leases WHERE world_id=$1 AND lease_until>NOW() FOR UPDATE",[snapshot.worldId]);
    if(!lease.rowCount||lease.rows[0].owner_id!==ownerId||Number(lease.rows[0].fencing_token)!==Number(fencingToken))throw fail("world simulation lease is missing or stale",409);
@@ -212,12 +213,14 @@ export class PostgresRepository{
    return {worldId:snapshot.worldId,worldTick:snapshot.worldTick,eventsCommitted:events.length,fencingToken};
   });
  }
- async createBusinessAtomic({accountId,characterId,idempotencyKey,scope="business:create",requestHash,status=201},createFn){
+ async createBusinessAtomic({accountId,characterId,worldId,idempotencyKey,scope="business:create",requestHash,status=201},createFn,fallbackWorld){
   assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);
   return this.transaction(async client=>{
    const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;
    const r=await client.query("SELECT state FROM characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);if(!r.rowCount)throw fail("character not found",404);
-   const previous=r.rows[0].state,result=await createFn(structuredClone(previous)),next=result?.character,business=result?.business;
+   const world=await client.query("SELECT world_tick,snapshot,snapshot_hash FROM world_snapshots WHERE world_id=$1 FOR SHARE",[worldId]);
+   if(!world.rowCount||Number(world.rows[0].world_tick)!==Number(world.rows[0].snapshot.worldTick)||hashWorldSnapshot(world.rows[0].snapshot)!==String(world.rows[0].snapshot_hash).trim())throw fail("world snapshot is unavailable, inconsistent or corrupt",503);
+   const previous=r.rows[0].state,result=await createFn(structuredClone(previous),structuredClone(world.rows[0].snapshot)),next=result?.character,business=result?.business;
    if(!next||next.characterId!==characterId||!business||business.ownerCharacterId!==characterId)throw fail("business creation returned invalid state",500);
    await client.query("UPDATE characters SET state=$3::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND character_id=$2",[accountId,characterId,JSON.stringify(next)]);
    const before=previous.wallet,after=next.wallet;if(before.currencyId!==after.currencyId)throw fail("wallet currency changed during business registration",409);
@@ -230,7 +233,31 @@ export class PostgresRepository{
    }
    await client.query("INSERT INTO businesses(business_id,account_id,owner_character_id,city_id,country_id,currency_id,status,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb)",[business.businessId,accountId,characterId,business.cityId,business.countryId,business.currencyId,business.status,JSON.stringify(business)]);
    for(const entry of business.ledgerEntries??[])await client.query("INSERT INTO business_ledger(business_id,entry_id,entry_type,amount_gcu_minor,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(business_id,entry_id) DO NOTHING",[business.businessId,entry.entryId,entry.type,(entry.capitalGcuMinor??0)+(entry.inventoryGcuMinor??0),JSON.stringify(entry)]);
+   await client.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,'business_created',$4::jsonb)",[worldId,"business_created:"+business.businessId,world.rows[0].world_tick,JSON.stringify({businessId:business.businessId,ownerCharacterId:characterId,businessTypeId:business.businessTypeId,cityId:business.cityId})]);
    const response={character:next,business};await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response});return {replayed:false,status,response};
+  });
+ }
+ async executeBusinessWorldCommand({accountId,businessId,worldId,idempotencyKey,scope,eventType="business_command",requestHash,status=200},mutate){
+  assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);
+  return this.transaction(async client=>{
+   const prior=await this.readIdempotency(client,{accountId,idempotencyKey,scope,requestHash});if(prior)return prior;
+   const businessResult=await client.query("SELECT state FROM businesses WHERE account_id=$1 AND business_id=$2 FOR UPDATE",[accountId,businessId]);
+   if(!businessResult.rowCount)throw fail("business not found",404);
+   const worldResult=await client.query("SELECT world_tick,snapshot,snapshot_hash FROM world_snapshots WHERE world_id=$1 FOR SHARE",[worldId]);
+   if(!worldResult.rowCount||Number(worldResult.rows[0].world_tick)!==Number(worldResult.rows[0].snapshot.worldTick)||hashWorldSnapshot(worldResult.rows[0].snapshot)!==String(worldResult.rows[0].snapshot_hash).trim())throw fail("world snapshot is unavailable, inconsistent or corrupt",503);
+   const previous=businessResult.rows[0].state,result=await mutate(structuredClone(previous),structuredClone(worldResult.rows[0].snapshot)),next=result?.business??result;
+   if(!next||next.businessId!==businessId||next.ownerCharacterId!==previous.ownerCharacterId)throw fail("business command returned invalid state",500);
+   await client.query("UPDATE businesses SET status=$3,state=$4::jsonb,version=version+1,updated_at=NOW() WHERE account_id=$1 AND business_id=$2",[accountId,businessId,next.status,JSON.stringify(next)]);
+   const oldEntries=new Set((previous.ledgerEntries??[]).map(x=>x.entryId));
+   for(const entry of next.ledgerEntries??[]){
+    if(oldEntries.has(entry.entryId))continue;
+    const amount=entry.amountGcuMinor??entry.grossRevenueGcuMinor??entry.costGcuMinor??entry.netProfitGcuMinor??0;
+    await client.query("INSERT INTO business_ledger(business_id,entry_id,entry_type,amount_gcu_minor,payload) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT(business_id,entry_id) DO NOTHING",[businessId,entry.entryId,entry.type,amount,JSON.stringify(entry)]);
+   }
+   const eventId="business:"+businessId+":"+idempotencyKey,payload={businessId,ownerCharacterId:next.ownerCharacterId,eventType,worldTick:worldResult.rows[0].world_tick,receipt:result?.receipt??null};
+   await client.query("INSERT INTO world_events(world_id,event_id,world_tick,event_type,payload) VALUES($1,$2,$3,$4,$5::jsonb)",[worldId,eventId,worldResult.rows[0].world_tick,eventType,JSON.stringify(payload)]);
+   await this.writeIdempotency(client,{accountId,idempotencyKey,scope,requestHash,status,response:result});
+   return {replayed:false,status,response:result};
   });
  }
  async executeBusinessCommand({accountId,businessId,idempotencyKey,scope,requestHash,status=200},mutate){

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {advanceOneWorldTick,hashWorldSnapshot} from "../src/worker.js";
+import {advanceOneWorldTick,hashWorldSnapshot,runWorldWorker} from "../src/worker.js";
 import {initializeWorld} from "../../../packages/world-core/src/index.js";
 class FakeRepository{
  constructor(){this.snapshot=null;this.events=[];this.fencing=0;this.lease=null;this.releaseCount=0;}
@@ -28,4 +28,16 @@ test("world worker refuses a corrupt snapshot and still releases its lease",asyn
  repository.snapshot={snapshot,snapshot_hash:"0".repeat(64),world_tick:0};
  await assert.rejects(()=>advanceOneWorldTick({repository,ownerId:"worker-test"}),/snapshot hash mismatch/);
  assert.equal(repository.releaseCount,1);assert.equal(repository.snapshot.snapshot.worldTick,0);
+});
+
+test("world worker retries transient database failures with bounded backoff and stops on abort",async()=>{
+ const repository=new FakeRepository(),originalAcquire=repository.acquireWorldLease.bind(repository);let attempts=0,retries=0;
+ repository.acquireWorldLease=async(...args)=>{attempts++;if(attempts===1)throw Object.assign(new Error("connection reset"),{code:"ECONNRESET"});return originalAcquire(...args);};
+ const controller=new AbortController();
+ await runWorldWorker({repository,ownerId:"retry-worker",intervalMs:250,retryBaseMs:250,retryMaxMs:500,signal:controller.signal,onRetry:info=>{retries++;assert.equal(info.delayMs,250);},onTick:()=>controller.abort()});
+ assert.equal(attempts,2);assert.equal(retries,1);assert.equal(repository.snapshot.snapshot.worldTick,1);
+});
+test("world worker does not retry permanent database constraint failures",async()=>{
+ const repository=new FakeRepository();repository.acquireWorldLease=async()=>{throw Object.assign(new Error("duplicate key"),{code:"23505"});};
+ await assert.rejects(()=>runWorldWorker({repository,ownerId:"permanent-worker",intervalMs:250}),/duplicate key/);
 });

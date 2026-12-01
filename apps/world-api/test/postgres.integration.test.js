@@ -107,5 +107,32 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
   assert.equal(next.snapshot.employers.find(x=>x.id==="employer_food_group").payrollReserveGcuMinor,payroll.world.employers.find(x=>x.id==="employer_food_group").payrollReserveGcuMinor);
   const saved=await repository.getWorldSnapshot(worldId);
   assert.equal(saved.snapshot_hash,hashWorldSnapshot(saved.snapshot));
+  const currentWorldRecord=await repository.getWorldSnapshot(worldId);
+  await repository.pool.query("UPDATE world_snapshots SET snapshot_hash=$2 WHERE world_id=$1",[worldId,"0".repeat(64)]);
+  await assert.rejects(()=>repository.executeCharacterWorldCommand({
+   accountId,characterId,worldId,idempotencyKey:"corrupt-world-"+suffix.slice(0,12),scope:"integration:corrupt-world",requestHash:requestHash({}) 
+  },(c,w)=>({character:c,world:w,worldEvent:{eventId:"corrupt-test:"+suffix,eventType:"test",payload:{}}}),hashWorldSnapshot),error=>error.statusCode===503);
+  await repository.pool.query("UPDATE world_snapshots SET snapshot_hash=$2 WHERE world_id=$1",[worldId,currentWorldRecord.snapshot_hash]);
+  const licensed=await repository.executeCharacterWorldCommand({
+   accountId,characterId,worldId,idempotencyKey:"business-license-"+suffix.slice(0,12),scope:"integration:business:license",requestHash:requestHash({businessTypeId:"market_stall"})
+  },(c,w)=>{
+   const updated={...c,businessLicenses:[...(c.businessLicenses??[]),{licenseId:"license_micro_trade",businessTypeId:"market_stall",countryId:c.currentCountryId,issuedAtWorldTick:w.worldTick,status:"valid",feePaidMinor:1,currencyId:c.wallet.currencyId}],wallet:{...c.wallet,balanceMinor:c.wallet.balanceMinor-1}};
+   return {character:updated,world:w,worldEvent:{eventId:"business_license_test:"+characterId,eventType:"business_license_issued",payload:{characterId}}};
+  },hashWorldSnapshot);
+  assert.equal(licensed.response.character.businessLicenses.at(-1).status,"valid");
+  const businessBody={businessTypeId:"market_stall"};
+  const createdBusiness=await repository.createBusinessAtomic({
+   accountId,characterId,worldId,idempotencyKey:"business-create-"+suffix.slice(0,12),scope:"integration:business:create",requestHash:requestHash(businessBody),status:201
+  },(c,w)=>{
+   const business={businessId:"business_"+characterId+"_test",ownerCharacterId:characterId,businessTypeId:"market_stall",cityId:c.currentCityId,countryId:c.currentCountryId,currencyId:c.wallet.currencyId,status:"active",inventoryUnits:60,unitCostGcuMinor:100,unitPriceGcuMinor:150,dailySalesLimitUnits:30,soldUnitsAtWorldTick:0,salesWorldTick:w.worldTick,ledgerEntries:[]};
+   return {character:{...c,wallet:{...c.wallet,balanceMinor:c.wallet.balanceMinor-1000}},business};
+  },world);
+  const businessId=createdBusiness.response.business.businessId;
+  const sale=await repository.executeBusinessWorldCommand({
+   accountId,businessId,worldId,idempotencyKey:"business-sale-"+suffix.slice(0,12),scope:"integration:business:sale",eventType:"business_goods_sold",requestHash:requestHash({units:30})
+  },(b,w)=>{const sold={...b,inventoryUnits:b.inventoryUnits-30,soldUnitsAtWorldTick:30,salesWorldTick:w.worldTick,ledgerEntries:[...(b.ledgerEntries??[]),{entryId:"sale_test_1",type:"retail_sale",grossRevenueGcuMinor:4500}]};return {business:sold,receipt:{unitsSold:30,worldTick:w.worldTick}};},world);
+  assert.equal(sale.response.receipt.worldTick,1);
+  const businessSaved=await repository.getBusiness(accountId,businessId);
+  assert.equal(businessSaved.soldUnitsAtWorldTick,30);
  }finally{await repository.close();}
 });

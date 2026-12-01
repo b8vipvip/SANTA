@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createApiServer} from "../src/server.js";
+import {createApiServer,validateWorldSnapshotRecord} from "../src/server.js";
+import {initializeWorld,hashWorldSnapshot} from "../../../packages/world-core/src/index.js";
 
 async function withServer(run){
  const server=createApiServer();
@@ -108,4 +109,12 @@ test("employment contract acceptance and payroll update shared world state atomi
   assert.equal(nextShift.status,200,JSON.stringify(nextShift.data));
   assert.ok(nextShift.data.receipt.remainingEmployerPayrollGcuMinor<shift.data.receipt.remainingEmployerPayrollGcuMinor);
  });
+});
+
+test("persisted world snapshots are verified before API reads or startup",()=>{
+ const world=initializeWorld(),record={world_id:world.worldId,world_version:world.worldVersion,world_tick:world.worldTick,world_time:world.worldTime,snapshot:world,snapshot_hash:hashWorldSnapshot(world)};
+ assert.equal(validateWorldSnapshotRecord(record,world.worldId),world);
+ assert.throws(()=>validateWorldSnapshotRecord({...record,snapshot_hash:"0".repeat(64)},world.worldId),/integrity check failed/);
+ assert.throws(()=>validateWorldSnapshotRecord({...record,world_tick:world.worldTick+1},world.worldId),/integrity check failed/);
+ assert.throws(()=>validateWorldSnapshotRecord(record,"another-world"),/integrity check failed/);
 });

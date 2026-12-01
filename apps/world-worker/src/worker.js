@@ -33,6 +33,10 @@ export async function advanceOneWorldTick({repository,worldId=getWorldSeed().wor
   return {snapshot:next,snapshotHash,commit:committed};
  }finally{await repository.releaseWorldLease(worldId,ownerId,fencingToken);}
 }
+export function isTransientWorldWorkerError(error){
+ const code=String(error?.code??"");
+ return code.startsWith("08")||new Set(["40001","40P01","55P03","53300","57P01","57P02","57P03","ECONNRESET","ECONNREFUSED","ETIMEDOUT","EPIPE","EHOSTUNREACH","ENETUNREACH","EAI_AGAIN"]).has(code);
+}
 function wait(ms,signal){
  if(signal?.aborted)return Promise.resolve();
  return new Promise(resolveWait=>{
@@ -41,11 +45,22 @@ function wait(ms,signal){
   if(signal?.aborted)done();else signal?.addEventListener("abort",done,{once:true});
  });
 }
-export async function runWorldWorker({repository,worldId=getWorldSeed().worldId,ownerId=randomUUID(),leaseSeconds=30,hours=24,intervalMs=60000,signal,onTick,onLeaseBusy}){
+export async function runWorldWorker({repository,worldId=getWorldSeed().worldId,ownerId=randomUUID(),leaseSeconds=30,hours=24,intervalMs=60000,retryBaseMs=1000,retryMaxMs=30000,signal,onTick,onLeaseBusy,onRetry}){
  if(!Number.isInteger(intervalMs)||intervalMs<250)throw new RangeError("intervalMs must be at least 250ms");
+ if(!Number.isInteger(retryBaseMs)||retryBaseMs<100||!Number.isInteger(retryMaxMs)||retryMaxMs<retryBaseMs)throw new RangeError("invalid worker retry backoff");
+ let failures=0;
  while(!signal?.aborted){
-  try{const result=await advanceOneWorldTick({repository,worldId,ownerId,leaseSeconds,hours});onTick?.(result);}
-  catch(error){if(error?.statusCode!==409)throw error;onLeaseBusy?.(error);}
+  let result;
+  try{result=await advanceOneWorldTick({repository,worldId,ownerId,leaseSeconds,hours});}
+  catch(error){
+   if(signal?.aborted)break;
+   if(error?.statusCode===409){onLeaseBusy?.(error);await wait(intervalMs,signal);continue;}
+   if(!isTransientWorldWorkerError(error))throw error;
+   const delayMs=Math.min(retryBaseMs*2**Math.min(failures,10),retryMaxMs);failures++;
+   onRetry?.({error,delayMs,attempt:failures});
+   await wait(delayMs,signal);continue;
+  }
+  failures=0;onTick?.(result);
   await wait(intervalMs,signal);
  }
 }
@@ -57,7 +72,8 @@ async function main(){
   await repository.migrate();
   await runWorldWorker({repository,ownerId,leaseSeconds:Number(process.env.SANTA_WORLD_LEASE_SECONDS??30),hours:Number(process.env.SANTA_WORLD_TICK_HOURS??24),intervalMs:Number(process.env.SANTA_WORLD_TICK_INTERVAL_MS??60000),signal:controller.signal,
    onTick:result=>process.stdout.write(JSON.stringify({event:"world_tick_committed",...result.commit})+"\n"),
-   onLeaseBusy:error=>process.stderr.write(JSON.stringify({event:"world_lease_busy",message:error.message})+"\n")});
+   onLeaseBusy:error=>process.stderr.write(JSON.stringify({event:"world_lease_busy",message:error.message})+"\n"),
+   onRetry:retry=>process.stderr.write(JSON.stringify({event:"world_worker_retry",attempt:retry.attempt,delayMs:retry.delayMs,code:retry.error?.code??null,message:retry.error.message})+"\n")});
  }finally{await repository.close();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(error=>{process.stderr.write("SANTA world worker failed: "+error.message+"\n");process.exitCode=1;});

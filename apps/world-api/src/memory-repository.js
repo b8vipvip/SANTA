@@ -90,15 +90,27 @@ export class MemoryGameRepository{
   return [...this.businesses.values()].filter(x=>x.accountId===accountId&&(!characterId||x.business.ownerCharacterId===characterId)).map(x=>structuredClone(x.business));
  }
  async getBusiness(accountId,businessId){const x=this.businesses.get(accountId+":"+businessId);return x?structuredClone(x.business):null;}
- async createBusinessAtomic({accountId,characterId,idempotencyKey,scope="business:create",requestHash,status=201},createFn){
+ async createBusinessAtomic({accountId,characterId,worldId,idempotencyKey,scope="business:create",requestHash,status=201},createFn,fallbackWorld){
   validateKey(idempotencyKey,scope,requestHash);
   const prior=this.getReplay(accountId,idempotencyKey,scope,requestHash);if(prior)return prior;
   const record=this.characters.get(accountId+":"+characterId);if(!record)throw fail("character not found",404);
-  const result=await createFn(structuredClone(record.character)),next=result?.character,business=result?.business;
+  if(!fallbackWorld||fallbackWorld.worldId!==worldId)throw fail("world state is unavailable",503);
+  const result=await createFn(structuredClone(record.character),structuredClone(fallbackWorld)),next=result?.character,business=result?.business;
   if(!next||next.characterId!==characterId||!business||business.ownerCharacterId!==characterId)throw fail("business creation returned invalid state",500);
   if(next.wallet.currencyId!==record.character.wallet.currencyId||next.wallet.balanceMinor>record.character.wallet.balanceMinor||next.wallet.balanceMinor<0)throw fail("invalid business startup wallet delta",409);
   if(this.businesses.has(accountId+":"+business.businessId))throw fail("business id already exists",409);
   record.character=structuredClone(next);this.businesses.set(accountId+":"+business.businessId,{accountId,business:structuredClone(business)});
+  this.storeReplay(accountId,idempotencyKey,scope,requestHash,status,result);
+  return {replayed:false,status,response:structuredClone(result)};
+ }
+ async executeBusinessWorldCommand({accountId,businessId,idempotencyKey,scope,eventType="business_command",requestHash,status=200},mutate,fallbackWorld){
+  validateKey(idempotencyKey,scope,requestHash);
+  const prior=this.getReplay(accountId,idempotencyKey,scope,requestHash);if(prior)return prior;
+  const record=this.businesses.get(accountId+":"+businessId);if(!record)throw fail("business not found",404);
+  if(!fallbackWorld?.worldId||!Number.isInteger(fallbackWorld.worldTick))throw fail("world state is unavailable",503);
+  const result=await mutate(structuredClone(record.business),structuredClone(fallbackWorld)),next=result?.business??result;
+  if(!next||next.businessId!==businessId||next.ownerCharacterId!==record.business.ownerCharacterId)throw fail("business command returned invalid state",500);
+  record.business=structuredClone(next);
   this.storeReplay(accountId,idempotencyKey,scope,requestHash,status,result);
   return {replayed:false,status,response:structuredClone(result)};
  }

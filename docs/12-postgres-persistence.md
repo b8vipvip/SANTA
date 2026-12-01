@@ -49,7 +49,7 @@ PostgreSQL 用于账户、session、角色、钱包、企业、账本和世界�
 - Refresh session 轮换在一个数据库事务中先撤销旧 token、再插入新 token；若插入失败，事务回滚，旧 session 不会被提前注销。
 - 角色创建、查询、课程学习、证书考试、工作合同和企业操作均要求认证并按 account_id 隔离。
 - 角色/企业经济命令要求 Idempotency-Key 和请求 SHA-256；重复相同请求重放原响应，不同请求复用同 key 返回冲突。
-- 企业创建将角色钱包扣款、企业状态、企业账本和幂等记录放在同一个数据库事务。
+- 企业创建、营业执照、销售和补货使用数据库中的当前 world snapshot；业务命令对快照加共享锁，阻止 tick 在计价/销售限额计算期间前进，并将业务账本与世界事件原子提交。
 - 雇佣合同接受与工资结算通过角色 + world snapshot 联合事务提交：招聘名额、雇主 payroll reserve、角色钱包、wallet ledger、世界事件和幂等响应一起提交；worker 使用前一快照哈希 CAS，不能覆盖同一 world_tick 内的玩家经济变更。
 - API 启动时恢复最新 world snapshot，并在持久化模式下定期刷新世界读模型；未配置 PostgreSQL 时只允许 loopback 内存模式。
 

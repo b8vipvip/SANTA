@@ -21,6 +21,15 @@ function domainStatus(error){
  const message=error instanceof Error?error.message:"unknown error";
  return /not found|unknown|not available|required|must|insufficient|invalid|too large|adult|course|certificate|license|already|limit|rejected|not active|no inventory|recognized|currency|payroll|exam|study|work shift|daily/.test(message)?400:500;
 }
+export function validateWorldSnapshotRecord(record,expectedWorldId){
+ const snapshot=record?.snapshot,storedHash=String(record?.snapshot_hash??record?.snapshotHash??"").trim();
+ const rowWorldId=record?.world_id??record?.worldId,rowTick=Number(record?.world_tick??record?.worldTick),rowVersion=Number(record?.world_version??record?.worldVersion);
+ const rowTime=record?.world_time??record?.worldTime;
+ if(!snapshot||rowWorldId!==expectedWorldId||snapshot.worldId!==expectedWorldId||!Number.isInteger(snapshot.worldTick)||snapshot.worldTick<0||rowTick!==snapshot.worldTick||!Number.isInteger(snapshot.worldVersion)||rowVersion!==snapshot.worldVersion||typeof snapshot.worldTime!=="string"||!Number.isFinite(Date.parse(snapshot.worldTime))||!Number.isFinite(Date.parse(rowTime))||Date.parse(snapshot.worldTime)!==Date.parse(rowTime)||!/^[0-9a-f]{64}$/i.test(storedHash)||hashWorldSnapshot(snapshot)!==storedHash){
+  throw Object.assign(new Error("persisted world snapshot integrity check failed"),{statusCode:503});
+ }
+ return snapshot;
+}
 function principalFromSession(session){
  if(!session)return null;
  return {accountId:session.accountId??session.account_id,sessionId:session.sessionId??session.session_id,email:session.email??session.email_normalized};
@@ -30,8 +39,12 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
  async function refreshWorld(){
   if(!repository.isPersistent||Date.now()-lastWorldRefreshAt<1000)return;
   const saved=await repository.getWorldSnapshot(seed.worldId);
-  if(saved?.snapshot&&saved.snapshot.worldTick>=world.worldTick){world=saved.snapshot;worldSnapshotPersisted=true;}
-  else if(!saved)worldSnapshotPersisted=false;
+  if(saved?.snapshot){
+   const restored=validateWorldSnapshotRecord(saved,seed.worldId);
+   if(restored.worldTick>=world.worldTick)world=restored;
+   worldSnapshotPersisted=true;
+  }else if(worldSnapshotPersisted)throw Object.assign(new Error("persisted world snapshot disappeared"),{statusCode:503});
+  else worldSnapshotPersisted=false;
   lastWorldRefreshAt=Date.now();
  }
  async function authenticate(req){
@@ -158,9 +171,15 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
     if((m=action.match(/^jobs\/([^/]+)\/apply$/)))return send(res,200,evaluateJobApplication(character,m[1],world));
     if((m=action.match(/^jobs\/([^/]+)\/accept$/)))return await mutateCharacterWorld(req,res,principal,characterId,characterId+":job:accept:"+m[1],body,(c,w)=>acceptJobOffer(c,m[1],w),201);
     if((m=action.match(/^employment\/([^/]+)\/settle$/)))return await mutateCharacterWorld(req,res,principal,characterId,characterId+":employment:settle:"+m[1],body,(c,w)=>settleEmploymentShift(c,m[1],body.hours,w));
-    if(action==="businesses/license")return await mutateCharacter(req,res,principal,characterId,characterId+":business:license",body,c=>({character:obtainBusinessLicense(c,body.businessTypeId,world)}));
+    if(action==="businesses/license"){
+     const key=idempotencyKey(req);
+     return await mutateCharacterWorld(req,res,principal,characterId,characterId+":business:license",body,(c,w)=>{
+      const updated=obtainBusinessLicense(c,body.businessTypeId,w),license=updated.businessLicenses.at(-1);
+      return {character:updated,world:w,worldEvent:{eventId:"business_license:"+characterId+":"+key,eventType:"business_license_issued",payload:{characterId,businessTypeId:body.businessTypeId,licenseId:license.licenseId,countryId:license.countryId,feePaidMinor:license.feePaidMinor,currencyId:license.currencyId}}};
+     });
+    }
     if(action==="businesses"){
-     const result=await repository.createBusinessAtomic({accountId:principal.accountId,characterId,idempotencyKey:idempotencyKey(req),scope:characterId+":business:create",requestHash:fingerprint(body),status:201},c=>createBusiness(c,body.cityId,body.businessTypeId,world,body.businessId));
+     const result=await repository.createBusinessAtomic({accountId:principal.accountId,characterId,worldId:world.worldId,idempotencyKey:idempotencyKey(req),scope:characterId+":business:create",requestHash:fingerprint(body),status:201},(c,w)=>createBusiness(c,body.cityId,body.businessTypeId,w,body.businessId),world);
      return send(res,result.status,result.response);
     }
    }
@@ -175,7 +194,7 @@ export function createApiServer({repository=new MemoryGameRepository(),initialWo
     const principal=await requirePrincipal(req,res);if(!principal)return;
     const businessId=businessMatch[1],body=await readBody(req),business=await repository.getBusiness(principal.accountId,businessId);
     if(!business)return send(res,404,{error:"business not found"});
-    const action=businessMatch[2],result=await repository.executeBusinessCommand({accountId:principal.accountId,businessId,idempotencyKey:idempotencyKey(req),scope:"business:"+businessId+":"+action,requestHash:fingerprint(body)},b=>action==="sell"?sellBusinessGoods(b,body.units,world):restockBusinessInventory(b,body.units,world));
+    const action=businessMatch[2],result=await repository.executeBusinessWorldCommand({accountId:principal.accountId,businessId,worldId:world.worldId,idempotencyKey:idempotencyKey(req),scope:"business:"+businessId+":"+action,requestHash:fingerprint(body),eventType:action==="sell"?"business_goods_sold":"business_inventory_restocked"},(b,w)=>action==="sell"?sellBusinessGoods(b,body.units,w):restockBusinessInventory(b,body.units,w),world);
     return send(res,result.status,result.response);
    }
    const businessRead=path.match(/^\/v1\/businesses\/([^/]+)$/);
@@ -200,12 +219,19 @@ export async function startApiServer({env=process.env}={}){
   repository=new MemoryGameRepository();
  }
  const seed=getWorldSeed();let initialWorld=initializeWorld(seed),worldSnapshotPersisted=false;
- if(repository.isPersistent){const saved=await repository.getWorldSnapshot(seed.worldId);if(saved?.snapshot){initialWorld=saved.snapshot;worldSnapshotPersisted=true;}}
- const server=createApiServer({repository,initialWorld,worldSnapshotPersisted});
- await new Promise((resolveListen,reject)=>{server.once("error",reject);server.listen(port,host,resolveListen);});
- return {server,repository,host,port};
+ try{
+  if(repository.isPersistent){const saved=await repository.getWorldSnapshot(seed.worldId);if(saved?.snapshot){initialWorld=validateWorldSnapshotRecord(saved,seed.worldId);worldSnapshotPersisted=true;}}
+  const server=createApiServer({repository,initialWorld,worldSnapshotPersisted});
+  await new Promise((resolveListen,reject)=>{server.once("error",reject);server.listen(port,host,resolveListen);});
+  return {server,repository,host,port};
+ }catch(error){if(repository.isPersistent)await repository.close().catch(()=>{});throw error;}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- startApiServer().then(({host,port,repository})=>process.stdout.write("SANTA API listening on "+host+":"+port+"; storage="+(repository.isPersistent?"postgresql":"memory")+"; account authentication enabled; world snapshot remains in process memory\n"))
+ startApiServer().then(({host,port,repository,server})=>{
+  process.stdout.write("SANTA API listening on "+host+":"+port+"; storage="+(repository.isPersistent?"postgresql":"memory")+"; account authentication enabled\n");
+  let closing=false;
+  const shutdown=()=>{if(closing)return;closing=true;server.close(async()=>{if(repository.isPersistent)await repository.close();process.exitCode=0;});server.closeAllConnections?.();};
+  process.once("SIGINT",shutdown);process.once("SIGTERM",shutdown);
+ })
  .catch(error=>{process.stderr.write("SANTA API startup failed: "+error.message+"\n");process.exitCode=1;});
 }
