@@ -64,6 +64,7 @@
 - character_id
 - account_id
 - slot_index（1–5）
+- current_season_id（多人角色当前所属赛季）
 - mode（multiplayer / singleplayer）
 - world_id
 - save_id（单机适用）
@@ -91,6 +92,7 @@
 用于将玩家长期数据按领域拆分存储，可通过 character_id 关联：
 - inventory_snapshot_ref / inventory_ledger_cursor
 - wallet_account_id / bank_account_refs
+- season_archive_refs
 - property_refs / vehicle_refs
 - business_refs / contract_refs
 - skill_profile_ref / education_history_ref / employment_history_ref
@@ -109,6 +111,7 @@
 - world_id
 - mode
 - world_status
+- season_id
 - content_version
 - world_time
 - world_tick
@@ -365,7 +368,11 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 - CharacterRespawned
 - PlayerDataCheckpointed
 - PlayerDataRestored
-- WorldClockAdvanced\n- SeasonTransitionStarted\n- SeasonArchiveCommitted\n- SeasonWorldInitialized\n- SeasonSettlementPosted
+- WorldClockAdvanced
+- SeasonTransitionStarted
+- SeasonArchiveCommitted
+- SeasonWorldInitialized
+- SeasonSettlementPosted
 - MapDatasetApproved
 - FictionalNamePublished
 - FictionalEntityCreated
