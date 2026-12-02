@@ -10,27 +10,6 @@ namespace Santa.Client.World
         private const int MaxLedgerEntries = 512;
         private const int NpcsPerCity = 12;
 
-        private sealed class CitySeed
-        {
-            public readonly string id, name, countryId, currencyId;
-            public readonly long population;
-            public readonly int costIndexBps, wageIndexBps;
-            public CitySeed(string id, string name, string countryId, string currencyId, long population, int costIndexBps, int wageIndexBps)
-            {
-                this.id = id; this.name = name; this.countryId = countryId; this.currencyId = currencyId;
-                this.population = population; this.costIndexBps = costIndexBps; this.wageIndexBps = wageIndexBps;
-            }
-        }
-
-        private static readonly CitySeed[] CitySeeds =
-        {
-            new CitySeed("city_guangfu", "广府", "country_linghai", "currency_lhc", 26722000, 10600, 11200),
-            new CitySeed("city_lanport", "岚港", "country_aster", "currency_ast", 23188000, 12800, 13800),
-            new CitySeed("city_vesta", "维斯塔", "country_vesta", "currency_vsc", 19685000, 11800, 12600),
-            new CitySeed("city_southstar", "南星城", "country_southstar", "currency_snr", 18104000, 8200, 7900),
-            new CitySeed("city_new_palm", "新棕榈", "country_palm", "currency_pld", 15438000, 9100, 8600)
-        };
-
         private static readonly string[] Names =
         {
             "林晓", "陈宇", "周宁", "许安", "沈悦", "顾晨", "苏晴", "陆川",
@@ -44,52 +23,233 @@ namespace Santa.Client.World
             "service_worker", "student", "unemployed"
         };
 
+        public static string GetInitialWorldTime()
+        {
+            return LoadEconomySeed().initialWorldTime;
+        }
+
+        private static SinglePlayerEconomySeed LoadEconomySeed()
+        {
+            var asset = Resources.Load<TextAsset>("WorldData/singleplayer-economy-seed");
+            if (asset == null) throw new InvalidOperationException("The offline economy seed asset is missing.");
+            var seed = JsonUtility.FromJson<SinglePlayerEconomySeed>(asset.text);
+            if (seed == null || seed.countries == null || seed.countries.Length != 24 ||
+                seed.cities == null || seed.cities.Length != 24 || seed.currencies == null ||
+                seed.markets == null || seed.markets.Length < 5 || seed.tradeFlows == null)
+                throw new InvalidOperationException("The offline economy seed is incomplete or has an unsupported version.");
+            return seed;
+        }
+
         public static SinglePlayerWorldState CreateInitial(long seed, CityBlockoutFile maps, SinglePlayerCharacterData player)
         {
+            var source = LoadEconomySeed();
+            var startTime = DateTime.Parse(source.initialWorldTime, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind);
             var world = new SinglePlayerWorldState
             {
                 schemaVersion = 1,
+                economySchemaVersion = 1,
                 randomState = Math.Max(1, seed & 0x7fffffffL),
                 simulationTick = 0,
+                worldTime = startTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
                 ledgerSequence = 0,
                 dayIndex = 0,
-                hourOfDay = DateTime.UtcNow.Hour,
+                hourOfDay = startTime.Hour,
                 lastSimulationUtc = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
-                markets = new[]
-                {
-                    Market("market_energy", "综合能源", 125, 980000, 1010000, 180000, 120),
-                    Market("market_food", "基础粮食", 21000, 740000, 725000, 145000, 90),
-                    Market("market_raw_materials", "工业原材料", 48000, 520000, 548000, 95000, 140),
-                    Market("market_freight", "国际综合运价", 92000, 24000, 25200, 4500, 180),
-                    Market("market_electronics", "电子设备", 34000, 310000, 298000, 62000, 110)
-                },
-                cities = new SinglePlayerCityEconomyState[CitySeeds.Length],
-                npcs = new SinglePlayerNpcState[CitySeeds.Length * NpcsPerCity],
+                markets = BuildMarkets(source),
+                countries = BuildCountries(source),
+                currencies = BuildCurrencies(source),
+                tradeFlows = BuildTradeFlows(source),
+                tradeAccounts = BuildTradeAccounts(source),
+                monetaryAuthorities = BuildMonetaryAuthorities(source),
+                fiscalAccounts = BuildFiscalAccounts(source),
+                politics = BuildPolitics(source),
+                cities = BuildCities(source, maps, player),
+                npcs = BuildNpcs(source, maps, ref world.randomState),
                 events = Array.Empty<SinglePlayerWorldEventState>(),
                 ledger = Array.Empty<SinglePlayerEconomyLedgerEntry>()
             };
+            return world;
+        }
 
-            var npcIndex = 0;
-            for (var cityIndex = 0; cityIndex < CitySeeds.Length; cityIndex++)
+        private static SinglePlayerMarketState[] BuildMarkets(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerMarketState[seed.markets.Length];
+            for (var i = 0; i < seed.markets.Length; i++)
             {
-                var seedCity = CitySeeds[cityIndex];
-                var blockout = FindBlockout(maps, seedCity.id);
-                var currencyId = player != null && player.currentCityId == seedCity.id && !string.IsNullOrWhiteSpace(player.currencyId)
-                    ? player.currencyId : seedCity.currencyId;
-                world.cities[cityIndex] = new SinglePlayerCityEconomyState
+                var item = seed.markets[i];
+                var price = Math.Max(1L, (long)Math.Round(item.basePriceGcu * 100d));
+                result[i] = new SinglePlayerMarketState
                 {
-                    cityId = seedCity.id,
-                    cityName = blockout != null && !string.IsNullOrWhiteSpace(blockout.cityName) ? blockout.cityName : seedCity.name,
-                    countryId = seedCity.countryId,
-                    currencyId = currencyId,
-                    population = seedCity.population,
-                    localPriceIndexBps = seedCity.costIndexBps,
-                    wageIndexBps = seedCity.wageIndexBps,
-                    unemploymentBps = 520,
-                    gdpGcuMinor = seedCity.population * 850000L,
-                    treasuryGcuMinor = seedCity.population * 4200L
+                    marketId = item.id,
+                    displayName = item.name,
+                    basePriceGcuMinor = price,
+                    currentPriceGcuMinor = price,
+                    supplyUnits = item.supplyUnits,
+                    demandUnits = item.demandUnits,
+                    inventoryUnits = item.inventoryUnits,
+                    targetInventoryUnits = item.targetInventoryUnits,
+                    volatilityBps = Mathf.Clamp(Mathf.RoundToInt(item.volatility * 10000f), 1, 1000)
                 };
+            }
+            return result;
+        }
 
+        private static SinglePlayerCountryEconomyState[] BuildCountries(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerCountryEconomyState[seed.countries.Length];
+            for (var i = 0; i < seed.countries.Length; i++)
+            {
+                var item = seed.countries[i];
+                var macro = item.macro;
+                result[i] = new SinglePlayerCountryEconomyState
+                {
+                    countryId = item.id, name = item.name, currencyId = item.currencyId,
+                    population = item.population, gdpGcuMinor = GcuBillionToMinor(item.gdpGcuBillion),
+                    growthBps = PercentToBps(macro.growthPct), inflationBps = PercentToBps(macro.inflationPct),
+                    unemploymentBps = PercentToBps(macro.unemploymentPct), policyRateBps = PercentToBps(macro.policyRatePct),
+                    debtToGdpBps = PercentToBps(macro.debtToGdpPct),
+                    tradeBalanceGcuMinor = GcuBillionToMinor(macro.tradeBalanceGcuBillion),
+                    foreignReservesGcuMinor = GcuBillionToMinor(macro.foreignReservesGcuBillion),
+                    riskBps = Mathf.RoundToInt(macro.riskIndex * 100f),
+                    energyImportShareBps = Mathf.RoundToInt(macro.energyImportShare * 10000f),
+                    importShareBps = Mathf.RoundToInt(macro.importShare * 10000f)
+                };
+            }
+            return result;
+        }
+
+        private static SinglePlayerCurrencyState[] BuildCurrencies(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerCurrencyState[seed.currencies.Length];
+            for (var i = 0; i < seed.currencies.Length; i++)
+            {
+                var item = seed.currencies[i];
+                var rate = Math.Max(1L, (long)Math.Round(item.fxToGcu * 1000000d));
+                result[i] = new SinglePlayerCurrencyState
+                {
+                    currencyId = item.id, countryId = item.countryId,
+                    fxRateToGcuMicros = rate, baseFxRateToGcuMicros = rate
+                };
+            }
+            return result;
+        }
+
+        private static SinglePlayerTradeFlowState[] BuildTradeFlows(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerTradeFlowState[seed.tradeFlows.Length];
+            for (var i = 0; i < seed.tradeFlows.Length; i++)
+            {
+                var item = seed.tradeFlows[i];
+                result[i] = new SinglePlayerTradeFlowState
+                {
+                    flowId = item.id, exporterCountryId = item.exporterCountryId,
+                    importerCountryId = item.importerCountryId, commodityMarketId = item.commodityMarketId,
+                    quantityUnits = item.quantityUnits, settlementCurrencyId = item.settlementCurrencyId,
+                    tariffBps = item.tariffBps, freightIndexBps = Mathf.RoundToInt(item.freightIndex * 10000f)
+                };
+            }
+            return result;
+        }
+
+        private static SinglePlayerTradeAccountState[] BuildTradeAccounts(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerTradeAccountState[seed.countries.Length];
+            for (var i = 0; i < seed.countries.Length; i++)
+                result[i] = new SinglePlayerTradeAccountState { countryId = seed.countries[i].id };
+            return result;
+        }
+
+        private static SinglePlayerMonetaryAuthorityState[] BuildMonetaryAuthorities(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerMonetaryAuthorityState[seed.monetaryAuthorities.Length];
+            for (var i = 0; i < seed.monetaryAuthorities.Length; i++)
+            {
+                var item = seed.monetaryAuthorities[i];
+                result[i] = new SinglePlayerMonetaryAuthorityState
+                {
+                    countryId = item.countryId, policyRateBps = PercentToBps(item.policyRatePct),
+                    inflationTargetBps = PercentToBps(item.inflationTargetPct),
+                    foreignReservesGcuMinor = GcuBillionToMinor(item.foreignReservesGcuBillion)
+                };
+            }
+            return result;
+        }
+
+        private static SinglePlayerFiscalAccountState[] BuildFiscalAccounts(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerFiscalAccountState[seed.fiscalAccounts.Length];
+            for (var i = 0; i < seed.fiscalAccounts.Length; i++)
+            {
+                var item = seed.fiscalAccounts[i];
+                result[i] = new SinglePlayerFiscalAccountState
+                {
+                    countryId = item.countryId,
+                    annualRevenueGcuMinor = GcuBillionToMinor(item.annualRevenueGcuBillion),
+                    annualSpendingGcuMinor = GcuBillionToMinor(item.annualSpendingGcuBillion),
+                    debtGcuMinor = GcuBillionToMinor(item.debtGcuBillion),
+                    treasuryCashGcuMinor = GcuBillionToMinor(item.treasuryCashGcuBillion)
+                };
+            }
+            return result;
+        }
+
+        private static SinglePlayerPoliticalState[] BuildPolitics(SinglePlayerEconomySeed seed)
+        {
+            var result = new SinglePlayerPoliticalState[seed.countries.Length];
+            for (var i = 0; i < seed.countries.Length; i++)
+            {
+                var country = seed.countries[i];
+                var coalition = FindGoverningCoalition(seed, country.id);
+                var election = FindElection(seed, country.id);
+                result[i] = new SinglePlayerPoliticalState
+                {
+                    countryId = country.id,
+                    confidenceBps = Mathf.RoundToInt((coalition != null ? coalition.confidenceIndex : country.government.confidenceIndex) * 100f),
+                    nextElectionAt = election != null ? election.nextElectionAt : string.Empty,
+                    electionStatus = election != null ? election.status : "unscheduled"
+                };
+            }
+            return result;
+        }
+
+        private static SinglePlayerCityEconomyState[] BuildCities(SinglePlayerEconomySeed seed, CityBlockoutFile maps, SinglePlayerCharacterData player)
+        {
+            var result = new SinglePlayerCityEconomyState[seed.cities.Length];
+            for (var i = 0; i < seed.cities.Length; i++)
+            {
+                var item = seed.cities[i];
+                var blockout = FindBlockout(maps, item.id);
+                var country = FindSeedCountry(seed, item.countryId);
+                var currencyId = player != null && player.currentCityId == item.id && !string.IsNullOrWhiteSpace(player.currencyId)
+                    ? player.currencyId : item.currencyId;
+                result[i] = new SinglePlayerCityEconomyState
+                {
+                    cityId = item.id,
+                    cityName = blockout != null && !string.IsNullOrWhiteSpace(blockout.cityName) ? blockout.cityName : item.name,
+                    countryId = item.countryId,
+                    currencyId = currencyId,
+                    population = item.population,
+                    energyIntensityBps = Mathf.RoundToInt(item.energyIntensity * 10000f),
+                    importShareBps = Mathf.RoundToInt(item.importShare * 10000f),
+                    localPriceIndexBps = Mathf.RoundToInt(item.localCostIndex * 100f),
+                    wageIndexBps = Mathf.RoundToInt(item.wageIndex * 100f),
+                    unemploymentBps = country != null ? PercentToBps(country.macro.unemploymentPct) : 500,
+                    gdpGcuMinor = item.population * 850000L,
+                    treasuryGcuMinor = item.population * 4200L
+                };
+            }
+            return result;
+        }
+
+        private static SinglePlayerNpcState[] BuildNpcs(SinglePlayerEconomySeed seed, CityBlockoutFile maps, ref long randomState)
+        {
+            var npcs = new List<SinglePlayerNpcState>();
+            var playableIndex = 0;
+            foreach (var seedCity in seed.cities)
+            {
+                var blockout = FindBlockout(maps, seedCity.id);
+                if (!seedCity.playable && blockout == null) continue;
                 var spawn = FindPoi(blockout, "spawn", new Vector2(260f, 280f));
                 var market = FindPoi(blockout, "market", new Vector2(740f, 1430f));
                 var employment = FindPoi(blockout, "employment", new Vector2(260f, 1430f));
@@ -102,12 +262,13 @@ namespace Santa.Client.World
                     var work = occupation == "student" ? school : occupation == "retail_associate" || occupation == "food_service" ? market : employment;
                     var workX = work.x + ((i % 4) - 1.5f) * 32f;
                     var workZ = work.y + ((i / 4) - 1f) * 26f;
-                    var wallet = 45000L + NextRandom(ref world.randomState, 180000);
-                    var wage = occupation == "unemployed" || occupation == "student" ? 0L : (4200L + (i % 5) * 650L) * seedCity.wageIndexBps / 10000L;
-                    world.npcs[npcIndex++] = new SinglePlayerNpcState
+                    var wageIndex = Mathf.RoundToInt(seedCity.wageIndex * 100f);
+                    var wallet = 45000L + NextRandom(ref randomState, 180000);
+                    var wage = occupation == "unemployed" || occupation == "student" ? 0L : (4200L + (i % 5) * 650L) * wageIndex / 10000L;
+                    var npc = new SinglePlayerNpcState
                     {
                         npcId = seedCity.id + "_npc_" + (i + 1).ToString("D2"),
-                        displayName = Names[(i + cityIndex * 3) % Names.Length],
+                        displayName = Names[(i + playableIndex * 3) % Names.Length],
                         cityId = seedCity.id,
                         occupationId = occupation,
                         scheduleProfile = i % 5 == 0 ? "late_shift" : "day_shift",
@@ -117,39 +278,59 @@ namespace Santa.Client.World
                         walletBalanceMinor = wallet,
                         dailyWageMinor = wage,
                         lastPaidDay = -1,
-                        hungerBps = 1800 + NextRandom(ref world.randomState, 1200),
-                        energyBps = 7800 + NextRandom(ref world.randomState, 1800),
-                        socialBps = 4500 + NextRandom(ref world.randomState, 3000),
+                        hungerBps = 1800 + NextRandom(ref randomState, 1200),
+                        energyBps = 7800 + NextRandom(ref randomState, 1800),
+                        socialBps = 4500 + NextRandom(ref randomState, 3000),
                         relationships = Array.Empty<SinglePlayerNpcRelationship>()
                     };
-                    if (blockout != null)
+                    if (blockout != null && blockout.boundsMeters != null)
                     {
-                        var width = blockout.boundsMeters != null ? blockout.boundsMeters.width : 2000f;
-                        var height = blockout.boundsMeters != null ? blockout.boundsMeters.height : 2000f;
-                        var npc = world.npcs[npcIndex - 1];
-                        npc.homeX = Mathf.Clamp(npc.homeX, 20f, width - 20f);
-                        npc.homeZ = Mathf.Clamp(npc.homeZ, 20f, height - 20f);
-                        npc.workX = Mathf.Clamp(npc.workX, 20f, width - 20f);
-                        npc.workZ = Mathf.Clamp(npc.workZ, 20f, height - 20f);
+                        npc.homeX = Mathf.Clamp(npc.homeX, 20f, blockout.boundsMeters.width - 20f);
+                        npc.homeZ = Mathf.Clamp(npc.homeZ, 20f, blockout.boundsMeters.height - 20f);
+                        npc.workX = Mathf.Clamp(npc.workX, 20f, blockout.boundsMeters.width - 20f);
+                        npc.workZ = Mathf.Clamp(npc.workZ, 20f, blockout.boundsMeters.height - 20f);
                         npc.x = npc.homeX; npc.z = npc.homeZ;
                     }
+                    npcs.Add(npc);
                 }
+                playableIndex++;
             }
 
-            for (var i = 0; i < world.npcs.Length; i++)
+            for (var i = 0; i < npcs.Count; i++)
             {
-                var npc = world.npcs[i];
                 var peers = new List<SinglePlayerNpcRelationship>();
-                for (var j = 0; j < world.npcs.Length; j++)
+                for (var j = 0; j < npcs.Count; j++)
                 {
-                    if (i == j || world.npcs[j].cityId != npc.cityId) continue;
+                    if (i == j || npcs[j].cityId != npcs[i].cityId) continue;
                     if (peers.Count >= 2) break;
-                    peers.Add(new SinglePlayerNpcRelationship { otherNpcId = world.npcs[j].npcId, affinityBps = 4200 + ((i + j) % 5) * 300 });
+                    peers.Add(new SinglePlayerNpcRelationship { otherNpcId = npcs[j].npcId, affinityBps = 4200 + ((i + j) % 5) * 300 });
                 }
-                npc.relationships = peers.ToArray();
+                npcs[i].relationships = peers.ToArray();
             }
-            return world;
+            return npcs.ToArray();
         }
+
+        private static SinglePlayerSeedCountry FindSeedCountry(SinglePlayerEconomySeed seed, string id)
+        {
+            foreach (var item in seed.countries) if (item.id == id) return item;
+            return null;
+        }
+
+        private static SinglePlayerSeedPoliticalCoalition FindGoverningCoalition(SinglePlayerEconomySeed seed, string countryId)
+        {
+            foreach (var item in seed.politicalCoalitions)
+                if (item.countryId == countryId && item.coalitionType == "governing") return item;
+            return null;
+        }
+
+        private static SinglePlayerSeedElection FindElection(SinglePlayerEconomySeed seed, string countryId)
+        {
+            foreach (var item in seed.electionSchedules) if (item.countryId == countryId) return item;
+            return null;
+        }
+
+        private static long GcuBillionToMinor(double value) => Math.Max(0L, (long)Math.Round(value * 100000000000d));
+        private static int PercentToBps(float value) => Mathf.RoundToInt(value * 100f);
 
         public static void EnsureInitialized(SinglePlayerSaveData save, CityBlockoutFile maps)
         {
