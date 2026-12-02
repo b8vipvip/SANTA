@@ -165,15 +165,227 @@ namespace Santa.Client.World
         public int schemaVersion;
         public long randomState;
         public long simulationTick;
+        public string worldTime;
         public long ledgerSequence;
         public long dayIndex;
         public int hourOfDay;
         public string lastSimulationUtc;
         public SinglePlayerMarketState[] markets;
+        public SinglePlayerCountryEconomyState[] countries;
+        public SinglePlayerCurrencyState[] currencies;
+        public SinglePlayerTradeFlowState[] tradeFlows;
+        public SinglePlayerTradeAccountState[] tradeAccounts;
+        public SinglePlayerMonetaryAuthorityState[] monetaryAuthorities;
+        public SinglePlayerFiscalAccountState[] fiscalAccounts;
+        public SinglePlayerPoliticalState[] politics;
         public SinglePlayerCityEconomyState[] cities;
         public SinglePlayerNpcState[] npcs;
         public SinglePlayerWorldEventState[] events;
         public SinglePlayerEconomyLedgerEntry[] ledger;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerEconomySeed
+    {
+        public int schemaVersion;
+        public string worldId;
+        public string initialWorldTime;
+        public SinglePlayerSeedCountry[] countries;
+        public SinglePlayerSeedCity[] cities;
+        public SinglePlayerSeedCurrency[] currencies;
+        public SinglePlayerSeedMarket[] markets;
+        public SinglePlayerSeedTradeFlow[] tradeFlows;
+        public SinglePlayerSeedMonetaryAuthority[] monetaryAuthorities;
+        public SinglePlayerSeedFiscalAccount[] fiscalAccounts;
+        public SinglePlayerSeedPoliticalCoalition[] politicalCoalitions;
+        public SinglePlayerSeedElection[] electionSchedules;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedCountry
+    {
+        public string id;
+        public string name;
+        public string currencyId;
+        public long population;
+        public float gdpGcuBillion;
+        public SinglePlayerSeedMacro macro;
+        public SinglePlayerSeedGovernment government;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedMacro
+    {
+        public float growthPct;
+        public float inflationPct;
+        public float unemploymentPct;
+        public float policyRatePct;
+        public float debtToGdpPct;
+        public float tradeBalanceGcuBillion;
+        public float foreignReservesGcuBillion;
+        public float riskIndex;
+        public float energyImportShare;
+        public float importShare;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedGovernment { public float confidenceIndex; public string rulingCoalitionId; }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedCity
+    {
+        public string id;
+        public string name;
+        public string countryId;
+        public string currencyId;
+        public long population;
+        public bool playable;
+        public float localCostIndex;
+        public float wageIndex;
+        public float energyIntensity;
+        public float importShare;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedCurrency { public string id; public string countryId; public string name; public string code; public float fxToGcu; }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedMarket
+    {
+        public string id;
+        public string name;
+        public float basePriceGcu;
+        public float supplyUnits;
+        public float demandUnits;
+        public float inventoryUnits;
+        public float targetInventoryUnits;
+        public float volatility;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedTradeFlow
+    {
+        public string id;
+        public string exporterCountryId;
+        public string importerCountryId;
+        public string commodityMarketId;
+        public float quantityUnits;
+        public string settlementCurrencyId;
+        public int tariffBps;
+        public float freightIndex;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedMonetaryAuthority
+    {
+        public string countryId;
+        public float policyRatePct;
+        public float inflationTargetPct;
+        public float foreignReservesGcuBillion;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedFiscalAccount
+    {
+        public string countryId;
+        public float annualRevenueGcuBillion;
+        public float annualSpendingGcuBillion;
+        public float debtGcuBillion;
+        public float treasuryCashGcuBillion;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedPoliticalCoalition
+    {
+        public string id;
+        public string countryId;
+        public string coalitionType;
+        public float confidenceIndex;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSeedElection { public string countryId; public string nextElectionAt; public string status; }
+
+    [Serializable]
+    public sealed class SinglePlayerCountryEconomyState
+    {
+        public string countryId;
+        public string name;
+        public string currencyId;
+        public long population;
+        public long gdpGcuMinor;
+        public int growthBps;
+        public int inflationBps;
+        public int unemploymentBps;
+        public int policyRateBps;
+        public int debtToGdpBps;
+        public long tradeBalanceGcuMinor;
+        public long foreignReservesGcuMinor;
+        public int riskBps;
+        public int energyImportShareBps;
+        public int importShareBps;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerCurrencyState
+    {
+        public string currencyId;
+        public string countryId;
+        public long fxRateToGcuMicros;
+        public long baseFxRateToGcuMicros;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerTradeFlowState
+    {
+        public string flowId;
+        public string exporterCountryId;
+        public string importerCountryId;
+        public string commodityMarketId;
+        public float quantityUnits;
+        public string settlementCurrencyId;
+        public int tariffBps;
+        public int freightIndexBps;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerTradeAccountState
+    {
+        public string countryId;
+        public long lastExportsGcuMinor;
+        public long lastImportsGcuMinor;
+        public long lastTariffRevenueGcuMinor;
+        public long lastFreightCostGcuMinor;
+        public long cumulativeExportsGcuMinor;
+        public long cumulativeImportsGcuMinor;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerMonetaryAuthorityState
+    {
+        public string countryId;
+        public int policyRateBps;
+        public int inflationTargetBps;
+        public long foreignReservesGcuMinor;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerFiscalAccountState
+    {
+        public string countryId;
+        public long annualRevenueGcuMinor;
+        public long annualSpendingGcuMinor;
+        public long debtGcuMinor;
+        public long treasuryCashGcuMinor;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerPoliticalState
+    {
+        public string countryId;
+        public int confidenceBps;
+        public string nextElectionAt;
+        public string electionStatus;
     }
 
     [Serializable]

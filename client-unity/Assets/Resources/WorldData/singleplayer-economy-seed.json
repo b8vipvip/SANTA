@@ -1,0 +1,1737 @@
+{
+  "schemaVersion": 1,
+  "worldId": "santa-world-v1",
+  "initialWorldTime": "2030-01-01T00:00:00.000Z",
+  "countries": [
+    {
+      "id": "country_linghai",
+      "name": "岭海联邦",
+      "currencyId": "currency_lhc",
+      "population": 86200000,
+      "gdpGcuBillion": 920,
+      "macro": {
+        "growthPct": 3.1,
+        "inflationPct": 2.4,
+        "unemploymentPct": 4.8,
+        "policyRatePct": 2.8,
+        "debtToGdpPct": 48,
+        "tradeBalanceGcuBillion": 22,
+        "foreignReservesGcuBillion": 185,
+        "riskIndex": 18,
+        "energyImportShare": 0.34,
+        "importShare": 0.31
+      },
+      "government": {
+        "confidenceIndex": 57,
+        "rulingCoalitionId": "coalition_country_linghai"
+      }
+    },
+    {
+      "id": "country_chenghai",
+      "name": "澄海共和国",
+      "currencyId": "currency_chr",
+      "population": 54100000,
+      "gdpGcuBillion": 510,
+      "macro": {
+        "growthPct": 2.2,
+        "inflationPct": 2.8,
+        "unemploymentPct": 5.2,
+        "policyRatePct": 3.1,
+        "debtToGdpPct": 55,
+        "tradeBalanceGcuBillion": 8,
+        "foreignReservesGcuBillion": 96,
+        "riskIndex": 24,
+        "energyImportShare": 0.48,
+        "importShare": 0.39
+      },
+      "government": {
+        "confidenceIndex": 54,
+        "rulingCoalitionId": "coalition_country_chenghai"
+      }
+    },
+    {
+      "id": "country_lanyue",
+      "name": "岚岳合众国",
+      "currencyId": "currency_lyn",
+      "population": 42700000,
+      "gdpGcuBillion": 680,
+      "macro": {
+        "growthPct": 2.7,
+        "inflationPct": 1.9,
+        "unemploymentPct": 4.1,
+        "policyRatePct": 3.4,
+        "debtToGdpPct": 39,
+        "tradeBalanceGcuBillion": 15,
+        "foreignReservesGcuBillion": 142,
+        "riskIndex": 15,
+        "energyImportShare": 0.22,
+        "importShare": 0.25
+      },
+      "government": {
+        "confidenceIndex": 59,
+        "rulingCoalitionId": "coalition_country_lanyue"
+      }
+    },
+    {
+      "id": "country_qinglan",
+      "name": "青岚王国",
+      "currencyId": "currency_qlk",
+      "population": 31500000,
+      "gdpGcuBillion": 245,
+      "macro": {
+        "growthPct": 1.8,
+        "inflationPct": 3.2,
+        "unemploymentPct": 6.3,
+        "policyRatePct": 3.7,
+        "debtToGdpPct": 62,
+        "tradeBalanceGcuBillion": -4,
+        "foreignReservesGcuBillion": 51,
+        "riskIndex": 31,
+        "energyImportShare": 0.57,
+        "importShare": 0.46
+      },
+      "government": {
+        "confidenceIndex": 51,
+        "rulingCoalitionId": "coalition_country_qinglan"
+      }
+    },
+    {
+      "id": "country_aster",
+      "name": "阿斯特联邦",
+      "currencyId": "currency_ast",
+      "population": 74800000,
+      "gdpGcuBillion": 1680,
+      "macro": {
+        "growthPct": 2.6,
+        "inflationPct": 2.6,
+        "unemploymentPct": 4.4,
+        "policyRatePct": 4.1,
+        "debtToGdpPct": 71,
+        "tradeBalanceGcuBillion": -18,
+        "foreignReservesGcuBillion": 260,
+        "riskIndex": 16,
+        "energyImportShare": 0.18,
+        "importShare": 0.28
+      },
+      "government": {
+        "confidenceIndex": 58,
+        "rulingCoalitionId": "coalition_country_aster"
+      }
+    },
+    {
+      "id": "country_northwind",
+      "name": "诺森共和国",
+      "currencyId": "currency_nor",
+      "population": 28600000,
+      "gdpGcuBillion": 420,
+      "macro": {
+        "growthPct": 1.7,
+        "inflationPct": 2.1,
+        "unemploymentPct": 5.1,
+        "policyRatePct": 3.2,
+        "debtToGdpPct": 44,
+        "tradeBalanceGcuBillion": 11,
+        "foreignReservesGcuBillion": 88,
+        "riskIndex": 13,
+        "energyImportShare": 0.12,
+        "importShare": 0.22
+      },
+      "government": {
+        "confidenceIndex": 60,
+        "rulingCoalitionId": "coalition_country_northwind"
+      }
+    },
+    {
+      "id": "country_granvale",
+      "name": "格兰维联邦",
+      "currencyId": "currency_gvl",
+      "population": 39200000,
+      "gdpGcuBillion": 590,
+      "macro": {
+        "growthPct": 2,
+        "inflationPct": 2.9,
+        "unemploymentPct": 5.6,
+        "policyRatePct": 3.8,
+        "debtToGdpPct": 59,
+        "tradeBalanceGcuBillion": 3,
+        "foreignReservesGcuBillion": 102,
+        "riskIndex": 21,
+        "energyImportShare": 0.29,
+        "importShare": 0.33
+      },
+      "government": {
+        "confidenceIndex": 56,
+        "rulingCoalitionId": "coalition_country_granvale"
+      }
+    },
+    {
+      "id": "country_whitespruce",
+      "name": "白松共和国",
+      "currencyId": "currency_bsp",
+      "population": 19400000,
+      "gdpGcuBillion": 210,
+      "macro": {
+        "growthPct": 1.3,
+        "inflationPct": 2.5,
+        "unemploymentPct": 6,
+        "policyRatePct": 3,
+        "debtToGdpPct": 36,
+        "tradeBalanceGcuBillion": 6,
+        "foreignReservesGcuBillion": 61,
+        "riskIndex": 12,
+        "energyImportShare": 0.09,
+        "importShare": 0.19
+      },
+      "government": {
+        "confidenceIndex": 60,
+        "rulingCoalitionId": "coalition_country_whitespruce"
+      }
+    },
+    {
+      "id": "country_vesta",
+      "name": "维斯塔共和国",
+      "currencyId": "currency_vsc",
+      "population": 63500000,
+      "gdpGcuBillion": 1320,
+      "macro": {
+        "growthPct": 1.9,
+        "inflationPct": 2.2,
+        "unemploymentPct": 5,
+        "policyRatePct": 3.3,
+        "debtToGdpPct": 64,
+        "tradeBalanceGcuBillion": 17,
+        "foreignReservesGcuBillion": 210,
+        "riskIndex": 14,
+        "energyImportShare": 0.27,
+        "importShare": 0.3
+      },
+      "government": {
+        "confidenceIndex": 59,
+        "rulingCoalitionId": "coalition_country_vesta"
+      }
+    },
+    {
+      "id": "country_oren",
+      "name": "奥伦联邦",
+      "currencyId": "currency_orn",
+      "population": 47300000,
+      "gdpGcuBillion": 880,
+      "macro": {
+        "growthPct": 1.5,
+        "inflationPct": 2.7,
+        "unemploymentPct": 5.4,
+        "policyRatePct": 3.6,
+        "debtToGdpPct": 69,
+        "tradeBalanceGcuBillion": 9,
+        "foreignReservesGcuBillion": 144,
+        "riskIndex": 19,
+        "energyImportShare": 0.38,
+        "importShare": 0.35
+      },
+      "government": {
+        "confidenceIndex": 57,
+        "rulingCoalitionId": "coalition_country_oren"
+      }
+    },
+    {
+      "id": "country_castilia",
+      "name": "卡斯提亚共和国",
+      "currencyId": "currency_cst",
+      "population": 35600000,
+      "gdpGcuBillion": 460,
+      "macro": {
+        "growthPct": 2.4,
+        "inflationPct": 3,
+        "unemploymentPct": 7.1,
+        "policyRatePct": 3.9,
+        "debtToGdpPct": 58,
+        "tradeBalanceGcuBillion": -2,
+        "foreignReservesGcuBillion": 77,
+        "riskIndex": 25,
+        "energyImportShare": 0.43,
+        "importShare": 0.41
+      },
+      "government": {
+        "confidenceIndex": 54,
+        "rulingCoalitionId": "coalition_country_castilia"
+      }
+    },
+    {
+      "id": "country_elden",
+      "name": "艾尔登公国",
+      "currencyId": "currency_eld",
+      "population": 8800000,
+      "gdpGcuBillion": 390,
+      "macro": {
+        "growthPct": 1.2,
+        "inflationPct": 1.8,
+        "unemploymentPct": 3.9,
+        "policyRatePct": 2.9,
+        "debtToGdpPct": 31,
+        "tradeBalanceGcuBillion": 26,
+        "foreignReservesGcuBillion": 126,
+        "riskIndex": 10,
+        "energyImportShare": 0.14,
+        "importShare": 0.24
+      },
+      "government": {
+        "confidenceIndex": 61,
+        "rulingCoalitionId": "coalition_country_elden"
+      }
+    },
+    {
+      "id": "country_southstar",
+      "name": "南星共和国",
+      "currencyId": "currency_snr",
+      "population": 58400000,
+      "gdpGcuBillion": 370,
+      "macro": {
+        "growthPct": 2.8,
+        "inflationPct": 4.3,
+        "unemploymentPct": 7.8,
+        "policyRatePct": 5.2,
+        "debtToGdpPct": 73,
+        "tradeBalanceGcuBillion": -11,
+        "foreignReservesGcuBillion": 43,
+        "riskIndex": 38,
+        "energyImportShare": 0.31,
+        "importShare": 0.38
+      },
+      "government": {
+        "confidenceIndex": 47,
+        "rulingCoalitionId": "coalition_country_southstar"
+      }
+    },
+    {
+      "id": "country_palo",
+      "name": "帕洛联邦",
+      "currencyId": "currency_pal",
+      "population": 41200000,
+      "gdpGcuBillion": 295,
+      "macro": {
+        "growthPct": 2.1,
+        "inflationPct": 5,
+        "unemploymentPct": 8.2,
+        "policyRatePct": 5.8,
+        "debtToGdpPct": 81,
+        "tradeBalanceGcuBillion": -8,
+        "foreignReservesGcuBillion": 29,
+        "riskIndex": 43,
+        "energyImportShare": 0.49,
+        "importShare": 0.44
+      },
+      "government": {
+        "confidenceIndex": 45,
+        "rulingCoalitionId": "coalition_country_palo"
+      }
+    },
+    {
+      "id": "country_redplain",
+      "name": "赤原共和国",
+      "currencyId": "currency_rpl",
+      "population": 24700000,
+      "gdpGcuBillion": 215,
+      "macro": {
+        "growthPct": 3.4,
+        "inflationPct": 3.8,
+        "unemploymentPct": 6.9,
+        "policyRatePct": 4.7,
+        "debtToGdpPct": 52,
+        "tradeBalanceGcuBillion": 5,
+        "foreignReservesGcuBillion": 56,
+        "riskIndex": 27,
+        "energyImportShare": 0.16,
+        "importShare": 0.26
+      },
+      "government": {
+        "confidenceIndex": 53,
+        "rulingCoalitionId": "coalition_country_redplain"
+      }
+    },
+    {
+      "id": "country_andeya",
+      "name": "安第亚联盟",
+      "currencyId": "currency_and",
+      "population": 17900000,
+      "gdpGcuBillion": 142,
+      "macro": {
+        "growthPct": 1.6,
+        "inflationPct": 4.7,
+        "unemploymentPct": 8.8,
+        "policyRatePct": 5.4,
+        "debtToGdpPct": 67,
+        "tradeBalanceGcuBillion": -3,
+        "foreignReservesGcuBillion": 24,
+        "riskIndex": 36,
+        "energyImportShare": 0.52,
+        "importShare": 0.47
+      },
+      "government": {
+        "confidenceIndex": 48,
+        "rulingCoalitionId": "coalition_country_andeya"
+      }
+    },
+    {
+      "id": "country_palm",
+      "name": "棕榈群岛联邦",
+      "currencyId": "currency_pld",
+      "population": 49800000,
+      "gdpGcuBillion": 330,
+      "macro": {
+        "growthPct": 4,
+        "inflationPct": 3.1,
+        "unemploymentPct": 5.9,
+        "policyRatePct": 3.9,
+        "debtToGdpPct": 46,
+        "tradeBalanceGcuBillion": 13,
+        "foreignReservesGcuBillion": 82,
+        "riskIndex": 23,
+        "energyImportShare": 0.42,
+        "importShare": 0.35
+      },
+      "government": {
+        "confidenceIndex": 55,
+        "rulingCoalitionId": "coalition_country_palm"
+      }
+    },
+    {
+      "id": "country_haiyao",
+      "name": "海曜共和国",
+      "currencyId": "currency_hyo",
+      "population": 22600000,
+      "gdpGcuBillion": 280,
+      "macro": {
+        "growthPct": 3.5,
+        "inflationPct": 2.8,
+        "unemploymentPct": 4.7,
+        "policyRatePct": 3.4,
+        "debtToGdpPct": 42,
+        "tradeBalanceGcuBillion": 19,
+        "foreignReservesGcuBillion": 91,
+        "riskIndex": 17,
+        "energyImportShare": 0.24,
+        "importShare": 0.29
+      },
+      "government": {
+        "confidenceIndex": 58,
+        "rulingCoalitionId": "coalition_country_haiyao"
+      }
+    },
+    {
+      "id": "country_bluereef",
+      "name": "蓝礁联邦",
+      "currencyId": "currency_blr",
+      "population": 14800000,
+      "gdpGcuBillion": 96,
+      "macro": {
+        "growthPct": 2.9,
+        "inflationPct": 3.7,
+        "unemploymentPct": 6.6,
+        "policyRatePct": 4.2,
+        "debtToGdpPct": 54,
+        "tradeBalanceGcuBillion": -1,
+        "foreignReservesGcuBillion": 18,
+        "riskIndex": 29,
+        "energyImportShare": 0.61,
+        "importShare": 0.52
+      },
+      "government": {
+        "confidenceIndex": 52,
+        "rulingCoalitionId": "coalition_country_bluereef"
+      }
+    },
+    {
+      "id": "country_sailwind",
+      "name": "风帆共和国",
+      "currencyId": "currency_sai",
+      "population": 11300000,
+      "gdpGcuBillion": 188,
+      "macro": {
+        "growthPct": 2.5,
+        "inflationPct": 2.1,
+        "unemploymentPct": 4.3,
+        "policyRatePct": 3,
+        "debtToGdpPct": 37,
+        "tradeBalanceGcuBillion": 12,
+        "foreignReservesGcuBillion": 58,
+        "riskIndex": 14,
+        "energyImportShare": 0.19,
+        "importShare": 0.23
+      },
+      "government": {
+        "confidenceIndex": 59,
+        "rulingCoalitionId": "coalition_country_sailwind"
+      }
+    },
+    {
+      "id": "country_dawn",
+      "name": "曙光联邦",
+      "currencyId": "currency_dwa",
+      "population": 67100000,
+      "gdpGcuBillion": 255,
+      "macro": {
+        "growthPct": 3.2,
+        "inflationPct": 4.9,
+        "unemploymentPct": 9.1,
+        "policyRatePct": 5.6,
+        "debtToGdpPct": 76,
+        "tradeBalanceGcuBillion": -15,
+        "foreignReservesGcuBillion": 31,
+        "riskIndex": 41,
+        "energyImportShare": 0.23,
+        "importShare": 0.36
+      },
+      "government": {
+        "confidenceIndex": 46,
+        "rulingCoalitionId": "coalition_country_dawn"
+      }
+    },
+    {
+      "id": "country_kara",
+      "name": "卡拉共和国",
+      "currencyId": "currency_kar",
+      "population": 33900000,
+      "gdpGcuBillion": 188,
+      "macro": {
+        "growthPct": 2.7,
+        "inflationPct": 5.4,
+        "unemploymentPct": 10.2,
+        "policyRatePct": 6.1,
+        "debtToGdpPct": 83,
+        "tradeBalanceGcuBillion": -7,
+        "foreignReservesGcuBillion": 19,
+        "riskIndex": 48,
+        "energyImportShare": 0.38,
+        "importShare": 0.49
+      },
+      "government": {
+        "confidenceIndex": 42,
+        "rulingCoalitionId": "coalition_country_kara"
+      }
+    },
+    {
+      "id": "country_seren",
+      "name": "塞伦共和国",
+      "currencyId": "currency_ser",
+      "population": 27400000,
+      "gdpGcuBillion": 164,
+      "macro": {
+        "growthPct": 3.8,
+        "inflationPct": 3.6,
+        "unemploymentPct": 7.5,
+        "policyRatePct": 4.5,
+        "debtToGdpPct": 49,
+        "tradeBalanceGcuBillion": 4,
+        "foreignReservesGcuBillion": 38,
+        "riskIndex": 28,
+        "energyImportShare": 0.17,
+        "importShare": 0.28
+      },
+      "government": {
+        "confidenceIndex": 52,
+        "rulingCoalitionId": "coalition_country_seren"
+      }
+    },
+    {
+      "id": "country_goldfield",
+      "name": "金原联邦",
+      "currencyId": "currency_gfd",
+      "population": 19800000,
+      "gdpGcuBillion": 132,
+      "macro": {
+        "growthPct": 2.2,
+        "inflationPct": 4.1,
+        "unemploymentPct": 8.6,
+        "policyRatePct": 5,
+        "debtToGdpPct": 61,
+        "tradeBalanceGcuBillion": 2,
+        "foreignReservesGcuBillion": 26,
+        "riskIndex": 33,
+        "energyImportShare": 0.33,
+        "importShare": 0.34
+      },
+      "government": {
+        "confidenceIndex": 50,
+        "rulingCoalitionId": "coalition_country_goldfield"
+      }
+    }
+  ],
+  "cities": [
+    {
+      "id": "city_guangfu",
+      "name": "广府",
+      "countryId": "country_linghai",
+      "currencyId": "currency_lhc",
+      "population": 26722000,
+      "playable": true,
+      "localCostIndex": 106,
+      "wageIndex": 112,
+      "energyIntensity": 0.82,
+      "importShare": 0.34
+    },
+    {
+      "id": "city_chenghai_capital",
+      "name": "澄京",
+      "countryId": "country_chenghai",
+      "currencyId": "currency_chr",
+      "population": 16771000,
+      "playable": false,
+      "localCostIndex": 97.8,
+      "wageIndex": 99.6,
+      "energyIntensity": 0.48,
+      "importShare": 0.39
+    },
+    {
+      "id": "city_lanyue_capital",
+      "name": "岳川",
+      "countryId": "country_lanyue",
+      "currencyId": "currency_lyn",
+      "population": 13237000,
+      "playable": false,
+      "localCostIndex": 102,
+      "wageIndex": 104.4,
+      "energyIntensity": 0.22,
+      "importShare": 0.25
+    },
+    {
+      "id": "city_qinglan_capital",
+      "name": "青原",
+      "countryId": "country_qinglan",
+      "currencyId": "currency_qlk",
+      "population": 9765000,
+      "playable": false,
+      "localCostIndex": 91.1,
+      "wageIndex": 92,
+      "energyIntensity": 0.57,
+      "importShare": 0.46
+    },
+    {
+      "id": "city_lanport",
+      "name": "岚港",
+      "countryId": "country_aster",
+      "currencyId": "currency_ast",
+      "population": 23188000,
+      "playable": true,
+      "localCostIndex": 128,
+      "wageIndex": 138,
+      "energyIntensity": 0.71,
+      "importShare": 0.32
+    },
+    {
+      "id": "city_northwind_capital",
+      "name": "诺维尔",
+      "countryId": "country_northwind",
+      "currencyId": "currency_nor",
+      "population": 8866000,
+      "playable": false,
+      "localCostIndex": 95.5,
+      "wageIndex": 97,
+      "energyIntensity": 0.12,
+      "importShare": 0.22
+    },
+    {
+      "id": "city_granvale_capital",
+      "name": "格兰城",
+      "countryId": "country_granvale",
+      "currencyId": "currency_gvl",
+      "population": 12152000,
+      "playable": false,
+      "localCostIndex": 99.8,
+      "wageIndex": 101.9,
+      "energyIntensity": 0.29,
+      "importShare": 0.33
+    },
+    {
+      "id": "city_whitespruce_capital",
+      "name": "松湾",
+      "countryId": "country_whitespruce",
+      "currencyId": "currency_bsp",
+      "population": 6014000,
+      "playable": false,
+      "localCostIndex": 90.3,
+      "wageIndex": 91,
+      "energyIntensity": 0.09,
+      "importShare": 0.19
+    },
+    {
+      "id": "city_vesta",
+      "name": "维斯塔",
+      "countryId": "country_vesta",
+      "currencyId": "currency_vsc",
+      "population": 19685000,
+      "playable": true,
+      "localCostIndex": 118,
+      "wageIndex": 126,
+      "energyIntensity": 0.76,
+      "importShare": 0.3
+    },
+    {
+      "id": "city_oren_capital",
+      "name": "奥伦堡",
+      "countryId": "country_oren",
+      "currencyId": "currency_orn",
+      "population": 14663000,
+      "playable": false,
+      "localCostIndex": 107,
+      "wageIndex": 110.1,
+      "energyIntensity": 0.38,
+      "importShare": 0.35
+    },
+    {
+      "id": "city_castilia_capital",
+      "name": "卡斯提亚城",
+      "countryId": "country_castilia",
+      "currencyId": "currency_cst",
+      "population": 11036000,
+      "playable": false,
+      "localCostIndex": 96.5,
+      "wageIndex": 98.1,
+      "energyIntensity": 0.43,
+      "importShare": 0.41
+    },
+    {
+      "id": "city_elden_capital",
+      "name": "艾尔登",
+      "countryId": "country_elden",
+      "currencyId": "currency_eld",
+      "population": 2728000,
+      "playable": false,
+      "localCostIndex": 94.8,
+      "wageIndex": 96.1,
+      "energyIntensity": 0.14,
+      "importShare": 0.24
+    },
+    {
+      "id": "city_southstar",
+      "name": "南星城",
+      "countryId": "country_southstar",
+      "currencyId": "currency_snr",
+      "population": 18104000,
+      "playable": true,
+      "localCostIndex": 82,
+      "wageIndex": 79,
+      "energyIntensity": 0.88,
+      "importShare": 0.37
+    },
+    {
+      "id": "city_palo_capital",
+      "name": "帕洛港",
+      "countryId": "country_palo",
+      "currencyId": "currency_pal",
+      "population": 12772000,
+      "playable": false,
+      "localCostIndex": 92.4,
+      "wageIndex": 93.4,
+      "energyIntensity": 0.49,
+      "importShare": 0.44
+    },
+    {
+      "id": "city_redplain_capital",
+      "name": "赤原都",
+      "countryId": "country_redplain",
+      "currencyId": "currency_rpl",
+      "population": 7657000,
+      "playable": false,
+      "localCostIndex": 90.4,
+      "wageIndex": 91.1,
+      "energyIntensity": 0.16,
+      "importShare": 0.26
+    },
+    {
+      "id": "city_andeya_capital",
+      "name": "安第亚城",
+      "countryId": "country_andeya",
+      "currencyId": "currency_and",
+      "population": 5549000,
+      "playable": false,
+      "localCostIndex": 88.5,
+      "wageIndex": 89.1,
+      "energyIntensity": 0.52,
+      "importShare": 0.47
+    },
+    {
+      "id": "city_new_palm",
+      "name": "新棕榈",
+      "countryId": "country_palm",
+      "currencyId": "currency_pld",
+      "population": 15438000,
+      "playable": true,
+      "localCostIndex": 91,
+      "wageIndex": 86,
+      "energyIntensity": 0.93,
+      "importShare": 0.41
+    },
+    {
+      "id": "city_haiyao_capital",
+      "name": "海曜市",
+      "countryId": "country_haiyao",
+      "currencyId": "currency_hyo",
+      "population": 7006000,
+      "playable": false,
+      "localCostIndex": 92,
+      "wageIndex": 93,
+      "energyIntensity": 0.24,
+      "importShare": 0.29
+    },
+    {
+      "id": "city_bluereef_capital",
+      "name": "蓝礁城",
+      "countryId": "country_bluereef",
+      "currencyId": "currency_blr",
+      "population": 4588000,
+      "playable": false,
+      "localCostIndex": 87.4,
+      "wageIndex": 87.7,
+      "energyIntensity": 0.61,
+      "importShare": 0.52
+    },
+    {
+      "id": "city_sailwind_capital",
+      "name": "风帆港",
+      "countryId": "country_sailwind",
+      "currencyId": "currency_sai",
+      "population": 3503000,
+      "playable": false,
+      "localCostIndex": 89.7,
+      "wageIndex": 90.4,
+      "energyIntensity": 0.19,
+      "importShare": 0.23
+    },
+    {
+      "id": "city_dawn_capital",
+      "name": "曙光城",
+      "countryId": "country_dawn",
+      "currencyId": "currency_dwa",
+      "population": 20801000,
+      "playable": false,
+      "localCostIndex": 91.4,
+      "wageIndex": 92.3,
+      "energyIntensity": 0.23,
+      "importShare": 0.36
+    },
+    {
+      "id": "city_kara_capital",
+      "name": "卡拉湾",
+      "countryId": "country_kara",
+      "currencyId": "currency_kar",
+      "population": 10509000,
+      "playable": false,
+      "localCostIndex": 89.7,
+      "wageIndex": 90.4,
+      "energyIntensity": 0.38,
+      "importShare": 0.49
+    },
+    {
+      "id": "city_seren_capital",
+      "name": "塞伦都",
+      "countryId": "country_seren",
+      "currencyId": "currency_ser",
+      "population": 8494000,
+      "playable": false,
+      "localCostIndex": 89.1,
+      "wageIndex": 89.7,
+      "energyIntensity": 0.17,
+      "importShare": 0.28
+    },
+    {
+      "id": "city_goldfield_capital",
+      "name": "金原城",
+      "countryId": "country_goldfield",
+      "currencyId": "currency_gfd",
+      "population": 6138000,
+      "playable": false,
+      "localCostIndex": 88.3,
+      "wageIndex": 88.8,
+      "energyIntensity": 0.33,
+      "importShare": 0.34
+    }
+  ],
+  "currencies": [
+    {
+      "id": "currency_lhc",
+      "countryId": "country_linghai",
+      "name": "岭海元",
+      "code": "LHC",
+      "fxToGcu": 0.82
+    },
+    {
+      "id": "currency_chr",
+      "countryId": "country_chenghai",
+      "name": "澄海币",
+      "code": "CHR",
+      "fxToGcu": 0.64
+    },
+    {
+      "id": "currency_lyn",
+      "countryId": "country_lanyue",
+      "name": "岚岳券",
+      "code": "LYN",
+      "fxToGcu": 1.12
+    },
+    {
+      "id": "currency_qlk",
+      "countryId": "country_qinglan",
+      "name": "青岚克",
+      "code": "QLK",
+      "fxToGcu": 0.47
+    },
+    {
+      "id": "currency_ast",
+      "countryId": "country_aster",
+      "name": "阿斯特元",
+      "code": "AST",
+      "fxToGcu": 1.36
+    },
+    {
+      "id": "currency_nor",
+      "countryId": "country_northwind",
+      "name": "诺森克朗",
+      "code": "NOR",
+      "fxToGcu": 0.93
+    },
+    {
+      "id": "currency_gvl",
+      "countryId": "country_granvale",
+      "name": "格兰维元",
+      "code": "GVL",
+      "fxToGcu": 0.76
+    },
+    {
+      "id": "currency_bsp",
+      "countryId": "country_whitespruce",
+      "name": "白松币",
+      "code": "BSP",
+      "fxToGcu": 0.58
+    },
+    {
+      "id": "currency_vsc",
+      "countryId": "country_vesta",
+      "name": "维斯塔克朗",
+      "code": "VSC",
+      "fxToGcu": 1.08
+    },
+    {
+      "id": "currency_orn",
+      "countryId": "country_oren",
+      "name": "奥伦马克",
+      "code": "ORN",
+      "fxToGcu": 0.88
+    },
+    {
+      "id": "currency_cst",
+      "countryId": "country_castilia",
+      "name": "卡斯提亚欧",
+      "code": "CST",
+      "fxToGcu": 0.71
+    },
+    {
+      "id": "currency_eld",
+      "countryId": "country_elden",
+      "name": "艾尔登弗",
+      "code": "ELD",
+      "fxToGcu": 1.74
+    },
+    {
+      "id": "currency_snr",
+      "countryId": "country_southstar",
+      "name": "南星雷",
+      "code": "SNR",
+      "fxToGcu": 0.53
+    },
+    {
+      "id": "currency_pal",
+      "countryId": "country_palo",
+      "name": "帕洛比索",
+      "code": "PAL",
+      "fxToGcu": 0.39
+    },
+    {
+      "id": "currency_rpl",
+      "countryId": "country_redplain",
+      "name": "赤原索",
+      "code": "RPL",
+      "fxToGcu": 0.66
+    },
+    {
+      "id": "currency_and",
+      "countryId": "country_andeya",
+      "name": "安第亚新索",
+      "code": "AND",
+      "fxToGcu": 0.44
+    },
+    {
+      "id": "currency_pld",
+      "countryId": "country_palm",
+      "name": "棕榈盾",
+      "code": "PLD",
+      "fxToGcu": 0.62
+    },
+    {
+      "id": "currency_hyo",
+      "countryId": "country_haiyao",
+      "name": "海曜元",
+      "code": "HYO",
+      "fxToGcu": 0.91
+    },
+    {
+      "id": "currency_blr",
+      "countryId": "country_bluereef",
+      "name": "蓝礁卢",
+      "code": "BLR",
+      "fxToGcu": 0.35
+    },
+    {
+      "id": "currency_sai",
+      "countryId": "country_sailwind",
+      "name": "风帆币",
+      "code": "SAI",
+      "fxToGcu": 1.21
+    },
+    {
+      "id": "currency_dwa",
+      "countryId": "country_dawn",
+      "name": "曙光第纳",
+      "code": "DWA",
+      "fxToGcu": 0.27
+    },
+    {
+      "id": "currency_kar",
+      "countryId": "country_kara",
+      "name": "卡拉镑",
+      "code": "KAR",
+      "fxToGcu": 0.49
+    },
+    {
+      "id": "currency_ser",
+      "countryId": "country_seren",
+      "name": "塞伦先令",
+      "code": "SER",
+      "fxToGcu": 0.73
+    },
+    {
+      "id": "currency_gfd",
+      "countryId": "country_goldfield",
+      "name": "金原元",
+      "code": "GFD",
+      "fxToGcu": 0.57
+    }
+  ],
+  "markets": [
+    {
+      "id": "market_energy",
+      "name": "综合能源",
+      "basePriceGcu": 1.25,
+      "supplyUnits": 980000,
+      "demandUnits": 1010000,
+      "inventoryUnits": 180000,
+      "targetInventoryUnits": 220000,
+      "volatility": 0.012
+    },
+    {
+      "id": "market_food",
+      "name": "基础粮食",
+      "basePriceGcu": 210,
+      "supplyUnits": 740000,
+      "demandUnits": 725000,
+      "inventoryUnits": 145000,
+      "targetInventoryUnits": 130000,
+      "volatility": 0.009
+    },
+    {
+      "id": "market_raw_materials",
+      "name": "工业原材料",
+      "basePriceGcu": 480,
+      "supplyUnits": 520000,
+      "demandUnits": 548000,
+      "inventoryUnits": 95000,
+      "targetInventoryUnits": 115000,
+      "volatility": 0.014
+    },
+    {
+      "id": "market_freight",
+      "name": "国际综合运价",
+      "basePriceGcu": 920,
+      "supplyUnits": 24000,
+      "demandUnits": 25200,
+      "inventoryUnits": 4500,
+      "targetInventoryUnits": 5000,
+      "volatility": 0.018
+    },
+    {
+      "id": "market_electronics",
+      "name": "电子设备",
+      "basePriceGcu": 340,
+      "supplyUnits": 310000,
+      "demandUnits": 298000,
+      "inventoryUnits": 62000,
+      "targetInventoryUnits": 58000,
+      "volatility": 0.011
+    }
+  ],
+  "tradeFlows": [
+    {
+      "id": "trade_linghai_aster_electronics",
+      "exporterCountryId": "country_linghai",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_electronics",
+      "quantityUnits": 48000,
+      "settlementCurrencyId": "currency_lhc",
+      "tariffBps": 250,
+      "freightIndex": 1
+    },
+    {
+      "id": "trade_palm_linghai_food",
+      "exporterCountryId": "country_palm",
+      "importerCountryId": "country_linghai",
+      "commodityMarketId": "market_food",
+      "quantityUnits": 36000,
+      "settlementCurrencyId": "currency_pld",
+      "tariffBps": 100,
+      "freightIndex": 1.1
+    },
+    {
+      "id": "trade_vesta_aster_machinery",
+      "exporterCountryId": "country_vesta",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_raw_materials",
+      "quantityUnits": 22000,
+      "settlementCurrencyId": "currency_vsc",
+      "tariffBps": 180,
+      "freightIndex": 0.9
+    },
+    {
+      "id": "trade_southstar_linghai_metals",
+      "exporterCountryId": "country_southstar",
+      "importerCountryId": "country_linghai",
+      "commodityMarketId": "market_raw_materials",
+      "quantityUnits": 41000,
+      "settlementCurrencyId": "currency_snr",
+      "tariffBps": 320,
+      "freightIndex": 1.2
+    },
+    {
+      "id": "trade_dawn_aster_energy",
+      "exporterCountryId": "country_dawn",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_energy",
+      "quantityUnits": 53000,
+      "settlementCurrencyId": "currency_dwa",
+      "tariffBps": 200,
+      "freightIndex": 1.3
+    },
+    {
+      "id": "trade_northwind_vesta_energy",
+      "exporterCountryId": "country_northwind",
+      "importerCountryId": "country_vesta",
+      "commodityMarketId": "market_energy",
+      "quantityUnits": 27000,
+      "settlementCurrencyId": "currency_nor",
+      "tariffBps": 80,
+      "freightIndex": 0.7
+    },
+    {
+      "id": "trade_haiyao_palm_electronics",
+      "exporterCountryId": "country_haiyao",
+      "importerCountryId": "country_palm",
+      "commodityMarketId": "market_electronics",
+      "quantityUnits": 18000,
+      "settlementCurrencyId": "currency_hyo",
+      "tariffBps": 120,
+      "freightIndex": 0.8
+    },
+    {
+      "id": "trade_redplain_aster_raw",
+      "exporterCountryId": "country_redplain",
+      "importerCountryId": "country_aster",
+      "commodityMarketId": "market_raw_materials",
+      "quantityUnits": 31000,
+      "settlementCurrencyId": "currency_rpl",
+      "tariffBps": 220,
+      "freightIndex": 1.1
+    }
+  ],
+  "monetaryAuthorities": [
+    {
+      "countryId": "country_linghai",
+      "policyRatePct": 2.8,
+      "inflationTargetPct": 1.8,
+      "foreignReservesGcuBillion": 185
+    },
+    {
+      "countryId": "country_chenghai",
+      "policyRatePct": 3.1,
+      "inflationTargetPct": 1.9000000000000001,
+      "foreignReservesGcuBillion": 96
+    },
+    {
+      "countryId": "country_lanyue",
+      "policyRatePct": 3.4,
+      "inflationTargetPct": 2,
+      "foreignReservesGcuBillion": 142
+    },
+    {
+      "countryId": "country_qinglan",
+      "policyRatePct": 3.7,
+      "inflationTargetPct": 2.1,
+      "foreignReservesGcuBillion": 51
+    },
+    {
+      "countryId": "country_aster",
+      "policyRatePct": 4.1,
+      "inflationTargetPct": 2.2,
+      "foreignReservesGcuBillion": 260
+    },
+    {
+      "countryId": "country_northwind",
+      "policyRatePct": 3.2,
+      "inflationTargetPct": 1.8,
+      "foreignReservesGcuBillion": 88
+    },
+    {
+      "countryId": "country_granvale",
+      "policyRatePct": 3.8,
+      "inflationTargetPct": 1.9000000000000001,
+      "foreignReservesGcuBillion": 102
+    },
+    {
+      "countryId": "country_whitespruce",
+      "policyRatePct": 3,
+      "inflationTargetPct": 2,
+      "foreignReservesGcuBillion": 61
+    },
+    {
+      "countryId": "country_vesta",
+      "policyRatePct": 3.3,
+      "inflationTargetPct": 2.1,
+      "foreignReservesGcuBillion": 210
+    },
+    {
+      "countryId": "country_oren",
+      "policyRatePct": 3.6,
+      "inflationTargetPct": 2.2,
+      "foreignReservesGcuBillion": 144
+    },
+    {
+      "countryId": "country_castilia",
+      "policyRatePct": 3.9,
+      "inflationTargetPct": 1.8,
+      "foreignReservesGcuBillion": 77
+    },
+    {
+      "countryId": "country_elden",
+      "policyRatePct": 2.9,
+      "inflationTargetPct": 1.9000000000000001,
+      "foreignReservesGcuBillion": 126
+    },
+    {
+      "countryId": "country_southstar",
+      "policyRatePct": 5.2,
+      "inflationTargetPct": 2,
+      "foreignReservesGcuBillion": 43
+    },
+    {
+      "countryId": "country_palo",
+      "policyRatePct": 5.8,
+      "inflationTargetPct": 2.1,
+      "foreignReservesGcuBillion": 29
+    },
+    {
+      "countryId": "country_redplain",
+      "policyRatePct": 4.7,
+      "inflationTargetPct": 2.2,
+      "foreignReservesGcuBillion": 56
+    },
+    {
+      "countryId": "country_andeya",
+      "policyRatePct": 5.4,
+      "inflationTargetPct": 1.8,
+      "foreignReservesGcuBillion": 24
+    },
+    {
+      "countryId": "country_palm",
+      "policyRatePct": 3.9,
+      "inflationTargetPct": 1.9000000000000001,
+      "foreignReservesGcuBillion": 82
+    },
+    {
+      "countryId": "country_haiyao",
+      "policyRatePct": 3.4,
+      "inflationTargetPct": 2,
+      "foreignReservesGcuBillion": 91
+    },
+    {
+      "countryId": "country_bluereef",
+      "policyRatePct": 4.2,
+      "inflationTargetPct": 2.1,
+      "foreignReservesGcuBillion": 18
+    },
+    {
+      "countryId": "country_sailwind",
+      "policyRatePct": 3,
+      "inflationTargetPct": 2.2,
+      "foreignReservesGcuBillion": 58
+    },
+    {
+      "countryId": "country_dawn",
+      "policyRatePct": 5.6,
+      "inflationTargetPct": 1.8,
+      "foreignReservesGcuBillion": 31
+    },
+    {
+      "countryId": "country_kara",
+      "policyRatePct": 6.1,
+      "inflationTargetPct": 1.9000000000000001,
+      "foreignReservesGcuBillion": 19
+    },
+    {
+      "countryId": "country_seren",
+      "policyRatePct": 4.5,
+      "inflationTargetPct": 2,
+      "foreignReservesGcuBillion": 38
+    },
+    {
+      "countryId": "country_goldfield",
+      "policyRatePct": 5,
+      "inflationTargetPct": 2.1,
+      "foreignReservesGcuBillion": 26
+    }
+  ],
+  "fiscalAccounts": [
+    {
+      "countryId": "country_linghai",
+      "annualRevenueGcuBillion": 174.8,
+      "annualSpendingGcuBillion": 184,
+      "debtGcuBillion": 441.6,
+      "treasuryCashGcuBillion": 13.8
+    },
+    {
+      "countryId": "country_chenghai",
+      "annualRevenueGcuBillion": 103.02,
+      "annualSpendingGcuBillion": 109.14,
+      "debtGcuBillion": 280.5,
+      "treasuryCashGcuBillion": 7.65
+    },
+    {
+      "countryId": "country_lanyue",
+      "annualRevenueGcuBillion": 145.52,
+      "annualSpendingGcuBillion": 155.04,
+      "debtGcuBillion": 265.2,
+      "treasuryCashGcuBillion": 10.2
+    },
+    {
+      "countryId": "country_qinglan",
+      "annualRevenueGcuBillion": 55.37,
+      "annualSpendingGcuBillion": 59.29,
+      "debtGcuBillion": 151.9,
+      "treasuryCashGcuBillion": 3.675
+    },
+    {
+      "countryId": "country_aster",
+      "annualRevenueGcuBillion": 399.84,
+      "annualSpendingGcuBillion": 430.08,
+      "debtGcuBillion": 1192.8,
+      "treasuryCashGcuBillion": 25.2
+    },
+    {
+      "countryId": "country_northwind",
+      "annualRevenueGcuBillion": 105,
+      "annualSpendingGcuBillion": 84,
+      "debtGcuBillion": 184.8,
+      "treasuryCashGcuBillion": 6.3
+    },
+    {
+      "countryId": "country_granvale",
+      "annualRevenueGcuBillion": 112.1,
+      "annualSpendingGcuBillion": 126.26,
+      "debtGcuBillion": 348.1,
+      "treasuryCashGcuBillion": 8.85
+    },
+    {
+      "countryId": "country_whitespruce",
+      "annualRevenueGcuBillion": 42.42,
+      "annualSpendingGcuBillion": 47.88,
+      "debtGcuBillion": 75.6,
+      "treasuryCashGcuBillion": 3.15
+    },
+    {
+      "countryId": "country_vesta",
+      "annualRevenueGcuBillion": 282.48,
+      "annualSpendingGcuBillion": 319.44,
+      "debtGcuBillion": 844.8,
+      "treasuryCashGcuBillion": 19.8
+    },
+    {
+      "countryId": "country_oren",
+      "annualRevenueGcuBillion": 198.88,
+      "annualSpendingGcuBillion": 225.28,
+      "debtGcuBillion": 607.2,
+      "treasuryCashGcuBillion": 13.2
+    },
+    {
+      "countryId": "country_castilia",
+      "annualRevenueGcuBillion": 109.48,
+      "annualSpendingGcuBillion": 92,
+      "debtGcuBillion": 266.8,
+      "treasuryCashGcuBillion": 6.9
+    },
+    {
+      "countryId": "country_elden",
+      "annualRevenueGcuBillion": 97.5,
+      "annualSpendingGcuBillion": 83.46,
+      "debtGcuBillion": 120.9,
+      "treasuryCashGcuBillion": 5.85
+    },
+    {
+      "countryId": "country_southstar",
+      "annualRevenueGcuBillion": 70.3,
+      "annualSpendingGcuBillion": 84.36,
+      "debtGcuBillion": 270.1,
+      "treasuryCashGcuBillion": 5.55
+    },
+    {
+      "countryId": "country_palo",
+      "annualRevenueGcuBillion": 59.59,
+      "annualSpendingGcuBillion": 71.39,
+      "debtGcuBillion": 238.95,
+      "treasuryCashGcuBillion": 4.425
+    },
+    {
+      "countryId": "country_redplain",
+      "annualRevenueGcuBillion": 46.01,
+      "annualSpendingGcuBillion": 55.04,
+      "debtGcuBillion": 111.8,
+      "treasuryCashGcuBillion": 3.225
+    },
+    {
+      "countryId": "country_andeya",
+      "annualRevenueGcuBillion": 32.092,
+      "annualSpendingGcuBillion": 28.4,
+      "debtGcuBillion": 95.14,
+      "treasuryCashGcuBillion": 2.13
+    },
+    {
+      "countryId": "country_palm",
+      "annualRevenueGcuBillion": 78.54,
+      "annualSpendingGcuBillion": 70.62,
+      "debtGcuBillion": 151.8,
+      "treasuryCashGcuBillion": 4.95
+    },
+    {
+      "countryId": "country_haiyao",
+      "annualRevenueGcuBillion": 70,
+      "annualSpendingGcuBillion": 63.84,
+      "debtGcuBillion": 117.6,
+      "treasuryCashGcuBillion": 4.2
+    },
+    {
+      "countryId": "country_bluereef",
+      "annualRevenueGcuBillion": 18.24,
+      "annualSpendingGcuBillion": 23.232,
+      "debtGcuBillion": 51.84,
+      "treasuryCashGcuBillion": 1.44
+    },
+    {
+      "countryId": "country_sailwind",
+      "annualRevenueGcuBillion": 37.976,
+      "annualSpendingGcuBillion": 48.128,
+      "debtGcuBillion": 69.56,
+      "treasuryCashGcuBillion": 2.82
+    },
+    {
+      "countryId": "country_dawn",
+      "annualRevenueGcuBillion": 54.57,
+      "annualSpendingGcuBillion": 51,
+      "debtGcuBillion": 193.8,
+      "treasuryCashGcuBillion": 3.825
+    },
+    {
+      "countryId": "country_kara",
+      "annualRevenueGcuBillion": 42.488,
+      "annualSpendingGcuBillion": 40.232,
+      "debtGcuBillion": 156.04,
+      "treasuryCashGcuBillion": 2.82
+    },
+    {
+      "countryId": "country_seren",
+      "annualRevenueGcuBillion": 39.032,
+      "annualSpendingGcuBillion": 37.392,
+      "debtGcuBillion": 80.36,
+      "treasuryCashGcuBillion": 2.46
+    },
+    {
+      "countryId": "country_goldfield",
+      "annualRevenueGcuBillion": 33,
+      "annualSpendingGcuBillion": 31.944,
+      "debtGcuBillion": 80.52,
+      "treasuryCashGcuBillion": 1.98
+    }
+  ],
+  "politicalCoalitions": [
+    {
+      "id": "coalition_country_linghai",
+      "countryId": "country_linghai",
+      "coalitionType": "governing",
+      "confidenceIndex": 57
+    },
+    {
+      "id": "coalition_country_chenghai",
+      "countryId": "country_chenghai",
+      "coalitionType": "governing",
+      "confidenceIndex": 54
+    },
+    {
+      "id": "coalition_country_lanyue",
+      "countryId": "country_lanyue",
+      "coalitionType": "governing",
+      "confidenceIndex": 59
+    },
+    {
+      "id": "coalition_country_qinglan",
+      "countryId": "country_qinglan",
+      "coalitionType": "governing",
+      "confidenceIndex": 51
+    },
+    {
+      "id": "coalition_country_aster",
+      "countryId": "country_aster",
+      "coalitionType": "governing",
+      "confidenceIndex": 58
+    },
+    {
+      "id": "coalition_country_northwind",
+      "countryId": "country_northwind",
+      "coalitionType": "governing",
+      "confidenceIndex": 60
+    },
+    {
+      "id": "coalition_country_granvale",
+      "countryId": "country_granvale",
+      "coalitionType": "governing",
+      "confidenceIndex": 56
+    },
+    {
+      "id": "coalition_country_whitespruce",
+      "countryId": "country_whitespruce",
+      "coalitionType": "governing",
+      "confidenceIndex": 60
+    },
+    {
+      "id": "coalition_country_vesta",
+      "countryId": "country_vesta",
+      "coalitionType": "governing",
+      "confidenceIndex": 59
+    },
+    {
+      "id": "coalition_country_oren",
+      "countryId": "country_oren",
+      "coalitionType": "governing",
+      "confidenceIndex": 57
+    },
+    {
+      "id": "coalition_country_castilia",
+      "countryId": "country_castilia",
+      "coalitionType": "governing",
+      "confidenceIndex": 54
+    },
+    {
+      "id": "coalition_country_elden",
+      "countryId": "country_elden",
+      "coalitionType": "governing",
+      "confidenceIndex": 61
+    },
+    {
+      "id": "coalition_country_southstar",
+      "countryId": "country_southstar",
+      "coalitionType": "governing",
+      "confidenceIndex": 47
+    },
+    {
+      "id": "coalition_country_palo",
+      "countryId": "country_palo",
+      "coalitionType": "governing",
+      "confidenceIndex": 45
+    },
+    {
+      "id": "coalition_country_redplain",
+      "countryId": "country_redplain",
+      "coalitionType": "governing",
+      "confidenceIndex": 53
+    },
+    {
+      "id": "coalition_country_andeya",
+      "countryId": "country_andeya",
+      "coalitionType": "governing",
+      "confidenceIndex": 48
+    },
+    {
+      "id": "coalition_country_palm",
+      "countryId": "country_palm",
+      "coalitionType": "governing",
+      "confidenceIndex": 55
+    },
+    {
+      "id": "coalition_country_haiyao",
+      "countryId": "country_haiyao",
+      "coalitionType": "governing",
+      "confidenceIndex": 58
+    },
+    {
+      "id": "coalition_country_bluereef",
+      "countryId": "country_bluereef",
+      "coalitionType": "governing",
+      "confidenceIndex": 52
+    },
+    {
+      "id": "coalition_country_sailwind",
+      "countryId": "country_sailwind",
+      "coalitionType": "governing",
+      "confidenceIndex": 59
+    },
+    {
+      "id": "coalition_country_dawn",
+      "countryId": "country_dawn",
+      "coalitionType": "governing",
+      "confidenceIndex": 46
+    },
+    {
+      "id": "coalition_country_kara",
+      "countryId": "country_kara",
+      "coalitionType": "governing",
+      "confidenceIndex": 42
+    },
+    {
+      "id": "coalition_country_seren",
+      "countryId": "country_seren",
+      "coalitionType": "governing",
+      "confidenceIndex": 52
+    },
+    {
+      "id": "coalition_country_goldfield",
+      "countryId": "country_goldfield",
+      "coalitionType": "governing",
+      "confidenceIndex": 50
+    }
+  ],
+  "electionSchedules": [
+    {
+      "countryId": "country_linghai",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_chenghai",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_lanyue",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_qinglan",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_aster",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_northwind",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_granvale",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_whitespruce",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_vesta",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_oren",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_castilia",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_elden",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_southstar",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_palo",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_redplain",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_andeya",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_palm",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_haiyao",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_bluereef",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_sailwind",
+      "nextElectionAt": "2036-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_dawn",
+      "nextElectionAt": "2032-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_kara",
+      "nextElectionAt": "2033-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_seren",
+      "nextElectionAt": "2034-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "countryId": "country_goldfield",
+      "nextElectionAt": "2035-01-01T00:00:00.000Z",
+      "status": "scheduled"
+    }
+  ]
+}
