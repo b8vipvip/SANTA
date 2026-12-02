@@ -410,9 +410,7 @@ namespace Santa.Client.World
             var simulatedHours = Math.Min(maximumHours, (int)Math.Floor(elapsed.TotalHours * 12d));
             if (simulatedHours <= 0) return 0;
             for (var i = 0; i < simulatedHours; i++) AdvanceHour(save.worldState);
-            if (DateTime.TryParse(save.worldTime, System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.RoundtripKind, out var worldTime))
-                save.worldTime = worldTime.AddHours(simulatedHours).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+            save.worldTime = save.worldState.worldTime;
             save.worldTick += simulatedHours * 60L;
             save.lastPlayedUtc = nowUtc.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture);
             return simulatedHours;
@@ -426,8 +424,13 @@ namespace Santa.Client.World
             world.hourOfDay = (world.hourOfDay + 1) % 24;
             var newDay = world.hourOfDay == 0;
             if (newDay) world.dayIndex++;
+            if (DateTime.TryParse(world.worldTime, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out var gameTime))
+                world.worldTime = gameTime.AddHours(1).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
             ExpireEvents(world);
             UpdateMarkets(world);
+            UpdateTradeAccounts(world);
+            UpdateGlobalEconomy(world, 1f / 24f);
             for (var i = 0; i < world.npcs.Length; i++)
             {
                 var npc = world.npcs[i];
@@ -452,6 +455,159 @@ namespace Santa.Client.World
                 supplyUnits = supply, demandUnits = demand, inventoryUnits = inventory,
                 targetInventoryUnits = inventory, volatilityBps = volatility
             };
+        }
+
+        private static void UpdateTradeAccounts(SinglePlayerWorldState world)
+        {
+            foreach (var account in world.tradeAccounts)
+            {
+                account.lastExportsGcuMinor = 0;
+                account.lastImportsGcuMinor = 0;
+                account.lastTariffRevenueGcuMinor = 0;
+                account.lastFreightCostGcuMinor = 0;
+            }
+            var freight = FindMarket(world, "market_freight");
+            foreach (var flow in world.tradeFlows)
+            {
+                if (flow == null) continue;
+                var market = FindMarket(world, flow.commodityMarketId);
+                var exporter = FindTradeAccount(world, flow.exporterCountryId);
+                var importer = FindTradeAccount(world, flow.importerCountryId);
+                if (market == null || exporter == null || importer == null) continue;
+                var hourlyUnits = flow.quantityUnits / 24f;
+                var value = Math.Max(0L, (long)Math.Round(hourlyUnits * market.currentPriceGcuMinor));
+                var tariff = value * flow.tariffBps / 10000L;
+                var freightCost = freight == null ? 0L :
+                    Math.Max(0L, (long)Math.Round(hourlyUnits * freight.currentPriceGcuMinor * flow.freightIndexBps / 10000d));
+                exporter.lastExportsGcuMinor += value;
+                exporter.cumulativeExportsGcuMinor += value;
+                importer.lastImportsGcuMinor += value;
+                importer.cumulativeImportsGcuMinor += value;
+                importer.lastTariffRevenueGcuMinor += tariff;
+                importer.lastFreightCostGcuMinor += freightCost;
+            }
+        }
+
+        private static void UpdateGlobalEconomy(SinglePlayerWorldState world, float fraction)
+        {
+            var energyShock = PriceRatio(world, "market_energy") - 1f;
+            foreach (var country in world.countries)
+            {
+                if (country == null) continue;
+                var trade = FindTradeAccount(world, country.countryId);
+                var authority = FindMonetaryAuthority(world, country.countryId);
+                var fiscal = FindFiscalAccount(world, country.countryId);
+                var currency = FindCurrency(world, country.currencyId);
+                var politics = FindPolitics(world, country.countryId);
+                var gdp = Math.Max(1L, country.gdpGcuMinor);
+                var netTrade = trade == null ? 0L : trade.lastExportsGcuMinor - trade.lastImportsGcuMinor;
+                country.tradeBalanceGcuMinor = ClampLong(
+                    (long)(country.tradeBalanceGcuMinor * 0.9995d + netTrade * 0.02d),
+                    -(long)(gdp * 0.30d), (long)(gdp * 0.30d));
+
+                var growthPct = country.growthBps / 100f;
+                var inflationPct = country.inflationBps / 100f;
+                var unemploymentPct = country.unemploymentBps / 100f;
+                var energyImportShare = country.energyImportShareBps / 10000f;
+                var tradeRatio = country.tradeBalanceGcuMinor / (double)gdp;
+                inflationPct = Mathf.Clamp(inflationPct + energyShock * energyImportShare * 0.035f * fraction, -2f, 35f);
+                growthPct = Mathf.Clamp(growthPct + (float)tradeRatio * 0.025f * fraction, -8f, 12f);
+                unemploymentPct = Mathf.Clamp(unemploymentPct - growthPct * 0.001f * fraction, 1f, 35f);
+                country.inflationBps = PercentToBps(inflationPct);
+                country.growthBps = PercentToBps(growthPct);
+                country.unemploymentBps = PercentToBps(unemploymentPct);
+                country.gdpGcuMinor = Math.Max(1L, country.gdpGcuMinor +
+                    (long)Math.Round(country.gdpGcuMinor * growthPct / 100d / 8760d));
+
+                if (authority != null)
+                {
+                    var policyRatePct = authority.policyRateBps / 100f;
+                    var targetPct = authority.inflationTargetBps / 100f;
+                    var policyDeltaPct = Mathf.Clamp((inflationPct - targetPct) * 0.012f -
+                        (growthPct - 2.5f) * 0.003f, -0.08f, 0.08f) * fraction;
+                    authority.policyRateBps = Mathf.Clamp(authority.policyRateBps + PercentToBps(policyDeltaPct), 0, 2500);
+                    authority.foreignReservesGcuMinor = Math.Max(0L,
+                        authority.foreignReservesGcuMinor + (long)Math.Round(netTrade * 0.001d));
+                    country.policyRateBps = authority.policyRateBps;
+                    country.foreignReservesGcuMinor = authority.foreignReservesGcuMinor;
+                    policyRatePct = authority.policyRateBps / 100f;
+                    if (currency != null)
+                    {
+                        var fxDelta = ((policyRatePct - 3f) * 0.00012f -
+                            (inflationPct - 2f) * 0.00009f + (float)tradeRatio * 0.0008f -
+                            country.riskBps / 100f * 0.000006f) * fraction;
+                        currency.fxRateToGcuMicros = (long)Math.Round(currency.fxRateToGcuMicros * (1d + fxDelta));
+                        currency.fxRateToGcuMicros = Math.Max((long)(currency.baseFxRateToGcuMicros * 0.25d),
+                            Math.Min((long)(currency.baseFxRateToGcuMicros * 2.5d), currency.fxRateToGcuMicros));
+                    }
+                }
+
+                if (fiscal != null)
+                {
+                    var annualRevenue = fiscal.annualRevenueGcuMinor * Mathf.Clamp(1f + growthPct * 0.004f, 0.75f, 1.3f);
+                    var annualSpending = fiscal.annualSpendingGcuMinor * Mathf.Clamp(1f + inflationPct * 0.002f, 0.75f, 1.4f);
+                    var revenue = (long)Math.Round(annualRevenue / 8760d * 1f + (trade != null ? trade.lastTariffRevenueGcuMinor : 0L));
+                    var spending = (long)Math.Round(annualSpending / 8760d);
+                    var balance = revenue - spending;
+                    fiscal.treasuryCashGcuMinor = Math.Max(0L, fiscal.treasuryCashGcuMinor + balance);
+                    fiscal.debtGcuMinor = Math.Max(0L, fiscal.debtGcuMinor + (balance < 0 ? -balance : -(long)(balance * 0.25d)));
+                    country.debtToGdpBps = Mathf.Clamp(Mathf.RoundToInt(fiscal.debtGcuMinor / (float)gdp * 10000f), 0, 50000);
+                }
+
+                if (politics != null)
+                {
+                    var performance = Mathf.Clamp(56f + growthPct * 2f -
+                        Mathf.Max(0f, inflationPct - 2f) * 2.2f -
+                        (unemploymentPct - 5f) * 1.4f, 0f, 100f);
+                    politics.confidenceBps = Mathf.Clamp(Mathf.RoundToInt(
+                        politics.confidenceBps * 0.996f + performance * 100f * 0.004f), 0, 10000);
+                    if (politics.electionStatus == "scheduled" &&
+                        DateTime.TryParse(politics.nextElectionAt, System.Globalization.CultureInfo.InvariantCulture,
+                            System.Globalization.DateTimeStyles.RoundtripKind, out var electionAt) &&
+                        DateTime.TryParse(world.worldTime, System.Globalization.CultureInfo.InvariantCulture,
+                            System.Globalization.DateTimeStyles.RoundtripKind, out var currentWorldTime) &&
+                        currentWorldTime >= electionAt)
+                    {
+                        politics.electionStatus = "due";
+                        AddLedger(world, "election_due", null, null, country.countryId + " 选举周期到期", 0);
+                    }
+                }
+            }
+        }
+
+        private static SinglePlayerTradeAccountState FindTradeAccount(SinglePlayerWorldState world, string countryId)
+        {
+            foreach (var item in world.tradeAccounts) if (item != null && item.countryId == countryId) return item;
+            return null;
+        }
+
+        private static SinglePlayerMonetaryAuthorityState FindMonetaryAuthority(SinglePlayerWorldState world, string countryId)
+        {
+            foreach (var item in world.monetaryAuthorities) if (item != null && item.countryId == countryId) return item;
+            return null;
+        }
+
+        private static SinglePlayerFiscalAccountState FindFiscalAccount(SinglePlayerWorldState world, string countryId)
+        {
+            foreach (var item in world.fiscalAccounts) if (item != null && item.countryId == countryId) return item;
+            return null;
+        }
+
+        private static SinglePlayerPoliticalState FindPolitics(SinglePlayerWorldState world, string countryId)
+        {
+            foreach (var item in world.politics) if (item != null && item.countryId == countryId) return item;
+            return null;
+        }
+
+        private static SinglePlayerCurrencyState FindCurrency(SinglePlayerWorldState world, string currencyId)
+        {
+            foreach (var item in world.currencies) if (item != null && item.currencyId == currencyId) return item;
+            return null;
+        }
+
+        private static long ClampLong(long value, long minimum, long maximum)
+        {
+            return Math.Max(minimum, Math.Min(maximum, value));
         }
 
         private static void UpdateMarkets(SinglePlayerWorldState world)
@@ -579,7 +735,12 @@ namespace Santa.Client.World
                 var raw = PriceRatio(world, "market_raw_materials");
                 var electronics = PriceRatio(world, "market_electronics");
                 var basket = food * 0.35f + energy * 0.20f + freight * 0.15f + raw * 0.15f + electronics * 0.15f;
-                city.localPriceIndexBps = Mathf.Clamp(Mathf.RoundToInt(city.localPriceIndexBps * (0.992f + basket * 0.008f)), 5000, 30000);
+                var currency = FindCurrency(world, city.currencyId);
+                var fxRatio = currency == null ? 1f : currency.fxRateToGcuMicros / (float)Math.Max(1L, currency.baseFxRateToGcuMicros);
+                var importPressure = (fxRatio - 1f) * city.importShareBps / 10000f * 0.002f;
+                var energyPressure = (energy - 1f) * city.energyIntensityBps / 10000f * 0.001f;
+                city.localPriceIndexBps = Mathf.Clamp(Mathf.RoundToInt(city.localPriceIndexBps *
+                    (0.992f + basket * 0.008f + importPressure + energyPressure)), 5000, 30000);
             }
         }
 
@@ -627,7 +788,7 @@ namespace Santa.Client.World
                 title = title,
                 description = description,
                 cityId = city.cityId,
-                marketId = kind == 1 ? "market_food" : kind == 2 ? "market_freight" : market.marketId,
+                marketId = kind == 1 || kind == 3 ? "market_food" : kind == 2 ? "market_freight" : market.marketId,
                 magnitudeBps = magnitude,
                 createdAtTick = world.simulationTick,
                 expiresAtTick = world.simulationTick + duration,
