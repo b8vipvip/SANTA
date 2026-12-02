@@ -71,7 +71,7 @@ namespace Santa.Client.World
 
         public void GetCharacters(Action<CharacterListResponse> onSuccess, Action<string> onError)
         {
-            StartCoroutine(GetJson("/v1/characters", json =>
+            StartCoroutine(GetJson("/v1/characters?mode=multiplayer", json =>
             {
                 try
                 {

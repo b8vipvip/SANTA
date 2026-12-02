@@ -135,6 +135,8 @@ namespace Santa.Client.World
             CurrentPlayer = new GameObject("SANTA_Player_" + character.characterId);
             if (playerParent != null) CurrentPlayer.transform.SetParent(playerParent, true);
             CurrentPlayer.transform.position = worldSpawn;
+            if (save != null)
+                CurrentPlayer.transform.rotation = sceneBuilder.transform.rotation * Quaternion.Euler(0f, save.heading, 0f);
 
             var controller = CurrentPlayer.AddComponent<CharacterController>();
             controller.height = 1.8f * scale;
@@ -193,7 +195,9 @@ namespace Santa.Client.World
             }
             activeSinglePlayerSave.positionX = local.x / scale;
             activeSinglePlayerSave.positionZ = local.z / scale;
-            activeSinglePlayerSave.heading = CurrentPlayer.transform.eulerAngles.y;
+            var localForward = sceneBuilder.transform.InverseTransformDirection(CurrentPlayer.transform.forward);
+            localForward.y = 0f;
+            activeSinglePlayerSave.heading = localForward.sqrMagnitude < 0.001f ? 0f : Quaternion.LookRotation(localForward).eulerAngles.y;
             activeSinglePlayerSave.hasPosition = true;
             try { LocalSaveStore.Save(activeSinglePlayerSave); }
             catch (Exception exception) { Debug.LogError("[SANTA] Local single-player autosave failed: " + exception.Message); }

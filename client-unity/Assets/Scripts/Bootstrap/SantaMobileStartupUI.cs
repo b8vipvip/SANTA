@@ -253,7 +253,8 @@ namespace Santa.Client.Bootstrap
                 GUILayout.EndHorizontal();
             }
             GUILayout.EndScrollView();
-            if (rosterController != null && rosterController.CanCreateCharacter && GUILayout.Button("创建成年角色", GUILayout.Height(68)))
+            var occupiedSlots = characters.Length + localSaves.Length;
+            if (rosterController != null && occupiedSlots < CharacterRosterController.MaximumCharacterSlots && GUILayout.Button("创建成年角色", GUILayout.Height(68)))
                 creatingCharacter = true;
             if (GUILayout.Button("刷新角色", GUILayout.Height(58))) rosterController?.Refresh();
             if (GUILayout.Button("返回模式选择", GUILayout.Height(58))) { choosingGameMode = true; showRoster = false; }
@@ -340,7 +341,8 @@ namespace Santa.Client.Bootstrap
                 return;
             }
 
-            if (rosterController == null || !rosterController.CanCreateCharacter) { status = "角色槽位已满，最多创建 5 个角色。"; return; }
+            var multiplayerUsedSlots = (rosterController != null ? rosterController.Characters.Length : 0) + localSaves.Length;
+            if (rosterController == null || multiplayerUsedSlots >= CharacterRosterController.MaximumCharacterSlots) { status = "账户角色槽位已满，最多创建 5 个角色。"; return; }
             birthplaceController.SelectBirthplace(cities[cityIndex].cityId);
             status = "正在创建角色…";
             birthplaceController.CreateAdultCharacter(characterName.Trim(), age, "secondary_graduate", CloneAppearance(appearanceDraft), Guid.NewGuid().ToString("N"));
@@ -463,6 +465,7 @@ namespace Santa.Client.Bootstrap
             currentAccountId = account != null ? account.accountId : null;
             if (worldEntryController != null && !string.IsNullOrWhiteSpace(currentAccountId))
                 worldEntryController.InitializeLocalSaveStore(currentAccountId);
+            RefreshLocalSaves();
             status = "登录成功：" + (account != null ? account.email : "");
             showRoster = false;
             choosingGameMode = true;

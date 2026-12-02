@@ -56,6 +56,11 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(startupUi,/DrawSinglePlayerSavesPanel/);
  assert.match(startupUi,/InitializeLocalSaveStore/);
  assert.match(startupUi,/CreateSave/);
+ assert.match(startupUi,/localSaves\.Length/);
+ assert.match(startupUi,/RefreshLocalSaves\(\)/);
+ assert.match(worldEntry,/save\.heading/);
+ assert.match(worldEntry,/InverseTransformDirection\(CurrentPlayer\.transform\.forward\)/);
+ assert.match(apiClient,/v1\/characters\?mode=multiplayer/);
  assert.match(startupUi,/EnterSinglePlayer/);
  assert.match(worldEntry,/character\.appearance/);
  assert.match(avatarBuilder,/PrimitiveType\.Capsule/);
