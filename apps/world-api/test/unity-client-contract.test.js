@@ -133,6 +133,15 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(singlePlayerWorldSimulation,/public static void Validate/);
  assert.match(singlePlayerWorldSimulation,/ledgerSequence/);
  assert.match(singlePlayerWorldSimulation,/CatchUpOffline/);
+ assert.match(singlePlayerWorldSimulation,/BuildCountries/);
+ assert.match(singlePlayerWorldSimulation,/BuildTradeFlows/);
+ assert.match(singlePlayerWorldSimulation,/UpdateTradeAccounts/);
+ assert.match(singlePlayerWorldSimulation,/UpdateGlobalEconomy/);
+ assert.match(singlePlayerWorldSimulation,/BuildFiscalAccounts/);
+ assert.match(singlePlayerWorldSimulation,/BuildMonetaryAuthorities/);
+ assert.match(singlePlayerWorldSimulation,/BuildPolitics/);
+ assert.match(singlePlayerWorldSimulation,/economySchemaVersion/);
+ assert.match(worldEntry,/worldState\.worldTime = activeSinglePlayerSave\.worldTime/);
  assert.match(singlePlayerWorldSimulation,/market_supply_disruption/);
  assert.match(singlePlayerWorldSimulation,/dailyConsumptionGcuMinor/);
  assert.match(singlePlayerWorldSimulation,/relationships/);

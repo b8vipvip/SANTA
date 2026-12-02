@@ -225,6 +225,7 @@ namespace Santa.Client.World
             activeSinglePlayerSave.heading = localForward.sqrMagnitude < 0.001f ? 0f : Quaternion.LookRotation(localForward).eulerAngles.y;
             activeSinglePlayerSave.hasPosition = true;
             activeSinglePlayerSave.lastPlayedUtc = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+            if (activeSinglePlayerSave.worldState != null) activeSinglePlayerSave.worldState.worldTime = activeSinglePlayerSave.worldTime;
             try { LocalSaveStore.Save(activeSinglePlayerSave); }
             catch (Exception exception) { Debug.LogError("[SANTA] Local single-player autosave failed: " + exception.Message); }
         }

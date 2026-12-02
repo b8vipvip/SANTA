@@ -888,15 +888,26 @@ namespace Santa.Client.World
 
         public static void Validate(SinglePlayerWorldState world)
         {
-            if (world == null || world.schemaVersion != 1 || world.randomState < 0 ||
-                world.simulationTick < 0 || world.ledgerSequence < 0 || world.dayIndex < 0 ||
+            if (world == null || world.schemaVersion != 1 || world.economySchemaVersion < 0 || world.economySchemaVersion > 1 ||
+                world.randomState < 0 || world.simulationTick < 0 || world.ledgerSequence < 0 || world.dayIndex < 0 ||
                 world.hourOfDay < 0 || world.hourOfDay > 23 ||
+                !DateTime.TryParse(world.worldTime, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind, out _) ||
                 world.markets == null || world.markets.Length < 5 ||
                 world.cities == null || world.cities.Length < 5 ||
                 world.npcs == null || world.npcs.Length > 500 ||
                 world.events == null || world.events.Length > MaxEvents ||
                 world.ledger == null || world.ledger.Length > MaxLedgerEntries)
                 throw new InvalidOperationException("The local world simulation snapshot violates its schema.");
+            if (world.economySchemaVersion == 1 &&
+                (world.countries == null || world.countries.Length != 24 ||
+                 world.currencies == null || world.currencies.Length != 24 ||
+                 world.tradeFlows == null || world.tradeFlows.Length < 1 ||
+                 world.tradeAccounts == null || world.tradeAccounts.Length != 24 ||
+                 world.monetaryAuthorities == null || world.monetaryAuthorities.Length != 24 ||
+                 world.fiscalAccounts == null || world.fiscalAccounts.Length != 24 ||
+                 world.politics == null || world.politics.Length != 24))
+                throw new InvalidOperationException("The 24-country economy snapshot is incomplete.");
             var marketIds = new HashSet<string>();
             foreach (var market in world.markets)
             {
@@ -912,11 +923,62 @@ namespace Santa.Client.World
             {
                 if (city == null || string.IsNullOrWhiteSpace(city.cityId) || !cityIds.Add(city.cityId) ||
                     string.IsNullOrWhiteSpace(city.countryId) || string.IsNullOrWhiteSpace(city.currencyId) ||
-                    city.population <= 0 || city.localPriceIndexBps < 5000 || city.localPriceIndexBps > 30000 ||
+                    city.population <= 0 || city.energyIntensityBps < 0 || city.energyIntensityBps > 10000 ||
+                    city.importShareBps < 0 || city.importShareBps > 10000 ||
+                    city.localPriceIndexBps < 5000 || city.localPriceIndexBps > 30000 ||
                     city.wageIndexBps < 1000 || city.wageIndexBps > 50000 ||
                     city.unemploymentBps < 0 || city.unemploymentBps > 10000 ||
                     city.gdpGcuMinor < 0 || city.treasuryGcuMinor < 0)
                     throw new InvalidOperationException("A local city economy record is invalid.");
+            }
+            if (world.economySchemaVersion == 1)
+            {
+                var countryIds = new HashSet<string>();
+                foreach (var country in world.countries)
+                    if (country == null || string.IsNullOrWhiteSpace(country.countryId) || !countryIds.Add(country.countryId) ||
+                        string.IsNullOrWhiteSpace(country.currencyId) || country.population <= 0 || country.gdpGcuMinor <= 0 ||
+                        country.growthBps < -1000 || country.growthBps > 2000 ||
+                        country.inflationBps < -500 || country.inflationBps > 5000 ||
+                        country.unemploymentBps < 0 || country.unemploymentBps > 10000 ||
+                        country.policyRateBps < 0 || country.policyRateBps > 5000 ||
+                        country.debtToGdpBps < 0 || country.debtToGdpBps > 100000 ||
+                        country.foreignReservesGcuMinor < 0 || country.riskBps < 0 || country.riskBps > 10000 ||
+                        country.energyImportShareBps < 0 || country.energyImportShareBps > 10000 ||
+                        country.importShareBps < 0 || country.importShareBps > 10000)
+                        throw new InvalidOperationException("A country macroeconomic record is invalid.");
+                var currencyIds = new HashSet<string>();
+                foreach (var currency in world.currencies)
+                    if (currency == null || string.IsNullOrWhiteSpace(currency.currencyId) || !currencyIds.Add(currency.currencyId) ||
+                        !countryIds.Contains(currency.countryId) || currency.fxRateToGcuMicros <= 0 || currency.baseFxRateToGcuMicros <= 0)
+                        throw new InvalidOperationException("A currency FX record is invalid.");
+                var flowIds = new HashSet<string>();
+                foreach (var flow in world.tradeFlows)
+                    if (flow == null || string.IsNullOrWhiteSpace(flow.flowId) || !flowIds.Add(flow.flowId) ||
+                        !countryIds.Contains(flow.exporterCountryId) || !countryIds.Contains(flow.importerCountryId) ||
+                        !marketIds.Contains(flow.commodityMarketId) || flow.quantityUnits <= 0 ||
+                        flow.tariffBps < 0 || flow.tariffBps > 10000 || flow.freightIndexBps <= 0)
+                        throw new InvalidOperationException("A global trade flow is invalid.");
+                foreach (var account in world.tradeAccounts)
+                    if (account == null || !countryIds.Contains(account.countryId) ||
+                        account.lastExportsGcuMinor < 0 || account.lastImportsGcuMinor < 0 ||
+                        account.cumulativeExportsGcuMinor < 0 || account.cumulativeImportsGcuMinor < 0)
+                        throw new InvalidOperationException("A trade account is invalid.");
+                foreach (var authority in world.monetaryAuthorities)
+                    if (authority == null || !countryIds.Contains(authority.countryId) ||
+                        authority.policyRateBps < 0 || authority.policyRateBps > 5000 ||
+                        authority.inflationTargetBps < 0 || authority.inflationTargetBps > 1000 ||
+                        authority.foreignReservesGcuMinor < 0)
+                        throw new InvalidOperationException("A monetary authority record is invalid.");
+                foreach (var fiscal in world.fiscalAccounts)
+                    if (fiscal == null || !countryIds.Contains(fiscal.countryId) ||
+                        fiscal.annualRevenueGcuMinor < 0 || fiscal.annualSpendingGcuMinor < 0 ||
+                        fiscal.debtGcuMinor < 0 || fiscal.treasuryCashGcuMinor < 0)
+                        throw new InvalidOperationException("A fiscal account record is invalid.");
+                foreach (var political in world.politics)
+                    if (political == null || !countryIds.Contains(political.countryId) ||
+                        political.confidenceBps < 0 || political.confidenceBps > 10000 ||
+                        (political.electionStatus != "scheduled" && political.electionStatus != "due" && political.electionStatus != "unscheduled"))
+                        throw new InvalidOperationException("A political state record is invalid.");
             }
             var npcIds = new HashSet<string>();
             foreach (var npc in world.npcs)
