@@ -28,6 +28,13 @@ test("global supply shock changes deterministic city cost with source trace",()=
  assert.ok(impact.supplyChain.routes.some(x=>x.flowId==="trade_palm_linghai_food"&&x.direction==="import"));
  assert.ok(impact.supplyChain.routes.some(x=>x.flowId==="trade_southstar_linghai_metals"&&x.direction==="import"));
  assert.ok(impact.supplyChain.routes.some(x=>x.flowId==="trade_linghai_aster_electronics"&&x.direction==="export"));
+ const foodImport=impact.supplyChain.routes.find(x=>x.flowId==="trade_palm_linghai_food");
+ const electronicsExport=impact.supplyChain.routes.find(x=>x.flowId==="trade_linghai_aster_electronics");
+ assert.ok(foodImport.estimatedTariffGcu>0);
+ assert.equal(foodImport.tariffPayerCountryId,"country_linghai");
+ assert.equal(electronicsExport.estimatedTariffGcu,0,"exporter must not be charged the importer's tariff");
+ assert.equal(electronicsExport.tariffPayerCountryId,"country_aster");
+ assert.ok(electronicsExport.partnerCountryName);
  assert.ok(impact.supplyChain.routes.every(x=>Number.isFinite(x.tradeValueGcu)&&Number.isFinite(x.estimatedFreightCostGcu)));
 });
 test("course progress is server-counted, capped and required before completion",()=>{
