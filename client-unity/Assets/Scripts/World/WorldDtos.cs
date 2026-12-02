@@ -164,6 +164,7 @@ namespace Santa.Client.World
         public int schemaVersion;
         public long randomState;
         public long simulationTick;
+        public long ledgerSequence;
         public long dayIndex;
         public int hourOfDay;
         public string lastSimulationUtc;

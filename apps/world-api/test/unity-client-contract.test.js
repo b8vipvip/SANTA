@@ -56,6 +56,8 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(worldEntry,/StartSync/);
  assert.match(startupUi,/DrawGameModePanel/);
  assert.match(startupUi,/DrawSinglePlayerSavesPanel/);
+ assert.match(startupUi,/回滚上一版/);
+ assert.match(startupUi,/确认回滚/);
  assert.match(startupUi,/InitializeLocalSaveStore/);
  assert.match(startupUi,/CreateSave/);
  assert.match(startupUi,/localSaves\.Length/);
@@ -97,6 +99,8 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(singlePlayerSaveStore,/randomSeed/);
  assert.match(singlePlayerSaveStore,/contentVersion/);
  assert.match(singlePlayerSaveStore,/MigrateV1ToV2/);
+ assert.match(singlePlayerSaveStore,/TryRestorePreviousVersion/);
+ assert.match(singlePlayerSaveStore,/HasBackup/);
  assert.match(singlePlayerSaveStore,/SaveEnvelopeV1/);
  assert.match(singlePlayerSaveStore,/schemaVersion != 2/);
  assert.match(singlePlayerSaveStore,/SinglePlayerWorldSimulation\.CreateInitial/);
@@ -106,6 +110,8 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(dtos,/class SinglePlayerWorldEventState/);
  assert.match(dtos,/class SinglePlayerNpcState/);
  assert.match(singlePlayerWorldSimulation,/AdvanceHour/);
+ assert.match(singlePlayerWorldSimulation,/public static void Validate/);
+ assert.match(singlePlayerWorldSimulation,/ledgerSequence/);
  assert.match(singlePlayerWorldSimulation,/CatchUpOffline/);
  assert.match(singlePlayerWorldSimulation,/market_supply_disruption/);
  assert.match(singlePlayerWorldSimulation,/dailyConsumptionGcuMinor/);

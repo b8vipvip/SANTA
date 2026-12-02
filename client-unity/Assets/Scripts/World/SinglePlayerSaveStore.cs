@@ -57,7 +57,7 @@ namespace Santa.Client.World
 
             var now = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
             var saveId = Guid.NewGuid().ToString("N");
-            var randomSeed = DateTime.UtcNow.Ticks ^ Guid.NewGuid().GetHashCode();
+            var randomSeed = DateTime.UtcNow.Ticks ^ ((long)Guid.NewGuid().GetHashCode() & 0x7fffffffL);
             var data = new SinglePlayerSaveData
             {
                 schemaVersion = 2,
@@ -130,6 +130,31 @@ namespace Santa.Client.World
                 if (migrated) Save(data);
             }
             catch (Exception exception) { Debug.LogWarning("[SANTA] Save backup restore failed: " + exception.Message); }
+            return true;
+        }
+
+        public bool HasBackup(string saveId)
+        {
+            EnsureInitialized();
+            return IsSafeSegment(saveId) && File.Exists(PathFor(saveId) + ".bak");
+        }
+
+        public bool TryRestorePreviousVersion(string saveId, out SinglePlayerSaveData restored)
+        {
+            EnsureInitialized();
+            restored = null;
+            if (!IsSafeSegment(saveId) || !TryLoad(saveId, out var current)) return false;
+            if (!TryRead(PathFor(saveId) + ".bak", saveId, out var previous, out var migrated)) return false;
+            if (previous == null || previous.character == null || current.character == null ||
+                previous.reservationStatus != current.reservationStatus ||
+                previous.character.characterId != current.character.characterId ||
+                previous.accountId != current.accountId) return false;
+            previous.saveVersion = Math.Max(current.saveVersion, previous.saveVersion);
+            previous.reservationIdempotencyKey = current.reservationIdempotencyKey;
+            previous.updatedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+            previous.lastPlayedUtc = previous.updatedAtUtc;
+            Save(previous);
+            restored = previous;
             return true;
         }
 
@@ -285,6 +310,7 @@ namespace Santa.Client.World
                 !DateTime.TryParse(data.createdAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _) ||
                 !DateTime.TryParse(data.updatedAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _))
                 throw new InvalidDataException("The single-player save violates its schema or ownership boundary.");
+            SinglePlayerWorldSimulation.Validate(data.worldState);
             if (data.hasPosition && (!IsFinite(data.positionX) || !IsFinite(data.positionZ) || !IsFinite(data.heading)))
                 throw new InvalidDataException("The single-player save contains invalid player coordinates.");
         }
