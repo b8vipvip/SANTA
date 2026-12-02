@@ -39,6 +39,6 @@ DATABASE_URL=postgres://santa:password@127.0.0.1:5432/santa npm run start:world-
 
 ## 5. 验收与限制
 
-CI 覆盖首次初始化、连续 tick、重启恢复、快照哈希校验、瞬时数据库断连重试、永久错误不重试和异常释放租约。尚需在真实 PostgreSQL 环境执行多 Worker 竞争、Worker 强杀、数据库短暂不可用、租约过期、旧 fencing token 拒绝和恢复点一致性测试。
+CI 覆盖首次初始化、连续 tick、重启恢复、快照哈希校验、瞬时数据库断连重试、永久错误不重试和异常释放租约；PostgreSQL 集成测试现已覆盖双 Worker 争抢、模拟 Worker 崩溃后的租约过期接管、旧 fencing token 拒绝、旧 Worker 无法释放新租约及接管后的快照恢复。仍需在真实部署环境执行数据库短暂不可用、进程强杀和长时间多实例压力演练。
 
 生产上线前仍需完成数据库备份/PITR、监控告警、实时多人玩家状态同步、压测和安全审计；health 的 `productionReady` 保持 false。

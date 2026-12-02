@@ -184,3 +184,38 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
   assert.equal(businessSaved.soldUnitsAtWorldTick,30);
  }finally{await repository.close();}
 });
+
+
+test("PostgreSQL world leases serialize workers, fence stale owners and recover after simulated process loss",{
+ skip:process.env.SANTA_RUN_POSTGRES_INTEGRATION!=="1"
+},async()=>{
+ const repository=await PostgresRepository.connect({connectionString:process.env.DATABASE_URL});
+ const suffix=randomUUID().replace(/-/g,""),worldId="lease-recovery-"+suffix;
+ const firstOwner="worker-first-"+suffix,secondOwner="worker-second-"+suffix;
+ try{
+  await repository.migrate();
+  const world=initializeWorld(getWorldSeed());world.worldId=worldId;
+  const initialHash=hashWorldSnapshot(world);
+  const firstLease=await repository.acquireWorldLease(worldId,firstOwner,5);
+  const firstToken=Number(firstLease.fencing_token);
+  await repository.initializeWorldSnapshot({snapshot:world,snapshotHash:initialHash,ownerId:firstOwner,fencingToken:firstToken});
+  await assert.rejects(()=>repository.acquireWorldLease(worldId,secondOwner,5),error=>error.statusCode===409);
+  await repository.pool.query("UPDATE world_leases SET lease_until=NOW()-INTERVAL '1 second' WHERE world_id=$1",[worldId]);
+  const secondLease=await repository.acquireWorldLease(worldId,secondOwner,5);
+  const secondToken=Number(secondLease.fencing_token);
+  assert.ok(secondToken>firstToken,"lease takeover must advance the fencing token");
+  await assert.rejects(()=>repository.renewWorldLease(worldId,firstOwner,firstToken,5),error=>error.statusCode===409);
+  const staleSnapshot=advanceWorldTick(world,{hours:24});
+  await assert.rejects(()=>repository.commitWorldTick({
+   snapshot:staleSnapshot,snapshotHash:hashWorldSnapshot(staleSnapshot),ownerId:firstOwner,
+   fencingToken:firstToken,expectedPreviousTick:0,expectedPreviousHash:initialHash,events:[]
+  }),error=>error.statusCode===409);
+  assert.equal(await repository.releaseWorldLease(worldId,firstOwner,firstToken),false,"a stale worker cannot release the successor's lease");
+  await repository.renewWorldLease(worldId,secondOwner,secondToken,5);
+  const recovered=await advanceOneWorldTick({repository,worldId,ownerId:secondOwner,leaseSeconds:5,hours:24});
+  assert.equal(recovered.snapshot.worldTick,1);
+  const saved=await repository.getWorldSnapshot(worldId);
+  assert.equal(saved.snapshot.worldTick,1);
+  assert.equal(saved.snapshot_hash,hashWorldSnapshot(saved.snapshot));
+ }finally{await repository.close();}
+});
