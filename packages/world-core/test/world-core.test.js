@@ -14,6 +14,20 @@ test("five cities are selectable adult birthplaces",()=>{
   assert.equal(c.currentCityId,city.id);assert.equal(c.birthplaceCountryId,city.countryId);assert.equal(c.ageAtCreation,18);
  }
 });
+
+test("birthplace catalog exposes region, continent, currency and city economic tradeoffs",()=>{
+ const {getBirthplaceCatalog}=await import("../src/index.js");
+ const options=getBirthplaceCatalog(getWorldSeed());
+ assert.equal(options.length,5);
+ for(const option of options){
+  assert.ok(option.regionId&&option.regionName);
+  assert.ok(option.continentId&&option.continentName);
+  assert.ok(option.currencyCode&&option.currencyName);
+  assert.ok(Number.isFinite(option.localCostIndex)&&option.localCostIndex>0);
+  assert.ok(Number.isFinite(option.wageIndex)&&option.wageIndex>0);
+  assert.ok(option.industries.length>0&&option.languages.length>0);
+ }
+});
 test("minors are rejected and age is fixed",()=>{
  const world=initializeWorld();assert.throws(()=>createCharacter({birthplaceCityId:"city_guangfu",age:17},world),/adult/);
  const c=createCharacter({birthplaceCityId:"city_guangfu",age:26},world);assert.equal(c.ageAtCreation,26);assert.equal("currentAge" in c,false);

@@ -138,7 +138,13 @@ namespace Santa.Client.Bootstrap
             if (cities.Length == 0) GUILayout.Label("正在加载出生地…");
             else
             {
-                GUILayout.Label("出生地：" + cities[cityIndex].cityName + " · " + cities[cityIndex].countryName);
+                var city = cities[cityIndex];
+                GUILayout.Label("出生地：" + city.cityName + " · " + city.regionName + " · " + city.countryName);
+                GUILayout.Label(city.continentName + " · 货币：" + city.currencyName + " (" + city.currencyCode + ")");
+                GUILayout.Label("生活成本指数 " + city.localCostIndex.ToString("0.0") + " · 工资指数 " + city.wageIndex.ToString("0.0"));
+                GUILayout.Label("城市类型：" + city.cityArchetype);
+                GUILayout.Label("主要产业：" + string.Join("、", city.industries ?? Array.Empty<string>()));
+                GUILayout.Label("常用语言：" + string.Join("、", city.languages ?? Array.Empty<string>()));
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("上一个", GUILayout.Height(58))) SelectCity((cityIndex - 1 + cities.Length) % cities.Length);
                 if (GUILayout.Button("下一个", GUILayout.Height(58))) SelectCity((cityIndex + 1) % cities.Length);

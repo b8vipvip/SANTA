@@ -51,7 +51,7 @@ export function validateWorldSeed(input=seed){
 }
 export function getBirthplaceCatalog(input=seed){
  return input.cities.filter(c=>c.birthplaceSelectable).map(city=>{
-  const country=input.countries.find(x=>x.id===city.countryId),currency=input.currencies.find(x=>x.id===city.currencyId);
-  return {cityId:city.id,cityName:city.name,countryId:country.id,countryName:country.name,continentId:country.continentId,currencyId:currency.id,currencyName:currency.name,currencyCode:currency.code,languages:city.languages,industries:city.industries,cityArchetype:city.cityArchetype,localCostIndex:city.localCostIndex,wageIndex:city.wageIndex};
+  const country=input.countries.find(x=>x.id===city.countryId),currency=input.currencies.find(x=>x.id===city.currencyId),continent=input.continents.find(x=>x.id===country.continentId),region=input.regions.find(x=>x.id===city.regionId);
+  return {cityId:city.id,cityName:city.name,countryId:country.id,countryName:country.name,regionId:region.id,regionName:region.name,continentId:country.continentId,continentName:continent.name,currencyId:currency.id,currencyName:currency.name,currencyCode:currency.code,languages:city.languages,industries:city.industries,cityArchetype:city.cityArchetype,localCostIndex:city.localCostIndex,wageIndex:city.wageIndex};
  });
 }

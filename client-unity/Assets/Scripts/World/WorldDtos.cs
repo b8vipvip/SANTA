@@ -33,7 +33,10 @@ namespace Santa.Client.World
         public string cityName;
         public string countryId;
         public string countryName;
+        public string regionId;
+        public string regionName;
         public string continentId;
+        public string continentName;
         public string currencyId;
         public string currencyName;
         public string currencyCode;
