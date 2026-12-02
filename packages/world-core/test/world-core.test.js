@@ -110,6 +110,40 @@ test("world atlas and five city blockout layouts have valid references",async()=
  assert.equal(blockouts.length,5);
  assert.ok(blockouts.every(x=>x.parcels.length===16&&x.roads.length===60&&x.roadNodes.length===36&&x.pois.length===8));
 });
+
+test("map validator rejects country containment, region overlap and city-parent errors",async()=>{
+ const {getWorldMap,getAllCityBlockouts,validateMapData,getWorldSeed}=await import("../src/index.js");
+ const base={map:getWorldMap(),blockouts:getAllCityBlockouts(),seed:getWorldSeed()};
+ const outside=structuredClone(base);
+ const country=outside.map.features.find(x=>x.featureId==="country_linghai");
+ country.geometry.coordinates[0][0][0]=599;country.polygon[0][0]=599;
+ assert.ok(validateMapData(outside).errors.some(x=>x.includes("country boundary outside continent")));
+ const overlap=structuredClone(base);
+ const first=overlap.map.features.find(x=>x.featureId==="region_linghai_capital");
+ const second=overlap.map.features.find(x=>x.featureId==="region_linghai_east");
+ second.geometry.coordinates[0]=structuredClone(first.geometry.coordinates[0]);second.polygon=structuredClone(first.polygon);
+ const overlapErrors=validateMapData(overlap).errors;
+ assert.ok(overlapErrors.some(x=>x.includes("region boundaries overlap")));
+ assert.ok(overlapErrors.some(x=>x.includes("regions do not fully cover country")));
+ const cityOutside=structuredClone(base);
+ const city=cityOutside.map.features.find(x=>x.featureId==="city_guangfu");
+ city.geometry.coordinates=[9999,9999];city.point=[9999,9999];
+ assert.ok(validateMapData(cityOutside).errors.some(x=>x.includes("city point outside parent region")));
+});
+
+test("map validator checks city district coverage, road topology and parcel containment",async()=>{
+ const {getWorldMap,getAllCityBlockouts,validateMapData,getWorldSeed}=await import("../src/index.js");
+ const base={map:getWorldMap(),blockouts:getAllCityBlockouts(),seed:getWorldSeed()};
+ const brokenRoad=structuredClone(base);
+ brokenRoad.blockouts[0].roads[0].start=[5,0];
+ assert.ok(validateMapData(brokenRoad).errors.some(x=>x.includes("road endpoint differs from graph node")));
+ const brokenParcel=structuredClone(base);
+ brokenParcel.blockouts[0].parcels[0].center=[1900,1900];
+ assert.ok(validateMapData(brokenParcel).errors.some(x=>x.includes("parcel outside city bounds")||x.includes("parcel outside or inconsistent")));
+ const brokenDistrict=structuredClone(base);
+ brokenDistrict.blockouts[0].districts[0].polygon[1][0]=2500;
+ assert.ok(validateMapData(brokenDistrict).errors.some(x=>x.includes("district polygon outside city bounds")));
+});
 async function withApi(fn){
  const server=createApiServer();await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
  const address=server.address(),base="http://127.0.0.1:"+address.port;
