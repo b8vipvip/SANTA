@@ -135,7 +135,7 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(worldEntry,/SinglePlayerWorldSimulation\.EnsureInitialized/);
  assert.match(worldEntry,/SinglePlayerWorldSimulation\.AdvanceHour/);
  assert.match(worldEntry,/CatchUpOffline/);
- assert.match(worldEntry,/npcDirector\?\.Clear\(\)/);
+ assert.match(worldEntry,/GetComponent<SinglePlayerNpcDirector>\(\)\?\.Clear\(\)/);
  assert.match(worldEntry,/npcDirector\.Configure/);
  assert.match(singlePlayerSaveStore,/reservationStatus/);
  assert.match(startupUi,/ReserveSinglePlayerSave/);
