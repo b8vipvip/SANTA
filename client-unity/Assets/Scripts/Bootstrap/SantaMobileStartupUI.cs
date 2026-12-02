@@ -19,6 +19,11 @@ namespace Santa.Client.Bootstrap
         private bool creatingCharacter;
         private bool showRoster;
         private bool inWorld;
+        private bool choosingGameMode;
+        private bool singlePlayerMode;
+        private string currentAccountId;
+        private SinglePlayerSaveData[] localSaves = Array.Empty<SinglePlayerSaveData>();
+        private Vector2 localSaveScroll;
         private Vector2 rosterScroll;
         private Vector2 appearanceScroll;
         private bool editingAppearance;
@@ -84,7 +89,8 @@ namespace Santa.Client.Bootstrap
         private void Start()
         {
             birthplaceController?.LoadOptions();
-            if (authController != null && authController.IsAuthenticated) { showRoster = true; rosterController?.Refresh(); }
+            if (authController != null && authController.IsAuthenticated && authController.CurrentAccount != null)
+                OnAuthenticated(authController.CurrentAccount);
         }
 
         private void OnGUI()
@@ -110,10 +116,19 @@ namespace Santa.Client.Bootstrap
             {
                 DrawAccountPanel();
             }
+            else if (choosingGameMode)
+            {
+                DrawGameModePanel();
+            }
             else if (inWorld && !showRoster)
             {
-                GUILayout.Label("已进入世界。左侧拖动移动，右侧拖动调整视角。");
-                if (GUILayout.Button("角色菜单", GUILayout.Height(68))) { showRoster = true; rosterController?.Refresh(); }
+                GUILayout.Label(singlePlayerMode ? "已进入本地单机世界。移动位置和世界时间会自动保存。" : "已进入多人共享世界。左侧拖动移动，右侧拖动调整视角。");
+                if (GUILayout.Button(singlePlayerMode ? "单机存档列表" : "角色菜单", GUILayout.Height(68)))
+                {
+                    inWorld = false;
+                    if (singlePlayerMode) RefreshLocalSaves();
+                    else { showRoster = true; rosterController?.Refresh(); }
+                }
             }
             else if (editingAppearance)
             {
@@ -122,6 +137,10 @@ namespace Santa.Client.Bootstrap
             else if (creatingCharacter)
             {
                 DrawCreatePanel();
+            }
+            else if (singlePlayerMode)
+            {
+                DrawSinglePlayerSavesPanel();
             }
             else
             {
@@ -143,9 +162,78 @@ namespace Santa.Client.Bootstrap
             if (GUILayout.Button("注册新账户", GUILayout.Height(68))) authController?.Register(email.Trim(), password);
         }
 
+        private void DrawGameModePanel()
+        {
+            GUILayout.Label("选择游戏模式");
+            GUILayout.Label("多人共享世界：所有玩家使用同一服务器时间线和经济状态。");
+            if (GUILayout.Button("进入多人共享世界", GUILayout.Height(76)))
+            {
+                choosingGameMode = false;
+                singlePlayerMode = false;
+                showRoster = true;
+                status = "正在加载多人角色…";
+                rosterController?.Refresh();
+            }
+            GUILayout.Space(12);
+            GUILayout.Label("单机模式：本地独立存档，不会写入多人世界或多人角色位置同步。");
+            if (GUILayout.Button("进入单机模式", GUILayout.Height(76)))
+            {
+                choosingGameMode = false;
+                singlePlayerMode = true;
+                showRoster = false;
+                RefreshLocalSaves();
+            }
+        }
+
+        private void RefreshLocalSaves()
+        {
+            if (worldEntryController == null || worldEntryController.LocalSaveStore == null || string.IsNullOrWhiteSpace(currentAccountId))
+            {
+                localSaves = Array.Empty<SinglePlayerSaveData>();
+                return;
+            }
+            try { localSaves = worldEntryController.LocalSaveStore.ListSaves(); }
+            catch (Exception exception) { localSaves = Array.Empty<SinglePlayerSaveData>(); status = "读取单机存档失败：" + exception.Message; }
+        }
+
+        private void DrawSinglePlayerSavesPanel()
+        {
+            GUILayout.Label("单机存档 · 本地独立世界");
+            if (worldEntryController != null && worldEntryController.CurrentSinglePlayerSave != null &&
+                GUILayout.Button("返回当前单机世界", GUILayout.Height(58))) { inWorld = true; return; }
+
+            localSaveScroll = GUILayout.BeginScrollView(localSaveScroll, GUILayout.Height(Mathf.Clamp(Screen.height * 0.42f, 220f, 500f)));
+            if (localSaves.Length == 0) GUILayout.Label("暂无单机存档。创建角色后会生成独立世界。");
+            foreach (var save in localSaves)
+            {
+                if (save == null || save.character == null) continue;
+                GUILayout.BeginHorizontal();
+                GUILayout.BeginVertical();
+                GUILayout.Label(save.character.displayName + " · " + save.character.currentCityId + " · " + save.character.ageAtCreation + " 岁");
+                GUILayout.Label("世界时间：" + save.worldTime + " · Tick " + save.worldTick);
+                GUILayout.EndVertical();
+                if (GUILayout.Button("载入", GUILayout.Width(110), GUILayout.Height(62)))
+                {
+                    status = "正在载入本地存档…";
+                    worldEntryController.EnterSinglePlayer(save);
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.EndScrollView();
+            var usedSlots = (rosterController != null ? rosterController.Characters.Length : 0) + localSaves.Length;
+            if (usedSlots < CharacterRosterController.MaximumCharacterSlots && GUILayout.Button("创建单机角色", GUILayout.Height(68)))
+            {
+                creatingCharacter = true;
+                characterName = "";
+                characterAge = "18";
+                appearanceDraft = CharacterAppearance.CreateDefault();
+            }
+            if (GUILayout.Button("返回模式选择", GUILayout.Height(58))) { choosingGameMode = true; singlePlayerMode = false; }
+        }
+
         private void DrawRosterPanel()
         {
-            GUILayout.Label("选择角色（每个账户最多 5 个）");
+            GUILayout.Label("多人共享世界 · 选择角色（账户最多 5 个角色）");
             var characters = rosterController != null ? rosterController.Characters : Array.Empty<CharacterSnapshot>();
             rosterScroll = GUILayout.BeginScrollView(rosterScroll, GUILayout.Height(Mathf.Max(180f, heightForRoster())));
             if (characters.Length == 0) GUILayout.Label("你还没有角色。创建一个成年角色开始生活。");
@@ -168,6 +256,7 @@ namespace Santa.Client.Bootstrap
             if (rosterController != null && rosterController.CanCreateCharacter && GUILayout.Button("创建成年角色", GUILayout.Height(68)))
                 creatingCharacter = true;
             if (GUILayout.Button("刷新角色", GUILayout.Height(58))) rosterController?.Refresh();
+            if (GUILayout.Button("返回模式选择", GUILayout.Height(58))) { choosingGameMode = true; showRoster = false; }
             if (GUILayout.Button("退出登录", GUILayout.Height(58))) authController?.Logout();
         }
 
@@ -175,7 +264,7 @@ namespace Santa.Client.Bootstrap
 
         private void DrawCreatePanel()
         {
-            GUILayout.Label("创建成年角色");
+            GUILayout.Label(singlePlayerMode ? "创建单机角色" : "创建多人角色");
             characterName = GUILayout.TextField(characterName, GUILayout.Height(62));
             characterAge = GUILayout.TextField(characterAge, GUILayout.Height(62));
             GUILayout.Space(10);
@@ -196,16 +285,35 @@ namespace Santa.Client.Bootstrap
                 if (GUILayout.Button("下一个", GUILayout.Height(58))) SelectCity((cityIndex + 1) % cities.Length);
                 GUILayout.EndHorizontal();
             }
-            if (GUILayout.Button("创建并进入世界", GUILayout.Height(68))) CreateCharacter();
-            if (GUILayout.Button("返回角色列表", GUILayout.Height(58))) creatingCharacter = false;
+            if (GUILayout.Button(singlePlayerMode ? "创建并进入单机世界" : "创建并进入多人世界", GUILayout.Height(68))) CreateCharacter();
+            if (GUILayout.Button(singlePlayerMode ? "返回单机存档" : "返回角色列表", GUILayout.Height(58))) creatingCharacter = false;
         }
 
         private void CreateCharacter()
         {
-            if (rosterController == null || !rosterController.CanCreateCharacter) { status = "角色槽位已满，最多创建 5 个角色。"; creatingCharacter = false; return; }
             if (cities.Length == 0) { status = "出生地目录尚未加载完成。"; return; }
             if (!int.TryParse(characterAge, out var age) || age < 18 || age > 75) { status = "角色年龄必须在 18 至 75 岁之间。"; return; }
             if (string.IsNullOrWhiteSpace(characterName)) { status = "请填写角色姓名。"; return; }
+
+            if (singlePlayerMode)
+            {
+                var usedSlots = (rosterController != null ? rosterController.Characters.Length : 0) + localSaves.Length;
+                if (usedSlots >= CharacterRosterController.MaximumCharacterSlots) { status = "账户角色槽位已满，最多创建 5 个角色。"; return; }
+                if (worldEntryController == null || worldEntryController.LocalSaveStore == null || string.IsNullOrWhiteSpace(currentAccountId))
+                { status = "本地单机存档服务尚未初始化。"; return; }
+                try
+                {
+                    var save = worldEntryController.LocalSaveStore.CreateSave(characterName.Trim(), age, cities[cityIndex], CloneAppearance(appearanceDraft));
+                    RefreshLocalSaves();
+                    creatingCharacter = false;
+                    status = "单机角色已创建，正在进入本地世界…";
+                    worldEntryController.EnterSinglePlayer(save);
+                }
+                catch (Exception exception) { status = "创建单机存档失败：" + exception.Message; }
+                return;
+            }
+
+            if (rosterController == null || !rosterController.CanCreateCharacter) { status = "角色槽位已满，最多创建 5 个角色。"; return; }
             birthplaceController.SelectBirthplace(cities[cityIndex].cityId);
             status = "正在创建角色…";
             birthplaceController.CreateAdultCharacter(characterName.Trim(), age, "secondary_graduate", CloneAppearance(appearanceDraft), Guid.NewGuid().ToString("N"));
@@ -323,8 +431,19 @@ namespace Santa.Client.Bootstrap
         }
 
         private void OnRosterLoaded(CharacterSnapshot[] _) { status = "角色列表已更新。"; }
-        private void OnAuthenticated(AccountSnapshot account) { status = "登录成功：" + account.email; showRoster = true; creatingCharacter = false; }
-        private void OnSignedOut() { status = "已退出登录。"; showRoster = false; creatingCharacter = false; editingAppearance = false; editingCharacter = null; inWorld = false; appearancePreview?.SetVisible(false); }
+        private void OnAuthenticated(AccountSnapshot account)
+        {
+            currentAccountId = account != null ? account.accountId : null;
+            if (worldEntryController != null && !string.IsNullOrWhiteSpace(currentAccountId))
+                worldEntryController.InitializeLocalSaveStore(currentAccountId);
+            status = "登录成功：" + (account != null ? account.email : "");
+            showRoster = false;
+            choosingGameMode = true;
+            singlePlayerMode = false;
+            creatingCharacter = false;
+            rosterController?.Refresh();
+        }
+        private void OnSignedOut() { status = "已退出登录。"; showRoster = false; creatingCharacter = false; editingAppearance = false; editingCharacter = null; inWorld = false; choosingGameMode = false; singlePlayerMode = false; currentAccountId = null; localSaves = Array.Empty<SinglePlayerSaveData>(); appearancePreview?.SetVisible(false); }
         private void OnWorldEntered(CharacterSnapshot character)
         {
             var city = string.IsNullOrWhiteSpace(character.currentCityId) ? character.birthplaceCityId : character.currentCityId;
@@ -335,7 +454,7 @@ namespace Santa.Client.Bootstrap
             editingAppearance = false;
             appearancePreview?.SetVisible(false);
         }
-        private void OnWorldFailure(string message) { status = message; inWorld = false; showRoster = true; }
+        private void OnWorldFailure(string message) { status = message; inWorld = false; showRoster = !singlePlayerMode; if (singlePlayerMode) RefreshLocalSaves(); }
         private void OnFailure(string message) { status = message; if (authController == null || !authController.IsAuthenticated) showRoster = false; }
 
         private GUIStyle CenteredStyle()
