@@ -37,6 +37,8 @@ test("characters retain an explicit multiplayer or singleplayer world namespace"
  assert.equal(singleplayer.mode,"singleplayer");
  assert.equal(singleplayer.saveId,"save_local_0001");
  assert.equal(singleplayer.worldId,"singleplayer_save_local_0001");
+ assert.equal(singleplayer.createdAtWorldTick,0);
+ assert.throws(()=>createCharacter({birthplaceCityId:"city_guangfu",age:18,mode:"singleplayer"},world),/valid singleplayer saveId/);
 });
 test("character appearance is normalized, versioned and rejects invalid or stale edits",()=>{
  const world=initializeWorld();
