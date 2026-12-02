@@ -534,7 +534,7 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 - content_version
 - selected_modern_scenario
 - selected_start_state
-- random_seed（如使用）
+- random_seed
 - world_tick
 - save_version
 - created_at

@@ -65,6 +65,9 @@ namespace Santa.Client.World
                 worldId = "singleplayer_" + saveId,
                 mode = "singleplayer",
                 selectedModernScenario = "modern_baseline",
+                selectedStartState = "present_day_baseline",
+                contentVersion = Application.version,
+                randomSeed = DateTime.UtcNow.Ticks,
                 createdAtUtc = now,
                 updatedAtUtc = now,
                 worldTime = now,
@@ -190,7 +193,9 @@ namespace Santa.Client.World
         {
             if (data == null || data.schemaVersion != 1 || data.mode != "singleplayer" ||
                 data.accountId != accountId || !IsSafeSegment(data.saveId) ||
-                data.worldId != "singleplayer_" + data.saveId || data.character == null ||
+                data.worldId != "singleplayer_" + data.saveId ||
+                string.IsNullOrWhiteSpace(data.contentVersion) || string.IsNullOrWhiteSpace(data.selectedModernScenario) ||
+                string.IsNullOrWhiteSpace(data.selectedStartState) || data.randomSeed <= 0 || data.character == null ||
                 data.character.ageAtCreation < 18 || data.character.ageAtCreation > 75 ||
                 string.IsNullOrWhiteSpace(data.character.characterId) ||
                 string.IsNullOrWhiteSpace(data.character.currentCityId) ||
@@ -199,7 +204,8 @@ namespace Santa.Client.World
                 !new[] { "pending", "reserved", "rejected" }.Contains(data.reservationStatus) ||
                 string.IsNullOrWhiteSpace(data.reservationIdempotencyKey) || !IsSafeSegment(data.reservationIdempotencyKey) ||
                 !DateTime.TryParse(data.worldTime, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _) ||
-                !DateTime.TryParse(data.createdAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _))
+                !DateTime.TryParse(data.createdAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _) ||
+                !DateTime.TryParse(data.updatedAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _))
                 throw new InvalidDataException("The single-player save violates its schema or ownership boundary.");
             if (data.hasPosition && (!IsFinite(data.positionX) || !IsFinite(data.positionZ) || !IsFinite(data.heading)))
                 throw new InvalidDataException("The single-player save contains invalid player coordinates.");

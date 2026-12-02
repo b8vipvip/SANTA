@@ -165,7 +165,16 @@ namespace Santa.Client.Bootstrap
         private void ReserveSinglePlayerSave(SinglePlayerSaveData save)
         {
             if (save == null || save.character == null || worldEntryController == null) return;
+            if (birthplaceController == null) { status = "出生地服务尚未初始化。"; return; }
             birthplaceController.SelectBirthplace(save.character.birthplaceCityId);
+            if (birthplaceController.SelectedCityId != save.character.birthplaceCityId)
+            {
+                save.reservationStatus = "rejected";
+                try { worldEntryController.LocalSaveStore.Save(save); } catch (Exception) { }
+                RefreshLocalSaves();
+                status = "存档出生地不在当前目录中，已标记为未预留草稿。";
+                return;
+            }
             status = "正在确认单机角色账户槽位…";
             birthplaceController.CreateSinglePlayerCharacter(save.character.displayName, save.character.ageAtCreation, "secondary_graduate",
                 CloneAppearance(save.character.appearance), save.character.characterId, save.saveId, save.reservationIdempotencyKey,

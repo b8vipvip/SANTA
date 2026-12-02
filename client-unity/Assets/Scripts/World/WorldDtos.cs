@@ -139,6 +139,9 @@ namespace Santa.Client.World
         public string worldId;
         public string mode;
         public string selectedModernScenario;
+        public string selectedStartState;
+        public string contentVersion;
+        public long randomSeed;
         public string createdAtUtc;
         public string updatedAtUtc;
         public string worldTime;
