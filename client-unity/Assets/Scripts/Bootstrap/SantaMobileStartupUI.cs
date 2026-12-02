@@ -162,6 +162,41 @@ namespace Santa.Client.Bootstrap
             if (GUILayout.Button("注册新账户", GUILayout.Height(68))) authController?.Register(email.Trim(), password);
         }
 
+        private void ReserveSinglePlayerSave(SinglePlayerSaveData save)
+        {
+            if (save == null || save.character == null || worldEntryController == null) return;
+            birthplaceController.SelectBirthplace(save.character.birthplaceCityId);
+            status = "正在确认单机角色账户槽位…";
+            birthplaceController.CreateSinglePlayerCharacter(save.character.displayName, save.character.ageAtCreation, "secondary_graduate",
+                CloneAppearance(save.character.appearance), save.character.characterId, save.saveId, save.reservationIdempotencyKey,
+                serverCharacter =>
+                {
+                    save.character.characterId = serverCharacter.characterId;
+                    save.character.appearance = CloneAppearance(serverCharacter.appearance);
+                    save.character.appearanceVersion = serverCharacter.appearanceVersion > 0 ? serverCharacter.appearanceVersion : 1;
+                    save.reservationStatus = "reserved";
+                    try
+                    {
+                        worldEntryController.LocalSaveStore.Save(save);
+                        RefreshLocalSaves();
+                        status = "单机角色已创建，正在进入本地世界…";
+                        worldEntryController.EnterSinglePlayer(save);
+                    }
+                    catch (Exception exception)
+                    {
+                        RefreshLocalSaves();
+                        status = "账户槽位已预留，但本地存档尚未确认写入；请在存档列表重试：" + exception.Message;
+                    }
+                },
+                message =>
+                {
+                    save.reservationStatus = "pending";
+                    try { worldEntryController.LocalSaveStore.Save(save); } catch (Exception) { }
+                    RefreshLocalSaves();
+                    status = "单机角色预留尚未确认，存档已保留；可使用同一幂等请求重试：" + message;
+                });
+        }
+
         private void DrawGameModePanel()
         {
             GUILayout.Label("选择游戏模式");
@@ -212,7 +247,12 @@ namespace Santa.Client.Bootstrap
                 GUILayout.Label(save.character.displayName + " · " + save.character.currentCityId + " · " + save.character.ageAtCreation + " 岁");
                 GUILayout.Label("世界时间：" + save.worldTime + " · Tick " + save.worldTick);
                 GUILayout.EndVertical();
-                if (GUILayout.Button("载入", GUILayout.Width(110), GUILayout.Height(62)))
+                if (save.reservationStatus == "pending")
+                {
+                    if (GUILayout.Button("重试预留", GUILayout.Width(130), GUILayout.Height(62)))
+                        ReserveSinglePlayerSave(save);
+                }
+                else if (GUILayout.Button("载入", GUILayout.Width(110), GUILayout.Height(62)))
                 {
                     status = "正在载入本地存档…";
                     worldEntryController.EnterSinglePlayer(save);
@@ -305,36 +345,12 @@ namespace Santa.Client.Bootstrap
                 SinglePlayerSaveData save = null;
                 try
                 {
-                    birthplaceController.SelectBirthplace(cities[cityIndex].cityId);
                     save = worldEntryController.LocalSaveStore.CreateSave(characterName.Trim(), age, cities[cityIndex], CloneAppearance(appearanceDraft));
-                    status = "正在为单机角色预留永久账户槽位…";
-                    birthplaceController.CreateSinglePlayerCharacter(characterName.Trim(), age, "secondary_graduate",
-                        CloneAppearance(appearanceDraft), save.character.characterId, save.saveId, Guid.NewGuid().ToString("N"),
-                        serverCharacter =>
-                        {
-                            save.character.characterId = serverCharacter.characterId;
-                            save.character.appearance = CloneAppearance(serverCharacter.appearance);
-                            save.character.appearanceVersion = serverCharacter.appearanceVersion > 0 ? serverCharacter.appearanceVersion : 1;
-                            try
-                            {
-                                worldEntryController.LocalSaveStore.Save(save);
-                                RefreshLocalSaves();
-                                creatingCharacter = false;
-                                status = "单机角色已创建，正在进入本地世界…";
-                                worldEntryController.EnterSinglePlayer(save);
-                            }
-                            catch (Exception exception) { status = "单机存档写入失败：" + exception.Message; }
-                        },
-                        message =>
-                        {
-                            if (save != null) worldEntryController.LocalSaveStore.Delete(save.saveId);
-                            RefreshLocalSaves();
-                            status = "单机角色创建失败：" + message;
-                        });
+                    creatingCharacter = false;
+                    ReserveSinglePlayerSave(save);
                 }
                 catch (Exception exception)
                 {
-                    if (save != null) worldEntryController.LocalSaveStore.Delete(save.saveId);
                     RefreshLocalSaves();
                     status = "创建单机存档失败：" + exception.Message;
                 }

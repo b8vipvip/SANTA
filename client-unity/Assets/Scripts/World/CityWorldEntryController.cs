@@ -78,6 +78,7 @@ namespace Santa.Client.World
         {
             if (sceneBuilder == null) { Failed?.Invoke("CityBlockoutSceneBuilder is not assigned."); return; }
             if (LocalSaveStore == null || requestedSave == null) { Failed?.Invoke("The local save store or selected save is unavailable."); return; }
+            if (requestedSave.reservationStatus != "reserved") { Failed?.Invoke("The single-player character slot has not been reserved yet."); return; }
             SaveActiveSinglePlayer();
             SinglePlayerSaveData save;
             try

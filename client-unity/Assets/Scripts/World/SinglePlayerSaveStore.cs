@@ -70,6 +70,8 @@ namespace Santa.Client.World
                 worldTime = now,
                 worldTick = 0,
                 saveVersion = 0,
+                reservationStatus = "pending",
+                reservationIdempotencyKey = Guid.NewGuid().ToString("N"),
                 hasPosition = false,
                 character = new SinglePlayerCharacterData
                 {
@@ -194,6 +196,8 @@ namespace Santa.Client.World
                 string.IsNullOrWhiteSpace(data.character.currentCityId) ||
                 string.IsNullOrWhiteSpace(data.character.currencyId) ||
                 data.character.walletBalanceMinor < 0 || data.worldTick < 0 ||
+                !new[] { "pending", "reserved" }.Contains(data.reservationStatus) ||
+                string.IsNullOrWhiteSpace(data.reservationIdempotencyKey) || !IsSafeSegment(data.reservationIdempotencyKey) ||
                 !DateTime.TryParse(data.worldTime, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _) ||
                 !DateTime.TryParse(data.createdAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _))
                 throw new InvalidDataException("The single-player save violates its schema or ownership boundary.");

@@ -144,6 +144,8 @@ namespace Santa.Client.World
         public string worldTime;
         public long worldTick;
         public int saveVersion;
+        public string reservationStatus;
+        public string reservationIdempotencyKey;
         public bool hasPosition;
         public float positionX;
         public float positionZ;
