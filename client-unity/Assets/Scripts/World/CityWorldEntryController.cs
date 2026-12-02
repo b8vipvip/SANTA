@@ -58,6 +58,8 @@ namespace Santa.Client.World
 
             SaveActiveSinglePlayer();
             activeSinglePlayerSave = null;
+            activeSinglePlayerCity = null;
+            GetComponent<SinglePlayerNpcDirector>()?.Clear();
             GetComponent<CharacterPresenceSyncController>()?.StopSync();
             var cityId = string.IsNullOrWhiteSpace(character.currentCityId) ? character.birthplaceCityId : character.currentCityId;
             if (string.IsNullOrWhiteSpace(cityId)) { Failed?.Invoke("The selected character has no valid city."); return; }
@@ -245,6 +247,19 @@ namespace Santa.Client.World
         private void OnApplicationPause(bool paused)
         {
             if (paused) SaveActiveSinglePlayer();
+            else if (activeSinglePlayerSave != null)
+            {
+                try
+                {
+                    var caughtUpHours = SinglePlayerWorldSimulation.CatchUpOffline(activeSinglePlayerSave, DateTime.UtcNow, 72);
+                    if (caughtUpHours > 0)
+                    {
+                        GetComponent<SinglePlayerNpcDirector>()?.RefreshSimulationState(activeSinglePlayerSave.worldState);
+                        SaveActiveSinglePlayer();
+                    }
+                }
+                catch (Exception exception) { Debug.LogError("[SANTA] Local world resume catch-up failed: " + exception.Message); }
+            }
         }
 
         private void OnDestroy() { SaveActiveSinglePlayer(); }

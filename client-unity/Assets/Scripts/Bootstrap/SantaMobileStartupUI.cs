@@ -21,6 +21,7 @@ namespace Santa.Client.Bootstrap
         private bool inWorld;
         private bool choosingGameMode;
         private bool singlePlayerMode;
+        private string rollbackConfirmationSaveId;
         private string currentAccountId;
         private SinglePlayerSaveData[] localSaves = Array.Empty<SinglePlayerSaveData>();
         private Vector2 localSaveScroll;
@@ -281,6 +282,25 @@ namespace Santa.Client.Bootstrap
                 {
                     status = "正在载入本地存档…";
                     worldEntryController.EnterSinglePlayer(save);
+                }
+                if (worldEntryController.LocalSaveStore.HasBackup(save.saveId))
+                {
+                    if (rollbackConfirmationSaveId == save.saveId)
+                    {
+                        if (GUILayout.Button("确认回滚", GUILayout.Width(110), GUILayout.Height(62)))
+                        {
+                            if (worldEntryController.LocalSaveStore.TryRestorePreviousVersion(save.saveId, out var restored))
+                            {
+                                rollbackConfirmationSaveId = null;
+                                RefreshLocalSaves();
+                                status = "已恢复上一版本存档：" + restored.saveVersion;
+                            }
+                            else status = "上一版本不可用或与当前角色预留状态不一致。";
+                        }
+                        if (GUILayout.Button("取消", GUILayout.Width(80), GUILayout.Height(62))) rollbackConfirmationSaveId = null;
+                    }
+                    else if (GUILayout.Button("回滚上一版", GUILayout.Width(120), GUILayout.Height(62)))
+                        rollbackConfirmationSaveId = save.saveId;
                 }
                 GUILayout.EndHorizontal();
             }
