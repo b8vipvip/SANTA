@@ -78,7 +78,13 @@ namespace Santa.Client.World
         {
             if (sceneBuilder == null) { Failed?.Invoke("CityBlockoutSceneBuilder is not assigned."); return; }
             if (LocalSaveStore == null || requestedSave == null) { Failed?.Invoke("The local save store or selected save is unavailable."); return; }
-            if (!LocalSaveStore.TryLoad(requestedSave.saveId, out var save)) { Failed?.Invoke("The selected local save is missing or damaged."); return; }
+            SaveActiveSinglePlayer();
+            SinglePlayerSaveData save;
+            try
+            {
+                if (!LocalSaveStore.TryLoad(requestedSave.saveId, out save)) { Failed?.Invoke("The selected local save is missing or damaged."); return; }
+            }
+            catch (Exception exception) { Failed?.Invoke("The local save could not be opened: " + exception.Message); return; }
 
             var resource = Resources.Load<TextAsset>("WorldData/city-blockouts");
             if (resource == null) { Failed?.Invoke("Local city map data is missing from this build."); return; }
@@ -191,6 +197,21 @@ namespace Santa.Client.World
             activeSinglePlayerSave.hasPosition = true;
             try { LocalSaveStore.Save(activeSinglePlayerSave); }
             catch (Exception exception) { Debug.LogError("[SANTA] Local single-player autosave failed: " + exception.Message); }
+        }
+
+        public void LeaveWorld()
+        {
+            SaveActiveSinglePlayer();
+            activeSinglePlayerSave = null;
+            activeSinglePlayerCity = null;
+            GetComponent<CharacterPresenceSyncController>()?.StopSync();
+            if (CurrentPlayer != null)
+            {
+                if (Application.isPlaying) Destroy(CurrentPlayer);
+                else DestroyImmediate(CurrentPlayer);
+            }
+            CurrentPlayer = null;
+            CurrentCharacter = null;
         }
 
         private void OnApplicationPause(bool paused)

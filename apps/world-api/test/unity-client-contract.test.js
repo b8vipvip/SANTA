@@ -49,6 +49,8 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(worldEntry,/EnterSinglePlayer/);
  assert.match(worldEntry,/Resources\.Load<TextAsset>/);
  assert.match(worldEntry,/SaveActiveSinglePlayer/);
+ assert.match(worldEntry,/LeaveWorld/);
+ assert.match(startupUi,/worldEntryController\?\.LeaveWorld\(\)/);
  assert.match(worldEntry,/StartSync/);
  assert.match(startupUi,/DrawGameModePanel/);
  assert.match(startupUi,/DrawSinglePlayerSavesPanel/);

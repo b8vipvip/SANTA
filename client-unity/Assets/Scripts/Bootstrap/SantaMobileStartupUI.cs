@@ -470,7 +470,21 @@ namespace Santa.Client.Bootstrap
             creatingCharacter = false;
             rosterController?.Refresh();
         }
-        private void OnSignedOut() { status = "已退出登录。"; showRoster = false; creatingCharacter = false; editingAppearance = false; editingCharacter = null; inWorld = false; choosingGameMode = false; singlePlayerMode = false; currentAccountId = null; localSaves = Array.Empty<SinglePlayerSaveData>(); appearancePreview?.SetVisible(false); }
+        private void OnSignedOut()
+        {
+            worldEntryController?.LeaveWorld();
+            status = "已退出登录。";
+            showRoster = false;
+            creatingCharacter = false;
+            editingAppearance = false;
+            editingCharacter = null;
+            inWorld = false;
+            choosingGameMode = false;
+            singlePlayerMode = false;
+            currentAccountId = null;
+            localSaves = Array.Empty<SinglePlayerSaveData>();
+            appearancePreview?.SetVisible(false);
+        }
         private void OnWorldEntered(CharacterSnapshot character)
         {
             var city = string.IsNullOrWhiteSpace(character.currentCityId) ? character.birthplaceCityId : character.currentCityId;
