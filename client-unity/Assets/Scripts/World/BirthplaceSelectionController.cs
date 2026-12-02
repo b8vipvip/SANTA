@@ -40,6 +40,32 @@ namespace Santa.Client.World
             Failed?.Invoke("The selected birthplace is not in the server catalog.");
         }
 
+        public void CreateSinglePlayerCharacter(string displayName, int age, string backgroundId, CharacterAppearance appearance,
+            string characterId, string saveId, string idempotencyKey, Action<CharacterSnapshot> onSuccess, Action<string> onError)
+        {
+            if (apiClient == null) { onError?.Invoke("WorldApiClient is not assigned."); return; }
+            if (!apiClient.IsAuthenticated) { onError?.Invoke("Sign in before reserving a single-player character slot."); return; }
+            if (age < 18 || age > 75) { onError?.Invoke("Character age must be between 18 and 75."); return; }
+            if (string.IsNullOrWhiteSpace(selectedCityId)) { onError?.Invoke("Select a birthplace before creating a character."); return; }
+            var request = new CharacterCreateRequest
+            {
+                characterId = characterId,
+                mode = "singleplayer",
+                saveId = saveId,
+                birthplaceCityId = selectedCityId,
+                age = age,
+                backgroundId = string.IsNullOrWhiteSpace(backgroundId) ? "secondary_graduate" : backgroundId,
+                displayName = displayName,
+                appearance = appearance ?? CharacterAppearance.CreateDefault()
+            };
+            apiClient.CreateCharacter(request, idempotencyKey,
+                envelope =>
+                {
+                    if (envelope == null || envelope.character == null) { onError?.Invoke("The server returned an empty single-player character."); return; }
+                    onSuccess?.Invoke(envelope.character);
+                }, onError);
+        }
+
         public void CreateAdultCharacter(string displayName, int age, string backgroundId, CharacterAppearance appearance, string idempotencyKey)
         {
             if (apiClient == null) { Failed?.Invoke("WorldApiClient is not assigned."); return; }

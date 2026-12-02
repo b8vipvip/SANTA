@@ -86,6 +86,9 @@ namespace Santa.Client.World
         public int age;
         public string backgroundId;
         public string displayName;
+        public string characterId;
+        public string mode;
+        public string saveId;
         public CharacterAppearance appearance;
     }
 
@@ -97,6 +100,9 @@ namespace Santa.Client.World
     {
         public string characterId;
         public string displayName;
+        public string mode;
+        public string saveId;
+        public string worldId;
         public int ageAtCreation;
         public string birthplaceCityId;
         public string birthplaceCountryId;

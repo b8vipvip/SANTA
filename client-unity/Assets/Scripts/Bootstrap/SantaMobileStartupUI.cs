@@ -301,15 +301,42 @@ namespace Santa.Client.Bootstrap
                 if (usedSlots >= CharacterRosterController.MaximumCharacterSlots) { status = "账户角色槽位已满，最多创建 5 个角色。"; return; }
                 if (worldEntryController == null || worldEntryController.LocalSaveStore == null || string.IsNullOrWhiteSpace(currentAccountId))
                 { status = "本地单机存档服务尚未初始化。"; return; }
+                SinglePlayerSaveData save = null;
                 try
                 {
-                    var save = worldEntryController.LocalSaveStore.CreateSave(characterName.Trim(), age, cities[cityIndex], CloneAppearance(appearanceDraft));
-                    RefreshLocalSaves();
-                    creatingCharacter = false;
-                    status = "单机角色已创建，正在进入本地世界…";
-                    worldEntryController.EnterSinglePlayer(save);
+                    birthplaceController.SelectBirthplace(cities[cityIndex].cityId);
+                    save = worldEntryController.LocalSaveStore.CreateSave(characterName.Trim(), age, cities[cityIndex], CloneAppearance(appearanceDraft));
+                    status = "正在为单机角色预留永久账户槽位…";
+                    birthplaceController.CreateSinglePlayerCharacter(characterName.Trim(), age, "secondary_graduate",
+                        CloneAppearance(appearanceDraft), save.character.characterId, save.saveId, Guid.NewGuid().ToString("N"),
+                        serverCharacter =>
+                        {
+                            save.character.characterId = serverCharacter.characterId;
+                            save.character.appearance = CloneAppearance(serverCharacter.appearance);
+                            save.character.appearanceVersion = serverCharacter.appearanceVersion > 0 ? serverCharacter.appearanceVersion : 1;
+                            try
+                            {
+                                worldEntryController.LocalSaveStore.Save(save);
+                                RefreshLocalSaves();
+                                creatingCharacter = false;
+                                status = "单机角色已创建，正在进入本地世界…";
+                                worldEntryController.EnterSinglePlayer(save);
+                            }
+                            catch (Exception exception) { status = "单机存档写入失败：" + exception.Message; }
+                        },
+                        message =>
+                        {
+                            if (save != null) worldEntryController.LocalSaveStore.Delete(save.saveId);
+                            RefreshLocalSaves();
+                            status = "单机角色创建失败：" + message;
+                        });
                 }
-                catch (Exception exception) { status = "创建单机存档失败：" + exception.Message; }
+                catch (Exception exception)
+                {
+                    if (save != null) worldEntryController.LocalSaveStore.Delete(save.saveId);
+                    RefreshLocalSaves();
+                    status = "创建单机存档失败：" + exception.Message;
+                }
                 return;
             }
 

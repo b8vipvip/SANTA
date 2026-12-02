@@ -69,6 +69,11 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(presenceSync,/item\.appearance/);
  assert.match(apiClient,/UpdateCharacterAppearance/);
  assert.match(birthplaceController,/appearance = appearance/);
+ assert.match(birthplaceController,/CreateSinglePlayerCharacter/);
+ assert.match(birthplaceController,/mode = "singleplayer"/);
+ assert.match(birthplaceController,/saveId = saveId/);
+ assert.match(dtos,/public string mode;/);
+ assert.match(dtos,/public string saveId;/);
  assert.match(roster,/UpdateCharacterAppearance/);
  assert.match(dtos,/class CharacterAppearance/);
  assert.match(dtos,/appearanceVersion/);
