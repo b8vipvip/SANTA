@@ -412,6 +412,8 @@ namespace Santa.Client.World
         public string countryId;
         public string currencyId;
         public long population;
+        public int energyIntensityBps;
+        public int importShareBps;
         public int localPriceIndexBps;
         public int wageIndexBps;
         public int unemploymentBps;
