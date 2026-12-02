@@ -51,6 +51,7 @@ namespace Santa.Client.World
                 schemaVersion = 1,
                 randomState = Math.Max(1, seed & 0x7fffffffL),
                 simulationTick = 0,
+                ledgerSequence = 0,
                 dayIndex = 0,
                 hourOfDay = DateTime.UtcNow.Hour,
                 lastSimulationUtc = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
@@ -101,7 +102,6 @@ namespace Santa.Client.World
                     var work = occupation == "student" ? school : occupation == "retail_associate" || occupation == "food_service" ? market : employment;
                     var workX = work.x + ((i % 4) - 1.5f) * 32f;
                     var workZ = work.y + ((i / 4) - 1f) * 26f;
-                    var npcSeed = world.randomState;
                     var wallet = 45000L + NextRandom(ref world.randomState, 180000);
                     var wage = occupation == "unemployed" || occupation == "student" ? 0L : (4200L + (i % 5) * 650L) * seedCity.wageIndexBps / 10000L;
                     world.npcs[npcIndex++] = new SinglePlayerNpcState
@@ -133,7 +133,6 @@ namespace Santa.Client.World
                         npc.workZ = Mathf.Clamp(npc.workZ, 20f, height - 20f);
                         npc.x = npc.homeX; npc.z = npc.homeZ;
                     }
-                    if (npcSeed == long.MinValue) world.randomState = 1;
                 }
             }
 
@@ -232,8 +231,12 @@ namespace Santa.Client.World
                 {
                     if (worldEvent == null || worldEvent.status != "active" || world.simulationTick >= worldEvent.expiresAtTick) continue;
                     if (!string.IsNullOrWhiteSpace(worldEvent.marketId) && worldEvent.marketId != market.marketId) continue;
-                    if (worldEvent.eventType == "market_supply_disruption") supplyFactor *= Mathf.Clamp(1f - worldEvent.magnitudeBps / 10000f, 0.5f, 1.5f);
-                    if (worldEvent.eventType == "city_festival" && market.marketId == "market_food") demandFactor *= 1f + worldEvent.magnitudeBps / 10000f;
+                    if (worldEvent.eventType == "market_supply_disruption" ||
+                        worldEvent.eventType == "transport_delay" && market.marketId == "market_freight" ||
+                        worldEvent.eventType == "weather_alert" && market.marketId == "market_food")
+                        supplyFactor *= Mathf.Clamp(1f - worldEvent.magnitudeBps / 10000f, 0.5f, 1.5f);
+                    if (worldEvent.eventType == "city_festival" && market.marketId == "market_food")
+                        demandFactor *= 1f + worldEvent.magnitudeBps / 10000f;
                 }
                 var supply = Mathf.Max(1f, market.supplyUnits * supplyFactor);
                 var demand = Mathf.Max(1f, market.demandUnits * demandFactor);
@@ -254,17 +257,18 @@ namespace Santa.Client.World
             var workStart = isLateShift ? 14 : 8;
             var workEnd = isLateShift ? 22 : 17;
             string action;
-            if (hour >= 6 && hour < 8) action = "commute";
+            if (hour == workStart - 1) action = "commute_work";
+            else if (hour == workEnd) action = "commute_home";
             else if (hour >= workStart && hour < workEnd) action = npc.occupationId == "student" ? "study" : npc.occupationId == "unemployed" ? "job_search" : "work";
-            else if (hour == 12 || hour == 18) action = "meal";
+            else if (hour == 7 || hour == 12 || hour == 18) action = "meal";
             else if (hour >= 19 && hour < 22) action = "social";
             else if (hour >= 22 || hour < 6) action = "sleep";
             else action = "home";
 
-            var targetX = action == "work" || action == "study" || action == "job_search" || action == "commute" && hour < 12
-                ? npc.workX : action == "meal" || action == "social" ? npc.workX : npc.homeX;
-            var targetZ = action == "work" || action == "study" || action == "job_search" || action == "commute" && hour < 12
-                ? npc.workZ : action == "meal" || action == "social" ? npc.workZ : npc.homeZ;
+            var isAtWork = action == "work" || action == "study" || action == "job_search" || action == "commute_work";
+            var isOut = isAtWork || action == "meal" || action == "social";
+            var targetX = isOut ? npc.workX : npc.homeX;
+            var targetZ = isOut ? npc.workZ : npc.homeZ;
             var dx = targetX - npc.x;
             var dz = targetZ - npc.z;
             var distance = Mathf.Sqrt(dx * dx + dz * dz);
@@ -284,7 +288,8 @@ namespace Santa.Client.World
                 : Mathf.Clamp(npc.energyBps - (action == "work" ? 300 : 180), 0, 10000);
 
             if (action == "meal") ConsumeMeal(world, npc, city);
-            if (hour == 18 && npc.dailyWageMinor > 0 && npc.lastPaidDay < world.dayIndex)
+            var payHour = isLateShift ? 22 : 18;
+            if (hour == payHour && npc.dailyWageMinor > 0 && npc.lastPaidDay < world.dayIndex)
             {
                 npc.walletBalanceMinor += npc.dailyWageMinor;
                 npc.lastPaidDay = world.dayIndex;
@@ -413,7 +418,7 @@ namespace Santa.Client.World
             var list = new List<SinglePlayerEconomyLedgerEntry>(world.ledger ?? Array.Empty<SinglePlayerEconomyLedgerEntry>());
             list.Add(new SinglePlayerEconomyLedgerEntry
             {
-                entryId = "sp_ledger_" + world.simulationTick + "_" + list.Count,
+                entryId = "sp_ledger_" + (++world.ledgerSequence),
                 entryType = type,
                 cityId = cityId,
                 npcId = npcId,
@@ -485,6 +490,63 @@ namespace Santa.Client.World
                 npc.z = Mathf.Clamp(npc.z, 0f, city.boundsMeters.height);
             }
         }
+
+        public static void Validate(SinglePlayerWorldState world)
+        {
+            if (world == null || world.schemaVersion != 1 || world.randomState < 0 ||
+                world.simulationTick < 0 || world.ledgerSequence < 0 || world.dayIndex < 0 ||
+                world.hourOfDay < 0 || world.hourOfDay > 23 ||
+                world.markets == null || world.markets.Length < 5 ||
+                world.cities == null || world.cities.Length < 5 ||
+                world.npcs == null || world.npcs.Length > 500 ||
+                world.events == null || world.events.Length > MaxEvents ||
+                world.ledger == null || world.ledger.Length > MaxLedgerEntries)
+                throw new InvalidOperationException("The local world simulation snapshot violates its schema.");
+            var marketIds = new HashSet<string>();
+            foreach (var market in world.markets)
+            {
+                if (market == null || string.IsNullOrWhiteSpace(market.marketId) || !marketIds.Add(market.marketId) ||
+                    market.basePriceGcuMinor <= 0 || market.currentPriceGcuMinor <= 0 ||
+                    !IsFinite(market.supplyUnits) || !IsFinite(market.demandUnits) || !IsFinite(market.inventoryUnits) ||
+                    market.supplyUnits <= 0f || market.demandUnits <= 0f || market.inventoryUnits < 0f ||
+                    market.volatilityBps < 1 || market.volatilityBps > 1000)
+                    throw new InvalidOperationException("A local market record is invalid.");
+            }
+            var cityIds = new HashSet<string>();
+            foreach (var city in world.cities)
+            {
+                if (city == null || string.IsNullOrWhiteSpace(city.cityId) || !cityIds.Add(city.cityId) ||
+                    string.IsNullOrWhiteSpace(city.countryId) || string.IsNullOrWhiteSpace(city.currencyId) ||
+                    city.population <= 0 || city.localPriceIndexBps < 5000 || city.localPriceIndexBps > 30000 ||
+                    city.wageIndexBps < 1000 || city.wageIndexBps > 50000 ||
+                    city.unemploymentBps < 0 || city.unemploymentBps > 10000 ||
+                    city.gdpGcuMinor < 0 || city.treasuryGcuMinor < 0)
+                    throw new InvalidOperationException("A local city economy record is invalid.");
+            }
+            var npcIds = new HashSet<string>();
+            foreach (var npc in world.npcs)
+            {
+                if (npc == null || string.IsNullOrWhiteSpace(npc.npcId) || !npcIds.Add(npc.npcId) ||
+                    string.IsNullOrWhiteSpace(npc.displayName) || !cityIds.Contains(npc.cityId) ||
+                    !IsFinite(npc.x) || !IsFinite(npc.z) || !IsFinite(npc.homeX) || !IsFinite(npc.homeZ) ||
+                    !IsFinite(npc.workX) || !IsFinite(npc.workZ) || !IsFinite(npc.heading) ||
+                    npc.walletBalanceMinor < 0 || npc.dailyWageMinor < 0 ||
+                    npc.hungerBps < 0 || npc.hungerBps > 10000 || npc.energyBps < 0 || npc.energyBps > 10000 ||
+                    npc.socialBps < 0 || npc.socialBps > 10000 || npc.relationships == null)
+                    throw new InvalidOperationException("A local NPC record is invalid.");
+            }
+            foreach (var worldEvent in world.events)
+                if (worldEvent == null || string.IsNullOrWhiteSpace(worldEvent.eventId) ||
+                    worldEvent.createdAtTick < 0 || worldEvent.expiresAtTick <= worldEvent.createdAtTick ||
+                    (worldEvent.status != "active" && worldEvent.status != "expired"))
+                    throw new InvalidOperationException("A local world event is invalid.");
+            foreach (var entry in world.ledger)
+                if (entry == null || string.IsNullOrWhiteSpace(entry.entryId) ||
+                    entry.worldTick < 0 || entry.amountGcuMinor < 0)
+                    throw new InvalidOperationException("A local economy ledger entry is invalid.");
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private static int NextRandom(ref long state, int exclusiveMax)
         {

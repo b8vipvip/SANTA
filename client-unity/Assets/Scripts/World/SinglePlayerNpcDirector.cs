@@ -57,7 +57,7 @@ namespace Santa.Client.World
 
         private static CharacterAppearance CreateAppearance(SinglePlayerNpcState npc)
         {
-            var index = Mathf.Abs(npc.npcId.GetHashCode());
+            var index = StableHash(npc.npcId);
             var appearance = CharacterAppearance.CreateDefault();
             appearance.gender = index % 2 == 0 ? "female" : "male";
             appearance.skinTone = index % 3 == 0 ? "light" : index % 3 == 1 ? "medium" : "dark";
@@ -67,6 +67,16 @@ namespace Santa.Client.World
             appearance.bottomColor = index % 3 == 0 ? "navy" : index % 3 == 1 ? "black" : "khaki";
             appearance.accessory = index % 7 == 0 ? "glasses" : "none";
             return appearance;
+        }
+
+        private static int StableHash(string value)
+        {
+            unchecked
+            {
+                var hash = 17;
+                foreach (var character in value ?? string.Empty) hash = hash * 31 + character;
+                return hash & 0x7fffffff;
+            }
         }
 
         public void Clear()
