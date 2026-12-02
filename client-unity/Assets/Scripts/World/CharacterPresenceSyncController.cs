@@ -12,6 +12,7 @@ namespace Santa.Client.World
             public Transform root;
             public Vector3 targetPosition;
             public Quaternion targetRotation;
+            public string appearanceKey;
         }
 
         [SerializeField] private float heartbeatSeconds = 2f;
@@ -129,10 +130,17 @@ namespace Santa.Client.World
             {
                 if (item == null || string.IsNullOrWhiteSpace(item.characterId) || item.characterId == character.characterId) continue;
                 seen.Add(item.characterId);
+                var appearanceKey = AppearanceKey(item.appearance);
                 if (!remoteAvatars.TryGetValue(item.characterId, out var avatar))
                 {
-                    avatar = CreateRemoteAvatar(item.characterId);
+                    avatar = CreateRemoteAvatar(item.characterId, item.appearance, appearanceKey);
                     remoteAvatars.Add(item.characterId, avatar);
+                }
+                else if (avatar.appearanceKey != appearanceKey)
+                {
+                    if (avatar.root != null) Destroy(avatar.root.gameObject);
+                    avatar = CreateRemoteAvatar(item.characterId, item.appearance, appearanceKey);
+                    remoteAvatars[item.characterId] = avatar;
                 }
                 avatar.targetPosition = new Vector3(item.x * metersToUnityUnits, 0.12f, item.z * metersToUnityUnits);
                 avatar.targetRotation = Quaternion.Euler(0f, item.heading, 0f);
@@ -148,18 +156,23 @@ namespace Santa.Client.World
             }
         }
 
-        private RemoteAvatar CreateRemoteAvatar(string characterId)
+        private RemoteAvatar CreateRemoteAvatar(string characterId, CharacterAppearance appearance, string appearanceKey)
         {
             var root = new GameObject("SANTA_Remote_" + characterId);
             root.transform.SetParent(cityRoot, false);
-            var visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "RemotePlayerVisual";
-            visual.transform.SetParent(root.transform, false);
-            visual.transform.localPosition = new Vector3(0f, 0.9f * metersToUnityUnits, 0f);
-            visual.transform.localScale = new Vector3(0.7f * metersToUnityUnits, 0.9f * metersToUnityUnits, 0.7f * metersToUnityUnits);
-            var collider = visual.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
-            return new RemoteAvatar { root = root.transform, targetPosition = root.transform.localPosition, targetRotation = root.transform.localRotation };
+            root.AddComponent<CharacterAvatarBuilder>().Build(appearance ?? CharacterAppearance.CreateDefault(), metersToUnityUnits);
+            return new RemoteAvatar { root = root.transform, targetPosition = root.transform.localPosition, targetRotation = root.transform.localRotation, appearanceKey = appearanceKey };
+        }
+
+        private static string AppearanceKey(CharacterAppearance appearance)
+        {
+            if (appearance == null) return "default";
+            return string.Join("|", new[]
+            {
+                appearance.gender, appearance.skinTone, appearance.faceShape, appearance.eyeShape, appearance.eyeColor,
+                appearance.hairStyle, appearance.hairColor, appearance.browShape, appearance.mouthShape,
+                appearance.topStyle, appearance.topColor, appearance.bottomStyle, appearance.bottomColor, appearance.accessory
+            });
         }
 
         private void Update()

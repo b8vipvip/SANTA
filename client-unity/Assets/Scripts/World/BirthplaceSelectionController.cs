@@ -40,7 +40,7 @@ namespace Santa.Client.World
             Failed?.Invoke("The selected birthplace is not in the server catalog.");
         }
 
-        public void CreateAdultCharacter(string displayName, int age, string backgroundId, string idempotencyKey)
+        public void CreateAdultCharacter(string displayName, int age, string backgroundId, CharacterAppearance appearance, string idempotencyKey)
         {
             if (apiClient == null) { Failed?.Invoke("WorldApiClient is not assigned."); return; }
             if (!apiClient.IsAuthenticated) { Failed?.Invoke("Sign in or register before creating a character."); return; }
@@ -51,7 +51,8 @@ namespace Santa.Client.World
                 birthplaceCityId = selectedCityId,
                 age = age,
                 backgroundId = string.IsNullOrWhiteSpace(backgroundId) ? "secondary_graduate" : backgroundId,
-                displayName = displayName
+                displayName = displayName,
+                appearance = appearance ?? CharacterAppearance.CreateDefault()
             };
             apiClient.CreateCharacter(request, idempotencyKey,
                 envelope => CharacterCreated?.Invoke(envelope.character),

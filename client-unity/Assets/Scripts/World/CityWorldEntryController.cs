@@ -74,13 +74,8 @@ namespace Santa.Client.World
             controller.stepOffset = 0.3f * scale;
             controller.slopeLimit = 45f;
 
-            var visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "PlayerVisual";
-            visual.transform.SetParent(CurrentPlayer.transform, false);
-            visual.transform.localPosition = new Vector3(0f, 0.9f * scale, 0f);
-            visual.transform.localScale = new Vector3(0.7f * scale, 0.9f * scale, 0.7f * scale);
-            var visualCollider = visual.GetComponent<Collider>();
-            if (visualCollider != null) Destroy(visualCollider);
+            var avatarBuilder = CurrentPlayer.AddComponent<CharacterAvatarBuilder>();
+            avatarBuilder.Build(character.appearance ?? CharacterAppearance.CreateDefault(), scale);
 
             var camera = ResolveCamera();
             CurrentPlayer.AddComponent<MobileThirdPersonController>().Configure(camera.transform, scale);

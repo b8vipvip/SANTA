@@ -87,6 +87,30 @@ namespace Santa.Client.World
             return false;
         }
 
+        public void UpdateAppearance(string characterId, CharacterAppearance appearance, Action<CharacterSnapshot> onSuccess, Action<string> onError)
+        {
+            if (apiClient == null) { onError?.Invoke("WorldApiClient is not assigned."); return; }
+            if (!apiClient.IsAuthenticated) { onError?.Invoke("Sign in before editing character appearance."); return; }
+            CharacterSnapshot target = null;
+            foreach (var item in Characters)
+                if (item != null && item.characterId == characterId) { target = item; break; }
+            if (target == null) { onError?.Invoke("The selected character is not in this account's roster."); return; }
+            var request = new CharacterAppearanceUpdateRequest
+            {
+                appearance = appearance ?? CharacterAppearance.CreateDefault(),
+                expectedVersion = target.appearanceVersion > 0 ? target.appearanceVersion : 1
+            };
+            apiClient.UpdateCharacterAppearance(characterId, request, Guid.NewGuid().ToString("N"), envelope =>
+            {
+                if (envelope == null || envelope.character == null) { onError?.Invoke("The server returned an empty character appearance."); return; }
+                for (var i = 0; i < Characters.Length; i++)
+                    if (Characters[i] != null && Characters[i].characterId == characterId) Characters[i] = envelope.character;
+                if (SelectedCharacter != null && SelectedCharacter.characterId == characterId) SelectedCharacter = envelope.character;
+                RosterLoaded?.Invoke(Characters);
+                onSuccess?.Invoke(envelope.character);
+            }, onError);
+        }
+
         private void HandleAuthenticated(AccountSnapshot _) { Refresh(); }
 
         private void HandleSignedOut()

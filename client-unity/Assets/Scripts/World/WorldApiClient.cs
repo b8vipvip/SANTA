@@ -95,6 +95,17 @@ namespace Santa.Client.World
             }, onError));
         }
 
+        public void UpdateCharacterAppearance(string characterId, CharacterAppearanceUpdateRequest payload, string idempotencyKey, Action<CharacterEnvelope> onSuccess, Action<string> onError)
+        {
+            if (!IsAuthenticated) { onError?.Invoke("Sign in before editing character appearance."); return; }
+            var path = "/v1/characters/" + UnityWebRequest.EscapeURL(characterId) + "/appearance";
+            StartCoroutine(PostJson(path, JsonUtility.ToJson(payload), idempotencyKey, json =>
+            {
+                try { onSuccess?.Invoke(JsonUtility.FromJson<CharacterEnvelope>(json)); }
+                catch (Exception exception) { onError?.Invoke("Character appearance parse failed: " + exception.Message); }
+            }, onError));
+        }
+
         public void UpdateCharacterPresence(string characterId, CharacterPresenceRequest payload, Action<string> onSuccess, Action<string> onError)
         {
             if (!IsAuthenticated) { onError?.Invoke("Sign in before syncing character presence."); return; }

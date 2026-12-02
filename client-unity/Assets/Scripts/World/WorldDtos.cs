@@ -48,12 +48,45 @@ namespace Santa.Client.World
     }
 
     [Serializable]
+    public sealed class CharacterAppearance
+    {
+        public string gender;
+        public string skinTone;
+        public string faceShape;
+        public string eyeShape;
+        public string eyeColor;
+        public string hairStyle;
+        public string hairColor;
+        public string browShape;
+        public string mouthShape;
+        public string topStyle;
+        public string topColor;
+        public string bottomStyle;
+        public string bottomColor;
+        public string accessory;
+
+        public static CharacterAppearance CreateDefault()
+        {
+            return new CharacterAppearance
+            {
+                gender = "male", skinTone = "medium", faceShape = "oval", eyeShape = "almond", eyeColor = "brown",
+                hairStyle = "short", hairColor = "black", browShape = "natural", mouthShape = "neutral",
+                topStyle = "shirt", topColor = "blue", bottomStyle = "trousers", bottomColor = "charcoal", accessory = "none"
+            };
+        }
+    }
+
+    [Serializable]
+    public sealed class CharacterAppearanceUpdateRequest { public CharacterAppearance appearance; public int expectedVersion; }
+
+    [Serializable]
     public sealed class CharacterCreateRequest
     {
         public string birthplaceCityId;
         public int age;
         public string backgroundId;
         public string displayName;
+        public CharacterAppearance appearance;
     }
 
     [Serializable]
@@ -71,6 +104,8 @@ namespace Santa.Client.World
         public string currentCityId;
         public string currentCountryId;
         public string educationLevel;
+        public int appearanceVersion;
+        public CharacterAppearance appearance;
     }
 
     [Serializable]
@@ -88,6 +123,8 @@ namespace Santa.Client.World
     {
         public string characterId;
         public string displayName;
+        public CharacterAppearance appearance;
+        public int appearanceVersion;
         public string cityId;
         public float x;
         public float z;

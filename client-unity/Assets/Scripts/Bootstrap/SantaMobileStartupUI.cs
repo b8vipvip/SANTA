@@ -20,8 +20,38 @@ namespace Santa.Client.Bootstrap
         private bool showRoster;
         private bool inWorld;
         private Vector2 rosterScroll;
+        private Vector2 appearanceScroll;
+        private bool editingAppearance;
+        private bool appearanceSaving;
+        private CharacterSnapshot editingCharacter;
+        private CharacterAppearance appearanceDraft = CharacterAppearance.CreateDefault();
         private Font font;
         private GUIStyle centeredStyle;
+
+        private static readonly string[] GenderValues = { "male", "female" };
+        private static readonly string[] GenderLabels = { "男", "女" };
+        private static readonly string[] SkinValues = { "light", "fair", "medium", "tan", "dark" };
+        private static readonly string[] SkinLabels = { "浅白", "白皙", "自然", "小麦", "深色" };
+        private static readonly string[] FaceValues = { "oval", "round", "square", "heart" };
+        private static readonly string[] FaceLabels = { "椭圆", "圆脸", "方脸", "心形" };
+        private static readonly string[] EyeShapeValues = { "almond", "round", "narrow" };
+        private static readonly string[] EyeShapeLabels = { "杏眼", "圆眼", "细长" };
+        private static readonly string[] EyeColorValues = { "brown", "blue", "green", "gray", "hazel" };
+        private static readonly string[] EyeColorLabels = { "棕色", "蓝色", "绿色", "灰色", "榛色" };
+        private static readonly string[] HairStyleValues = { "short", "long", "ponytail", "bun", "shaved", "wavy" };
+        private static readonly string[] HairStyleLabels = { "短发", "长发", "马尾", "发髻", "寸头", "卷发" };
+        private static readonly string[] HairColorValues = { "black", "dark_brown", "brown", "auburn", "blonde", "gray" };
+        private static readonly string[] HairColorLabels = { "黑色", "深棕", "棕色", "赤褐", "金色", "灰色" };
+        private static readonly string[] TopStyleValues = { "shirt", "tunic", "jacket", "blouse" };
+        private static readonly string[] TopStyleLabels = { "衬衫", "长袍", "夹克", "上衣" };
+        private static readonly string[] TopColorValues = { "blue", "red", "green", "black", "white", "brown", "yellow" };
+        private static readonly string[] TopColorLabels = { "蓝色", "红色", "绿色", "黑色", "白色", "棕色", "黄色" };
+        private static readonly string[] BottomStyleValues = { "trousers", "skirt", "shorts" };
+        private static readonly string[] BottomStyleLabels = { "长裤", "裙装", "短裤" };
+        private static readonly string[] BottomColorValues = { "charcoal", "black", "navy", "brown", "gray", "khaki" };
+        private static readonly string[] BottomColorLabels = { "炭灰", "黑色", "藏青", "棕色", "灰色", "卡其" };
+        private static readonly string[] AccessoryValues = { "none", "glasses", "headband" };
+        private static readonly string[] AccessoryLabels = { "无", "眼镜", "发带" };
 
         private void Awake()
         {
@@ -78,6 +108,10 @@ namespace Santa.Client.Bootstrap
                 GUILayout.Label("已进入世界。左侧拖动移动，右侧拖动调整视角。");
                 if (GUILayout.Button("角色菜单", GUILayout.Height(68))) { showRoster = true; rosterController?.Refresh(); }
             }
+            else if (editingAppearance)
+            {
+                DrawAppearancePanel();
+            }
             else if (creatingCharacter)
             {
                 DrawCreatePanel();
@@ -113,12 +147,15 @@ namespace Santa.Client.Bootstrap
                 if (character == null) continue;
                 var name = string.IsNullOrWhiteSpace(character.displayName) ? character.characterId : character.displayName;
                 var city = string.IsNullOrWhiteSpace(character.currentCityId) ? character.birthplaceCityId : character.currentCityId;
+                GUILayout.BeginHorizontal();
                 if (GUILayout.Button(name + " · " + city + " · " + character.ageAtCreation + " 岁", GUILayout.Height(62)))
                 {
                     status = "正在进入城市…";
                     showRoster = false;
                     rosterController.SelectCharacter(character.characterId);
                 }
+                if (GUILayout.Button("外观", GUILayout.Width(116), GUILayout.Height(62))) BeginEditAppearance(character);
+                GUILayout.EndHorizontal();
             }
             GUILayout.EndScrollView();
             if (rosterController != null && rosterController.CanCreateCharacter && GUILayout.Button("创建成年角色", GUILayout.Height(68)))
@@ -145,6 +182,8 @@ namespace Santa.Client.Bootstrap
                 GUILayout.Label("城市类型：" + city.cityArchetype);
                 GUILayout.Label("主要产业：" + string.Join("、", city.industries ?? Array.Empty<string>()));
                 GUILayout.Label("常用语言：" + string.Join("、", city.languages ?? Array.Empty<string>()));
+                GUILayout.Label("角色外观定制");
+                DrawAppearanceEditor();
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("上一个", GUILayout.Height(58))) SelectCity((cityIndex - 1 + cities.Length) % cities.Length);
                 if (GUILayout.Button("下一个", GUILayout.Height(58))) SelectCity((cityIndex + 1) % cities.Length);
@@ -162,7 +201,90 @@ namespace Santa.Client.Bootstrap
             if (string.IsNullOrWhiteSpace(characterName)) { status = "请填写角色姓名。"; return; }
             birthplaceController.SelectBirthplace(cities[cityIndex].cityId);
             status = "正在创建角色…";
-            birthplaceController.CreateAdultCharacter(characterName.Trim(), age, "secondary_graduate", Guid.NewGuid().ToString("N"));
+            birthplaceController.CreateAdultCharacter(characterName.Trim(), age, "secondary_graduate", CloneAppearance(appearanceDraft), Guid.NewGuid().ToString("N"));
+        }
+
+        private void DrawAppearancePanel()
+        {
+            GUILayout.Label("编辑角色外观 · " + (editingCharacter != null ? editingCharacter.displayName : ""));
+            DrawAppearanceEditor();
+            GUILayout.BeginHorizontal();
+            GUI.enabled = !appearanceSaving;
+            if (GUILayout.Button(appearanceSaving ? "正在保存…" : "保存外观", GUILayout.Height(68)))
+            {
+                if (editingCharacter == null || rosterController == null) status = "请选择一个有效角色。";
+                else
+                {
+                    appearanceSaving = true;
+                    status = "正在保存角色外观…";
+                    rosterController.UpdateAppearance(editingCharacter.characterId, CloneAppearance(appearanceDraft), updated =>
+                    {
+                        appearanceSaving = false;
+                        editingCharacter = updated;
+                        editingAppearance = false;
+                        status = "角色外观已保存。";
+                    }, message => { appearanceSaving = false; OnFailure(message); });
+                }
+            }
+            GUI.enabled = true;
+            if (GUILayout.Button("取消", GUILayout.Height(68)))
+            {
+                editingAppearance = false;
+                editingCharacter = null;
+                appearanceSaving = false;
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        private void BeginEditAppearance(CharacterSnapshot character)
+        {
+            if (character == null) return;
+            editingCharacter = character;
+            appearanceDraft = CloneAppearance(character.appearance);
+            appearanceScroll = Vector2.zero;
+            editingAppearance = true;
+            appearanceSaving = false;
+        }
+
+        private void DrawAppearanceEditor()
+        {
+            if (appearanceDraft == null) appearanceDraft = CharacterAppearance.CreateDefault();
+            appearanceScroll = GUILayout.BeginScrollView(appearanceScroll, GUILayout.Height(Mathf.Clamp(Screen.height * 0.34f, 210f, 360f)));
+            DrawAppearancePicker("性别", GenderValues, GenderLabels, appearanceDraft.gender, value => appearanceDraft.gender = value);
+            DrawAppearancePicker("肤色", SkinValues, SkinLabels, appearanceDraft.skinTone, value => appearanceDraft.skinTone = value);
+            DrawAppearancePicker("脸型", FaceValues, FaceLabels, appearanceDraft.faceShape, value => appearanceDraft.faceShape = value);
+            DrawAppearancePicker("眼型", EyeShapeValues, EyeShapeLabels, appearanceDraft.eyeShape, value => appearanceDraft.eyeShape = value);
+            DrawAppearancePicker("眼睛颜色", EyeColorValues, EyeColorLabels, appearanceDraft.eyeColor, value => appearanceDraft.eyeColor = value);
+            DrawAppearancePicker("发型", HairStyleValues, HairStyleLabels, appearanceDraft.hairStyle, value => appearanceDraft.hairStyle = value);
+            DrawAppearancePicker("发色", HairColorValues, HairColorLabels, appearanceDraft.hairColor, value => appearanceDraft.hairColor = value);
+            DrawAppearancePicker("上衣款式", TopStyleValues, TopStyleLabels, appearanceDraft.topStyle, value => appearanceDraft.topStyle = value);
+            DrawAppearancePicker("上衣颜色", TopColorValues, TopColorLabels, appearanceDraft.topColor, value => appearanceDraft.topColor = value);
+            DrawAppearancePicker("下装款式", BottomStyleValues, BottomStyleLabels, appearanceDraft.bottomStyle, value => appearanceDraft.bottomStyle = value);
+            DrawAppearancePicker("下装颜色", BottomColorValues, BottomColorLabels, appearanceDraft.bottomColor, value => appearanceDraft.bottomColor = value);
+            DrawAppearancePicker("配饰", AccessoryValues, AccessoryLabels, appearanceDraft.accessory, value => appearanceDraft.accessory = value);
+            GUILayout.EndScrollView();
+        }
+
+        private static void DrawAppearancePicker(string title, string[] values, string[] labels, string currentValue, Action<string> onSelected)
+        {
+            GUILayout.Label(title);
+            var selected = Array.IndexOf(values, currentValue);
+            if (selected < 0) selected = 0;
+            var columns = values.Length <= 2 ? 2 : 3;
+            var next = GUILayout.SelectionGrid(selected, labels, columns, GUILayout.Height(Mathf.Max(54f, Mathf.Ceil(values.Length / (float)columns) * 48f)));
+            if (next >= 0 && next < values.Length && next != selected) onSelected?.Invoke(values[next]);
+        }
+
+        private static CharacterAppearance CloneAppearance(CharacterAppearance source)
+        {
+            source = source ?? CharacterAppearance.CreateDefault();
+            return new CharacterAppearance
+            {
+                gender = source.gender, skinTone = source.skinTone, faceShape = source.faceShape, eyeShape = source.eyeShape,
+                eyeColor = source.eyeColor, hairStyle = source.hairStyle, hairColor = source.hairColor, browShape = source.browShape,
+                mouthShape = source.mouthShape, topStyle = source.topStyle, topColor = source.topColor,
+                bottomStyle = source.bottomStyle, bottomColor = source.bottomColor, accessory = source.accessory
+            };
         }
 
         private void SelectCity(int index)
@@ -186,7 +308,7 @@ namespace Santa.Client.Bootstrap
 
         private void OnRosterLoaded(CharacterSnapshot[] _) { status = "角色列表已更新。"; }
         private void OnAuthenticated(AccountSnapshot account) { status = "登录成功：" + account.email; showRoster = true; creatingCharacter = false; }
-        private void OnSignedOut() { status = "已退出登录。"; showRoster = false; creatingCharacter = false; inWorld = false; }
+        private void OnSignedOut() { status = "已退出登录。"; showRoster = false; creatingCharacter = false; editingAppearance = false; editingCharacter = null; inWorld = false; }
         private void OnWorldEntered(CharacterSnapshot character)
         {
             var city = string.IsNullOrWhiteSpace(character.currentCityId) ? character.birthplaceCityId : character.currentCityId;
@@ -194,6 +316,7 @@ namespace Santa.Client.Bootstrap
             inWorld = true;
             showRoster = false;
             creatingCharacter = false;
+            editingAppearance = false;
         }
         private void OnWorldFailure(string message) { status = message; inWorld = false; showRoster = true; }
         private void OnFailure(string message) { status = message; if (authController == null || !authController.IsAuthenticated) showRoster = false; }
