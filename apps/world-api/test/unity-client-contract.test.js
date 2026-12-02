@@ -108,8 +108,11 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(singlePlayerSaveStore,/selectedStartState/);
  assert.match(singlePlayerSaveStore,/randomSeed/);
  assert.match(singlePlayerSaveStore,/contentVersion/);
- assert.match(singlePlayerSaveStore,/MigrateV1ToV3/);
- assert.match(singlePlayerSaveStore,/MigrateV2ToV3/);
+ assert.match(singlePlayerSaveStore,/MigrateV1ToV4/);
+ assert.match(singlePlayerSaveStore,/MigrateV2ToV4/);
+ assert.match(singlePlayerSaveStore,/MigrateV3ToV4/);
+ assert.match(singlePlayerSaveStore,/ConvertLegacyWorldState/);
+ assert.match(singlePlayerSaveStore,/MigrateV2ToV4/);
  assert.match(singlePlayerSaveStore,/SaveEnvelopeV2/);
  assert.match(singlePlayerSaveStore,/TryRestorePreviousVersion/);
  assert.match(singlePlayerSaveStore,/HasBackup/);
@@ -119,7 +122,7 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(singlePlayerSaveStore,/HistoryFiles/);
  assert.match(singlePlayerSaveStore,/IsSameReservationAndOwner/);
  assert.match(singlePlayerSaveStore,/SaveEnvelopeV1/);
- assert.match(singlePlayerSaveStore,/schemaVersion != 3/);
+ assert.match(singlePlayerSaveStore,/schemaVersion != 4/);
  assert.match(singlePlayerSaveStore,/SinglePlayerWorldSimulation\.CreateInitial/);
  assert.match(dtos,/class SinglePlayerWorldState/);
  assert.match(dtos,/class SinglePlayerMarketState/);

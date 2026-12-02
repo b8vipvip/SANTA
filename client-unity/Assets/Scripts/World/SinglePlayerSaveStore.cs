@@ -62,7 +62,7 @@ namespace Santa.Client.World
             var randomSeed = DateTime.UtcNow.Ticks ^ ((long)Guid.NewGuid().GetHashCode() & 0x7fffffffL);
             var data = new SinglePlayerSaveData
             {
-                schemaVersion = 3,
+                schemaVersion = 4,
                 saveId = saveId,
                 accountId = accountId,
                 worldId = "singleplayer_" + saveId,
@@ -70,11 +70,11 @@ namespace Santa.Client.World
                 selectedModernScenario = "modern_baseline",
                 selectedStartState = "present_day_baseline",
                 contentVersion = Application.version,
-                randomSeed = DateTime.UtcNow.Ticks,
+                randomSeed = randomSeed,
                 createdAtUtc = now,
                 updatedAtUtc = now,
                 lastPlayedUtc = now,
-                worldTime = now,
+                worldTime = SinglePlayerWorldSimulation.GetInitialWorldTime(),
                 worldTick = 0,
                 saveVersion = 0,
                 lastCheckpointWorldTick = 0,
@@ -237,13 +237,26 @@ namespace Santa.Client.World
                 var raw = File.ReadAllText(path, Encoding.UTF8);
                 var current = JsonUtility.FromJson<SaveEnvelope>(raw);
                 if (current == null || current.data == null || string.IsNullOrWhiteSpace(current.checksum)) return false;
-                if (current.data.schemaVersion == 3)
+                if (current.data.schemaVersion == 4)
                 {
                     var currentJson = JsonUtility.ToJson(current.data);
                     if (!FixedTimeEquals(current.checksum, Checksum(currentJson))) return false;
                     Validate(current.data);
                     if (current.data.saveId != expectedSaveId || current.data.accountId != accountId) return false;
                     data = current.data;
+                    return true;
+                }
+
+                if (current.data.schemaVersion == 3)
+                {
+                    var legacyV3 = JsonUtility.FromJson<SaveEnvelopeV3>(raw);
+                    if (legacyV3 == null || legacyV3.data == null || string.IsNullOrWhiteSpace(legacyV3.checksum)) return false;
+                    var legacyV3Json = JsonUtility.ToJson(legacyV3.data);
+                    if (!FixedTimeEquals(legacyV3.checksum, Checksum(legacyV3Json))) return false;
+                    if (legacyV3.data.saveId != expectedSaveId || legacyV3.data.accountId != accountId) return false;
+                    data = MigrateV3ToV4(legacyV3.data);
+                    migrated = true;
+                    Validate(data);
                     return true;
                 }
 
@@ -254,7 +267,7 @@ namespace Santa.Client.World
                     var legacyV2Json = JsonUtility.ToJson(legacyV2.data);
                     if (!FixedTimeEquals(legacyV2.checksum, Checksum(legacyV2Json))) return false;
                     if (legacyV2.data.saveId != expectedSaveId || legacyV2.data.accountId != accountId) return false;
-                    data = MigrateV2ToV3(legacyV2.data);
+                    data = MigrateV2ToV4(legacyV2.data);
                     migrated = true;
                     Validate(data);
                     return true;
@@ -266,7 +279,7 @@ namespace Santa.Client.World
                 var legacyJson = JsonUtility.ToJson(legacy.data);
                 if (!FixedTimeEquals(legacy.checksum, Checksum(legacyJson))) return false;
                 if (legacy.data.saveId != expectedSaveId || legacy.data.accountId != accountId) return false;
-                data = MigrateV1ToV3(legacy.data);
+                data = MigrateV1ToV4(legacy.data);
                 migrated = true;
                 Validate(data);
                 return true;
@@ -278,11 +291,42 @@ namespace Santa.Client.World
             }
         }
 
-        private SinglePlayerSaveData MigrateV2ToV3(SinglePlayerSaveDataV2 legacy)
+        private SinglePlayerSaveData MigrateV3ToV4(SinglePlayerSaveDataV3 legacy)
         {
             return new SinglePlayerSaveData
             {
-                schemaVersion = 3,
+                schemaVersion = 4,
+                saveId = legacy.saveId,
+                accountId = legacy.accountId,
+                worldId = legacy.worldId,
+                mode = legacy.mode,
+                selectedModernScenario = legacy.selectedModernScenario,
+                selectedStartState = legacy.selectedStartState,
+                contentVersion = legacy.contentVersion,
+                randomSeed = legacy.randomSeed,
+                createdAtUtc = legacy.createdAtUtc,
+                updatedAtUtc = legacy.updatedAtUtc,
+                lastPlayedUtc = legacy.lastPlayedUtc,
+                worldTime = legacy.worldTime,
+                worldTick = legacy.worldTick,
+                saveVersion = legacy.saveVersion,
+                lastCheckpointWorldTick = legacy.lastCheckpointWorldTick,
+                reservationStatus = legacy.reservationStatus,
+                reservationIdempotencyKey = legacy.reservationIdempotencyKey,
+                worldState = ConvertLegacyWorldState(legacy.worldState, legacy.worldTime),
+                hasPosition = legacy.hasPosition,
+                positionX = legacy.positionX,
+                positionZ = legacy.positionZ,
+                heading = legacy.heading,
+                character = legacy.character
+            };
+        }
+
+        private SinglePlayerSaveData MigrateV2ToV4(SinglePlayerSaveDataV2 legacy)
+        {
+            return new SinglePlayerSaveData
+            {
+                schemaVersion = 4,
                 saveId = legacy.saveId,
                 accountId = legacy.accountId,
                 worldId = legacy.worldId,
@@ -300,7 +344,7 @@ namespace Santa.Client.World
                 lastCheckpointWorldTick = 0,
                 reservationStatus = legacy.reservationStatus,
                 reservationIdempotencyKey = legacy.reservationIdempotencyKey,
-                worldState = legacy.worldState,
+                worldState = ConvertLegacyWorldState(legacy.worldState, legacy.worldTime),
                 hasPosition = legacy.hasPosition,
                 positionX = legacy.positionX,
                 positionZ = legacy.positionZ,
@@ -309,11 +353,11 @@ namespace Santa.Client.World
             };
         }
 
-        private SinglePlayerSaveData MigrateV1ToV3(SinglePlayerSaveDataV1 legacy)
+        private SinglePlayerSaveData MigrateV1ToV4(SinglePlayerSaveDataV1 legacy)
         {
             var migratedData = new SinglePlayerSaveData
             {
-                schemaVersion = 3,
+                schemaVersion = 4,
                 saveId = legacy.saveId,
                 accountId = legacy.accountId,
                 worldId = legacy.worldId,
@@ -351,7 +395,30 @@ namespace Santa.Client.World
                 }
             };
             migratedData.worldState = SinglePlayerWorldSimulation.CreateInitial(migratedData.randomSeed, null, migratedData.character);
+            migratedData.worldState.worldTime = migratedData.worldTime;
             return migratedData;
+        }
+
+        private static SinglePlayerWorldState ConvertLegacyWorldState(SinglePlayerWorldStateLegacy legacy, string worldTime)
+        {
+            if (legacy == null) return null;
+            return new SinglePlayerWorldState
+            {
+                schemaVersion = legacy.schemaVersion,
+                economySchemaVersion = 0,
+                randomState = legacy.randomState,
+                simulationTick = legacy.simulationTick,
+                worldTime = worldTime,
+                ledgerSequence = legacy.ledgerSequence,
+                dayIndex = legacy.dayIndex,
+                hourOfDay = legacy.hourOfDay,
+                lastSimulationUtc = legacy.lastSimulationUtc,
+                markets = legacy.markets,
+                cities = legacy.cities,
+                npcs = legacy.npcs,
+                events = legacy.events,
+                ledger = legacy.ledger
+            };
         }
 
         private void WriteAtomic(string path, string content)
@@ -385,7 +452,7 @@ namespace Santa.Client.World
 
         private void Validate(SinglePlayerSaveData data)
         {
-            if (data == null || data.schemaVersion != 3 || data.mode != "singleplayer" ||
+            if (data == null || data.schemaVersion != 4 || data.mode != "singleplayer" ||
                 data.accountId != accountId || !IsSafeSegment(data.saveId) ||
                 data.worldId != "singleplayer_" + data.saveId ||
                 string.IsNullOrWhiteSpace(data.contentVersion) || string.IsNullOrWhiteSpace(data.selectedModernScenario) ||
@@ -418,6 +485,59 @@ namespace Santa.Client.World
         }
 
         [Serializable]
+        private sealed class SaveEnvelopeV3
+        {
+            public SinglePlayerSaveDataV3 data;
+            public string checksum;
+        }
+
+        [Serializable]
+        private sealed class SinglePlayerSaveDataV3
+        {
+            public int schemaVersion;
+            public string saveId;
+            public string accountId;
+            public string worldId;
+            public string mode;
+            public string selectedModernScenario;
+            public string selectedStartState;
+            public string contentVersion;
+            public long randomSeed;
+            public string createdAtUtc;
+            public string updatedAtUtc;
+            public string lastPlayedUtc;
+            public string worldTime;
+            public long worldTick;
+            public int saveVersion;
+            public long lastCheckpointWorldTick;
+            public string reservationStatus;
+            public string reservationIdempotencyKey;
+            public SinglePlayerWorldStateLegacy worldState;
+            public bool hasPosition;
+            public float positionX;
+            public float positionZ;
+            public float heading;
+            public SinglePlayerCharacterData character;
+        }
+
+        [Serializable]
+        private sealed class SinglePlayerWorldStateLegacy
+        {
+            public int schemaVersion;
+            public long randomState;
+            public long simulationTick;
+            public long ledgerSequence;
+            public long dayIndex;
+            public int hourOfDay;
+            public string lastSimulationUtc;
+            public SinglePlayerMarketState[] markets;
+            public SinglePlayerCityEconomyState[] cities;
+            public SinglePlayerNpcState[] npcs;
+            public SinglePlayerWorldEventState[] events;
+            public SinglePlayerEconomyLedgerEntry[] ledger;
+        }
+
+        [Serializable]
         private sealed class SaveEnvelopeV2
         {
             public SinglePlayerSaveDataV2 data;
@@ -444,7 +564,7 @@ namespace Santa.Client.World
             public int saveVersion;
             public string reservationStatus;
             public string reservationIdempotencyKey;
-            public SinglePlayerWorldState worldState;
+            public SinglePlayerWorldStateLegacy worldState;
             public bool hasPosition;
             public float positionX;
             public float positionZ;

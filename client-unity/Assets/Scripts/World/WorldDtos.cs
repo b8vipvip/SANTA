@@ -163,6 +163,7 @@ namespace Santa.Client.World
     public sealed class SinglePlayerWorldState
     {
         public int schemaVersion;
+        public int economySchemaVersion;
         public long randomState;
         public long simulationTick;
         public string worldTime;
