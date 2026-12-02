@@ -299,7 +299,7 @@ namespace Santa.Client.Bootstrap
                         }
                         if (GUILayout.Button("取消", GUILayout.Width(80), GUILayout.Height(62))) rollbackConfirmationSaveId = null;
                     }
-                    else if (GUILayout.Button("回滚上一版", GUILayout.Width(120), GUILayout.Height(62)))
+                    else if (GUILayout.Button("回滚上一检查点", GUILayout.Width(120), GUILayout.Height(62)))
                         rollbackConfirmationSaveId = save.saveId;
                 }
                 GUILayout.EndHorizontal();

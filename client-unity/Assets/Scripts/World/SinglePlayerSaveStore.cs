@@ -18,6 +18,8 @@ namespace Santa.Client.World
             public string checksum;
         }
 
+        private const int CheckpointIntervalWorldTicks = 360;
+        private const int MaxHistoryCheckpoints = 12;
         private string accountId;
         private string accountDirectory;
 
@@ -104,12 +106,16 @@ namespace Santa.Client.World
         {
             EnsureInitialized();
             Validate(data);
+            var shouldCheckpoint = data.worldTick >= data.lastCheckpointWorldTick + CheckpointIntervalWorldTicks;
+            if (shouldCheckpoint) data.lastCheckpointWorldTick = data.worldTick;
             data.updatedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
             data.lastPlayedUtc = data.updatedAtUtc;
             data.saveVersion = Math.Max(0, data.saveVersion) + 1;
             var json = JsonUtility.ToJson(data);
             var envelope = new SaveEnvelope { data = data, checksum = Checksum(json) };
-            WriteAtomic(PathFor(data.saveId), JsonUtility.ToJson(envelope));
+            var serialized = JsonUtility.ToJson(envelope);
+            if (shouldCheckpoint) WriteHistoryCheckpoint(data.saveId, data.worldTick, data.saveVersion, serialized);
+            WriteAtomic(PathFor(data.saveId), serialized);
         }
 
         public bool TryLoad(string saveId, out SinglePlayerSaveData data)
@@ -137,7 +143,8 @@ namespace Santa.Client.World
         public bool HasBackup(string saveId)
         {
             EnsureInitialized();
-            return IsSafeSegment(saveId) && File.Exists(PathFor(saveId) + ".bak");
+            return IsSafeSegment(saveId) &&
+                (File.Exists(PathFor(saveId) + ".bak") || HistoryFiles(saveId).Length > 0);
         }
 
         public bool TryRestorePreviousVersion(string saveId, out SinglePlayerSaveData restored)
@@ -145,11 +152,20 @@ namespace Santa.Client.World
             EnsureInitialized();
             restored = null;
             if (!IsSafeSegment(saveId) || !TryLoad(saveId, out var current)) return false;
-            if (!TryRead(PathFor(saveId) + ".bak", saveId, out var previous, out var migrated)) return false;
-            if (previous == null || previous.character == null || current.character == null ||
-                previous.reservationStatus != current.reservationStatus ||
-                previous.character.characterId != current.character.characterId ||
-                previous.accountId != current.accountId) return false;
+            SinglePlayerSaveData previous = null;
+            var history = HistoryFiles(saveId);
+            Array.Sort(history, StringComparer.Ordinal);
+            for (var i = history.Length - 1; i >= 0; i--)
+            {
+                if (!TryRead(history[i], saveId, out var candidate, out var migrated)) continue;
+                if (candidate.worldTick >= current.worldTick) continue;
+                if (IsSameReservationAndOwner(current, candidate)) { previous = candidate; break; }
+            }
+            if (previous == null && TryRead(PathFor(saveId) + ".bak", saveId, out var backup, out var backupMigrated) &&
+                backup != null && (backup.worldTick < current.worldTick || backup.saveVersion < current.saveVersion) &&
+                IsSameReservationAndOwner(current, backup))
+                previous = backup;
+            if (previous == null) return false;
             previous.saveVersion = Math.Max(current.saveVersion, previous.saveVersion);
             previous.reservationIdempotencyKey = current.reservationIdempotencyKey;
             previous.updatedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
@@ -157,6 +173,39 @@ namespace Santa.Client.World
             Save(previous);
             restored = previous;
             return true;
+        }
+
+        private static bool IsSameReservationAndOwner(SinglePlayerSaveData current, SinglePlayerSaveData previous)
+        {
+            return current != null && previous != null && current.character != null && previous.character != null &&
+                current.reservationStatus == previous.reservationStatus &&
+                current.character.characterId == previous.character.characterId &&
+                current.accountId == previous.accountId;
+        }
+
+        private string HistoryDirectory(string saveId) => Path.Combine(accountDirectory, saveId + ".history");
+
+        private string[] HistoryFiles(string saveId)
+        {
+            if (!IsSafeSegment(saveId)) return Array.Empty<string>();
+            var directory = HistoryDirectory(saveId);
+            return Directory.Exists(directory) ? Directory.GetFiles(directory, "checkpoint_*.json", SearchOption.TopDirectoryOnly) : Array.Empty<string>();
+        }
+
+        private void WriteHistoryCheckpoint(string saveId, long worldTick, int saveVersion, string serialized)
+        {
+            var directory = HistoryDirectory(saveId);
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, "checkpoint_" + worldTick.ToString("D12", CultureInfo.InvariantCulture) +
+                "_v" + saveVersion.ToString("D8", CultureInfo.InvariantCulture) + ".json");
+            if (File.Exists(path)) return;
+            var temporary = path + ".tmp";
+            File.WriteAllText(temporary, serialized, new UTF8Encoding(false));
+            File.Move(temporary, path);
+            var files = HistoryFiles(saveId);
+            Array.Sort(files, StringComparer.Ordinal);
+            for (var i = 0; i < files.Length - MaxHistoryCheckpoints; i++)
+                if (File.Exists(files[i])) File.Delete(files[i]);
         }
 
         public bool Delete(string saveId)

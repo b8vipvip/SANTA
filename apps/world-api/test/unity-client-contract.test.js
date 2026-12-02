@@ -57,7 +57,7 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(worldEntry,/StartSync/);
  assert.match(startupUi,/DrawGameModePanel/);
  assert.match(startupUi,/DrawSinglePlayerSavesPanel/);
- assert.match(startupUi,/回滚上一版/);
+ assert.match(startupUi,/回滚上一检查点/);
  assert.match(startupUi,/确认回滚/);
  assert.match(startupUi,/回滚上一版/);
  assert.match(startupUi,/确认回滚/);
@@ -113,6 +113,11 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(singlePlayerSaveStore,/SaveEnvelopeV2/);
  assert.match(singlePlayerSaveStore,/TryRestorePreviousVersion/);
  assert.match(singlePlayerSaveStore,/HasBackup/);
+ assert.match(singlePlayerSaveStore,/CheckpointIntervalWorldTicks = 360/);
+ assert.match(singlePlayerSaveStore,/MaxHistoryCheckpoints = 12/);
+ assert.match(singlePlayerSaveStore,/WriteHistoryCheckpoint/);
+ assert.match(singlePlayerSaveStore,/HistoryFiles/);
+ assert.match(singlePlayerSaveStore,/IsSameReservationAndOwner/);
  assert.match(singlePlayerSaveStore,/SaveEnvelopeV1/);
  assert.match(singlePlayerSaveStore,/schemaVersion != 3/);
  assert.match(singlePlayerSaveStore,/SinglePlayerWorldSimulation\.CreateInitial/);
