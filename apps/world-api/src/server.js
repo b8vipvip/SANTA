@@ -2,7 +2,7 @@ import {createServer} from "node:http";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
-import {getWorldSeed,getBirthplaceCatalog,initializeWorld,hashWorldSnapshot,getGlobalMarketSnapshot,calculateCityEconomicImpact,createCharacter,listJobsForCity,evaluateJobApplication,listBusinessTypes,estimateBusinessLaunch,getWorldMap,getCityBlockout,listCourses,getCertificateExamQuestions,enrollCourse,cancelCourse,studyCourse,completeCourse,attemptCertificateExam,acceptJobOffer,endEmploymentContract,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory} from "../../../packages/world-core/src/index.js";
+import {getWorldSeed,getBirthplaceCatalog,initializeWorld,hashWorldSnapshot,getGlobalMarketSnapshot,calculateCityEconomicImpact,createCharacter,updateCharacterAppearance,listJobsForCity,evaluateJobApplication,listBusinessTypes,estimateBusinessLaunch,getWorldMap,getCityBlockout,listCourses,getCertificateExamQuestions,enrollCourse,cancelCourse,studyCourse,completeCourse,attemptCertificateExam,acceptJobOffer,endEmploymentContract,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory} from "../../../packages/world-core/src/index.js";
 import {MemoryGameRepository} from "./memory-repository.js";
 import {hashPassword,verifyPassword,hashSessionToken,createSessionToken,sessionExpiry,validateEmail} from "./auth.js";
 const MAX_BODY=1024*1024;
@@ -172,6 +172,7 @@ const impactMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/economic-
     const characterId=characterMatch[1],action=characterMatch[2]||"",body=await readBody(req);
     const character=await repository.getCharacter(principal.accountId,characterId);if(!character)return send(res,404,{error:"character not found"});
     let m;
+    if(action==="appearance")return await mutateCharacter(req,res,principal,characterId,characterId+":appearance:update",body,c=>({character:updateCharacterAppearance(c,body)}));
     if(action==="presence"){
      const cityId=String(body.cityId||""),blockout=cityId?getCityBlockout(cityId):null,bounds=blockout?.boundsMeters;
      const x=Number(body.x),z=Number(body.z),heading=Number(body.heading),sequence=Number(body.sequence);

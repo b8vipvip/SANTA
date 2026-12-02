@@ -2,7 +2,7 @@ import {convertGeoJson} from "../../../tools/gis/import-city-geojson.js";
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,advanceWorldTick,calculateCityEconomicImpact,createCharacter,enrollCourse,cancelCourse,studyCourse,completeCourse,attemptCertificateExam,getCertificateExamQuestions,evaluateJobApplication,acceptJobOffer,endEmploymentContract,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory,estimateBusinessLaunch} from "../src/index.js";
+import {getWorldSeed,validateWorldSeed,initializeWorld,applyMarketSupplyShock,advanceWorldTick,calculateCityEconomicImpact,createCharacter,normalizeCharacterAppearance,updateCharacterAppearance,enrollCourse,cancelCourse,studyCourse,completeCourse,attemptCertificateExam,getCertificateExamQuestions,evaluateJobApplication,acceptJobOffer,endEmploymentContract,settleEmploymentShift,obtainBusinessLicense,createBusiness,sellBusinessGoods,restockBusinessInventory,estimateBusinessLaunch} from "../src/index.js";
 import {createApiServer} from "../../../apps/world-api/src/server.js";
 test("global seed contains 24 countries, 72 regions and five birthplaces",()=>{
  const result=validateWorldSeed(getWorldSeed());assert.equal(result.valid,true,result.errors.join("; "));
@@ -27,6 +27,17 @@ test("birthplace catalog exposes region, continent, currency and city economic t
   assert.ok(Number.isFinite(option.wageIndex)&&option.wageIndex>0);
   assert.ok(option.industries.length>0&&option.languages.length>0);
  }
+});
+test("character appearance is normalized, versioned and rejects invalid or stale edits",()=>{
+ const world=initializeWorld();
+ const created=createCharacter({birthplaceCityId:"city_guangfu",age:24,appearance:{gender:"female",hairStyle:"long",hairColor:"auburn",topColor:"red"}},world);
+ assert.equal(created.appearanceVersion,1);assert.equal(created.appearance.gender,"female");assert.equal(created.appearance.hairStyle,"long");assert.equal(created.appearance.eyeColor,"brown");
+ const updated=updateCharacterAppearance(created,{expectedVersion:1,appearance:{hairStyle:"ponytail",eyeColor:"green",topStyle:"jacket"}});
+ assert.equal(updated.appearanceVersion,2);assert.equal(updated.appearance.gender,"female");assert.equal(updated.appearance.hairColor,"auburn");assert.equal(updated.appearance.eyeColor,"green");
+ assert.throws(()=>updateCharacterAppearance(created,{expectedVersion:2,appearance:{hairStyle:"short"}}),error=>error.statusCode===409);
+ assert.throws(()=>normalizeCharacterAppearance({hairStyle:"dragon"}),/invalid character appearance/);
+ assert.throws(()=>normalizeCharacterAppearance({unexpected:"value"}),/unknown character appearance field/);
+ const defaults=createCharacter({birthplaceCityId:"city_guangfu",age:18},world);assert.equal(defaults.appearance.gender,"male");assert.equal(defaults.appearanceVersion,1);
 });
 test("minors are rejected and age is fixed",()=>{
  const world=initializeWorld();assert.throws(()=>createCharacter({birthplaceCityId:"city_guangfu",age:17},world),/adult/);

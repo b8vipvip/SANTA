@@ -47,6 +47,28 @@ test("account sessions, role ownership and idempotent character creation",async(
   assert.equal((await call(base,"/v1/auth/me",{token:refresh.data.session.token})).status,401);
  });
 });
+test("character appearance is account-scoped, validated, versioned and idempotent",async()=>{
+ await withServer(async base=>{
+  const owner=await register(base,"appearance-owner@example.test"),token=owner.session.token;
+  const input=characterBody("Appearance Player");input.appearance={gender:"female",hairStyle:"long",hairColor:"auburn",topColor:"red"};
+  const created=await call(base,"/v1/characters",{method:"POST",token,key:"appearance-create-0001",body:input});
+  assert.equal(created.status,201,JSON.stringify(created.data));const characterId=created.data.character.characterId;
+  assert.equal(created.data.character.appearance.hairStyle,"long");
+  const invalid=await call(base,"/v1/characters/"+characterId+"/appearance",{method:"POST",token,key:"appearance-invalid-0001",body:{expectedVersion:1,appearance:{skinTone:"neon"}}});
+  assert.equal(invalid.status,400);
+  const updateBody={expectedVersion:1,appearance:{hairStyle:"ponytail",eyeColor:"green",topStyle:"jacket",topColor:"black"}};
+  const updated=await call(base,"/v1/characters/"+characterId+"/appearance",{method:"POST",token,key:"appearance-update-0001",body:updateBody});
+  assert.equal(updated.status,200,JSON.stringify(updated.data));assert.equal(updated.data.character.appearanceVersion,2);
+  assert.equal(updated.data.character.appearance.gender,"female");assert.equal(updated.data.character.appearance.hairColor,"auburn");assert.equal(updated.data.character.appearance.eyeColor,"green");
+  const replay=await call(base,"/v1/characters/"+characterId+"/appearance",{method:"POST",token,key:"appearance-update-0001",body:updateBody});
+  assert.equal(replay.status,200);assert.equal(replay.data.character.appearanceVersion,2);
+  const stale=await call(base,"/v1/characters/"+characterId+"/appearance",{method:"POST",token,key:"appearance-stale-0001",body:{expectedVersion:1,appearance:{hairStyle:"short"}}});
+  assert.equal(stale.status,409);
+  const listed=await call(base,"/v1/characters",{token});assert.equal(listed.data.items[0].appearance.hairStyle,"ponytail");
+  const stranger=await register(base,"appearance-stranger@example.test");
+  assert.equal((await call(base,"/v1/characters/"+characterId+"/appearance",{method:"POST",token:stranger.session.token,key:"appearance-stranger-01",body:updateBody})).status,404);
+ });
+});
 test("adult-only characters and five permanent character slots",async()=>{
  await withServer(async base=>{
   const account=await register(base,"slots@example.test"),token=account.session.token;
@@ -159,6 +181,8 @@ test("character presence is bounded, speed-checked, session-leased and expires o
   assert.equal(outside.status,400);
   const visible=await call(base,"/v1/worlds/santa-world-v1/cities/"+cityId+"/presence",{token:observer.session.token});
   assert.equal(visible.status,200);assert.equal(visible.data.items.length,1);assert.equal(visible.data.items[0].characterId,characterId);
+  assert.equal(visible.data.items[0].appearance.hairStyle,created.data.character.appearance.hairStyle);
+  assert.equal(visible.data.items[0].appearanceVersion,1);
   const logout=await call(base,"/v1/auth/logout",{method:"POST",token:owner.session.token});
   assert.equal(logout.status,200);
   const hidden=await call(base,"/v1/worlds/santa-world-v1/cities/"+cityId+"/presence",{token:observer.session.token});

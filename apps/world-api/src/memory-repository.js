@@ -76,17 +76,17 @@ export class MemoryGameRepository{
    }
   }
   const isNewLease=!previousActive||previous.sessionId!==sessionId||previous.cityId!==cityId;
-  const presence={accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence,displayName:record.character.displayName,lastSeenAt:new Date(now).toISOString(),expiresAt:new Date(now+15000).toISOString()};
+  const presence={accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence,displayName:record.character.displayName,appearance:structuredClone(record.character.appearance??null),appearanceVersion:record.character.appearanceVersion??1,lastSeenAt:new Date(now).toISOString(),expiresAt:new Date(now+15000).toISOString()};
   this.presence.set(key,presence);
   if(isNewLease)this.recordPresenceEvent({...presence,eventType:"entered_city"});
-  return {accepted:true,presence:{characterId,displayName:presence.displayName,cityId,x,z,heading,sequence,lastSeenAt:presence.lastSeenAt}};
+  return {accepted:true,presence:{characterId,displayName:presence.displayName,appearance:structuredClone(presence.appearance),appearanceVersion:presence.appearanceVersion,cityId,x,z,heading,sequence,lastSeenAt:presence.lastSeenAt}};
  }
  async listCityPresence({worldId,cityId,excludeCharacterId=null,limit=100}){
   const now=Date.now(),items=[];
   for(const presence of this.presence.values()){
    const session=this.sessions.get(presence.sessionId),account=this.accounts.get(presence.accountId);
    if(presence.worldId!==worldId||presence.cityId!==cityId||presence.characterId===excludeCharacterId||Date.parse(presence.expiresAt)<=now||!session||session.revokedAt||Date.parse(session.expiresAt)<=now||!account||account.status!=="active")continue;
-   items.push({characterId:presence.characterId,displayName:presence.displayName,cityId:presence.cityId,x:presence.x,z:presence.z,heading:presence.heading,sequence:presence.sequence,lastSeenAt:presence.lastSeenAt});
+   items.push({characterId:presence.characterId,displayName:presence.displayName,appearance:structuredClone(presence.appearance),appearanceVersion:presence.appearanceVersion??1,cityId:presence.cityId,x:presence.x,z:presence.z,heading:presence.heading,sequence:presence.sequence,lastSeenAt:presence.lastSeenAt});
   }
   items.sort((a,b)=>Date.parse(b.lastSeenAt)-Date.parse(a.lastSeenAt));
   return {items:items.slice(0,Math.max(1,Math.min(100,limit)))};
