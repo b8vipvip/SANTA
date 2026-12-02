@@ -28,6 +28,16 @@ test("birthplace catalog exposes region, continent, currency and city economic t
   assert.ok(option.industries.length>0&&option.languages.length>0);
  }
 });
+test("characters retain an explicit multiplayer or singleplayer world namespace",()=>{
+ const world=initializeWorld();
+ const multiplayer=createCharacter({birthplaceCityId:"city_guangfu",age:18},world);
+ const singleplayer=createCharacter({birthplaceCityId:"city_guangfu",age:18,mode:"singleplayer",saveId:"save_local_0001",worldId:"singleplayer_save_local_0001"},world);
+ assert.equal(multiplayer.mode,"multiplayer");
+ assert.equal(multiplayer.worldId,world.worldId);
+ assert.equal(singleplayer.mode,"singleplayer");
+ assert.equal(singleplayer.saveId,"save_local_0001");
+ assert.equal(singleplayer.worldId,"singleplayer_save_local_0001");
+});
 test("character appearance is normalized, versioned and rejects invalid or stale edits",()=>{
  const world=initializeWorld();
  const created=createCharacter({birthplaceCityId:"city_guangfu",age:24,appearance:{gender:"female",hairStyle:"long",hairColor:"auburn",topColor:"red"}},world);

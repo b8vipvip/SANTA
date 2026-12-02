@@ -69,6 +69,27 @@ test("character appearance is account-scoped, validated, versioned and idempoten
   assert.equal((await call(base,"/v1/characters/"+characterId+"/appearance",{method:"POST",token:stranger.session.token,key:"appearance-stranger-01",body:updateBody})).status,404);
  });
 });
+test("singleplayer characters reserve account slots but stay out of multiplayer roster",async()=>{
+ await withServer(async base=>{
+  const account=await register(base,"singleplayer-slots@example.test"),token=account.session.token;
+  const body=characterBody("Local Character");body.mode="singleplayer";body.saveId="save_local_0001";
+  const created=await call(base,"/v1/characters",{method:"POST",token,key:"singleplayer-create-01",body});
+  assert.equal(created.status,201,JSON.stringify(created.data));
+  assert.equal(created.data.character.mode,"singleplayer");
+  assert.equal(created.data.character.worldId,"singleplayer_save_local_0001");
+  assert.equal((await call(base,"/v1/characters?mode=multiplayer",{token})).data.items.length,0);
+  assert.equal((await call(base,"/v1/characters?mode=singleplayer",{token})).data.items.length,1);
+  const invalid=characterBody("Bad Save");invalid.mode="singleplayer";invalid.saveId="../escape";
+  assert.equal((await call(base,"/v1/characters",{method:"POST",token,key:"singleplayer-invalid-01",body:invalid})).status,400);
+  for(let i=2;i<=5;i++){
+   const next=characterBody("Local "+i);next.mode="singleplayer";next.saveId="save_local_"+String(i).padStart(4,"0");
+   const response=await call(base,"/v1/characters",{method:"POST",token,key:"singleplayer-create-"+String(i).padStart(2,"0"),body:next});
+   assert.equal(response.status,201,JSON.stringify(response.data));
+  }
+  const sixth=characterBody("Local 6");sixth.mode="singleplayer";sixth.saveId="save_local_0006";
+  assert.equal((await call(base,"/v1/characters",{method:"POST",token,key:"singleplayer-create-06",body:sixth})).status,409);
+ });
+});
 test("adult-only characters and five permanent character slots",async()=>{
  await withServer(async base=>{
   const account=await register(base,"slots@example.test"),token=account.session.token;

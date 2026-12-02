@@ -146,14 +146,22 @@ const impactMatch=path.match(/^\/v1\/worlds\/([^/]+)\/cities\/([^/]+)\/economic-
    if(req.method==="GET"&&examMatch)return send(res,200,{certificateId:examMatch[1],questions:getCertificateExamQuestions(examMatch[1])});
    if(req.method==="GET"&&path==="/v1/characters"){
     const principal=await requirePrincipal(req,res);if(!principal)return;
-    return send(res,200,{items:await repository.listCharacters(principal.accountId)});
+    const mode=url.searchParams.get("mode")||"multiplayer";
+    if(!["multiplayer","singleplayer"].includes(mode))return send(res,400,{error:"mode must be multiplayer or singleplayer"});
+    const all=await repository.listCharacters(principal.accountId);
+    return send(res,200,{items:all.filter(character=>(character.mode??"multiplayer")===mode)});
    }
    if(req.method==="POST"&&path==="/v1/characters/preview"){
     const input=await readBody(req);return send(res,200,{character:createCharacter(input,world),mode:"preview_only"});
    }
    if(req.method==="POST"&&path==="/v1/characters"){
     const principal=await requirePrincipal(req,res);if(!principal)return;
-    const input=await readBody(req),character=createCharacter(input,world),result=await repository.createCharacter({accountId:principal.accountId,character,idempotencyKey:idempotencyKey(req),scope:"character:create",requestHash:fingerprint(input),status:201});
+    const input=await readBody(req);
+    if(input.mode==="singleplayer"){
+     if(typeof input.saveId!=="string"||!/^[A-Za-z0-9_-]{8,64}$/.test(input.saveId))return send(res,400,{error:"a valid singleplayer saveId is required"});
+     input.worldId="singleplayer_"+input.saveId;
+    }else{input.mode="multiplayer";input.worldId=world.worldId;delete input.saveId;}
+    const character=createCharacter(input,world),result=await repository.createCharacter({accountId:principal.accountId,character,idempotencyKey:idempotencyKey(req),scope:"character:create",requestHash:fingerprint(input),status:201});
     return send(res,result.status,result.response);
    }
    const characterMatch=path.match(/^\/v1\/characters\/([^/]+)(?:\/(.*))?$/);
