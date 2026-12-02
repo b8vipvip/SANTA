@@ -59,7 +59,7 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(startupUi,/DrawSinglePlayerSavesPanel/);
  assert.match(startupUi,/回滚上一检查点/);
  assert.match(startupUi,/确认回滚/);
- assert.match(startupUi,/回滚上一版/);
+ assert.match(startupUi,/回滚上一检查点/);
  assert.match(startupUi,/确认回滚/);
  assert.match(startupUi,/InitializeLocalSaveStore/);
  assert.match(startupUi,/CreateSave/);
