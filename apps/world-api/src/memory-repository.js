@@ -27,9 +27,19 @@ export class MemoryGameRepository{
   session.lastSeenAt=new Date().toISOString();
   return {sessionId:session.sessionId,accountId:session.accountId,expiresAt:session.expiresAt,email:account.email,status:account.status};
  }
+ recordPresenceEvent(event){
+  this.presenceEvents.push(structuredClone(event));
+  if(this.presenceEvents.length>10000)this.presenceEvents.splice(0,this.presenceEvents.length-10000);
+ }
  async revokeSession(sessionId,accountId){
   const session=this.sessions.get(sessionId);if(!session||session.accountId!==accountId||session.revokedAt)return false;
-  session.revokedAt=new Date().toISOString();for(const [key,presence] of this.presence)if(presence.sessionId===sessionId)this.presence.delete(key);return true;
+  session.revokedAt=new Date().toISOString();
+  for(const [key,presence] of this.presence){
+   if(presence.sessionId!==sessionId)continue;
+   this.recordPresenceEvent({...presence,eventType:"session_ended",createdAt:session.revokedAt});
+   this.presence.delete(key);
+  }
+  return true;
  }
  async rotateSession({sessionId,accountId,tokenHash,expiresAt,newSessionId=randomUUID()}){
   const session=this.sessions.get(sessionId),account=this.accounts.get(accountId);
@@ -51,24 +61,31 @@ export class MemoryGameRepository{
  async listCharacters(accountId){return [...this.characters.values()].filter(x=>x.accountId===accountId).sort((a,b)=>a.slot-b.slot).map(x=>structuredClone(x.character));}
  async getCharacter(accountId,characterId){const value=this.characters.get(accountId+":"+characterId);return value?structuredClone(value.character):null;}
  async updateCharacterPresence(input){
-  const {accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence}=input;
+  const {accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence}=input,now=Date.now();
+  const session=this.sessions.get(sessionId),account=this.accounts.get(accountId);
+  if(!session||session.accountId!==accountId||session.revokedAt||Date.parse(session.expiresAt)<=now||!account||account.status!=="active")throw fail("active session is required",401);
   const record=this.characters.get(accountId+":"+characterId);if(!record)throw fail("character not found",404);
   if(record.character.currentCityId!==cityId)throw fail("character is not currently in this city",409);
-  const key=worldId+":"+characterId,previous=this.presence.get(key),now=Date.now();
-  if(previous&&Date.parse(previous.expiresAt)>now&&previous.sessionId!==sessionId)throw fail("character is active in another session",409);
-  if(previous&&previous.sessionId===sessionId&&previous.cityId===cityId&&Date.parse(previous.expiresAt)>now){
+  const key=worldId+":"+characterId,previous=this.presence.get(key),previousActive=!!previous&&Date.parse(previous.expiresAt)>now;
+  if(previousActive&&previous.sessionId!==sessionId)throw fail("character is active in another session",409);
+  if(previous&&previous.sessionId===sessionId){
    if(sequence<=previous.sequence)return {accepted:false,stale:true,presence:{characterId,displayName:previous.displayName,cityId:previous.cityId,x:previous.x,z:previous.z,heading:previous.heading,sequence:previous.sequence,lastSeenAt:previous.lastSeenAt}};
-   const elapsed=Math.max(0.1,(now-Date.parse(previous.lastSeenAt))/1000);
-   if(Math.hypot(x-previous.x,z-previous.z)>2+12*elapsed)throw fail("movement speed limit exceeded",409);
+   if(previousActive&&previous.cityId===cityId){
+    const elapsed=Math.max(0.1,(now-Date.parse(previous.lastSeenAt))/1000);
+    if(Math.hypot(x-previous.x,z-previous.z)>2+12*elapsed)throw fail("movement speed limit exceeded",409);
+   }
   }
+  const isNewLease=!previousActive||previous.sessionId!==sessionId||previous.cityId!==cityId;
   const presence={accountId,sessionId,worldId,characterId,cityId,x,z,heading,sequence,displayName:record.character.displayName,lastSeenAt:new Date(now).toISOString(),expiresAt:new Date(now+15000).toISOString()};
-  this.presence.set(key,presence);this.presenceEvents.push(structuredClone(presence));
+  this.presence.set(key,presence);
+  if(isNewLease)this.recordPresenceEvent({...presence,eventType:"entered_city"});
   return {accepted:true,presence:{characterId,displayName:presence.displayName,cityId,x,z,heading,sequence,lastSeenAt:presence.lastSeenAt}};
  }
  async listCityPresence({worldId,cityId,excludeCharacterId=null,limit=100}){
   const now=Date.now(),items=[];
   for(const presence of this.presence.values()){
-   if(presence.worldId!==worldId||presence.cityId!==cityId||presence.characterId===excludeCharacterId||Date.parse(presence.expiresAt)<=now)continue;
+   const session=this.sessions.get(presence.sessionId),account=this.accounts.get(presence.accountId);
+   if(presence.worldId!==worldId||presence.cityId!==cityId||presence.characterId===excludeCharacterId||Date.parse(presence.expiresAt)<=now||!session||session.revokedAt||Date.parse(session.expiresAt)<=now||!account||account.status!=="active")continue;
    items.push({characterId:presence.characterId,displayName:presence.displayName,cityId:presence.cityId,x:presence.x,z:presence.z,heading:presence.heading,sequence:presence.sequence,lastSeenAt:presence.lastSeenAt});
   }
   items.sort((a,b)=>Date.parse(b.lastSeenAt)-Date.parse(a.lastSeenAt));

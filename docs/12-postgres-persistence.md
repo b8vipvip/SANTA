@@ -7,7 +7,7 @@
 
 API 已实现账户注册、登录、session token 刷新轮换、登出和账户身份校验。每个角色和企业请求都从认证 session 获取 account_id，不能由客户端自行指定。配置 `DATABASE_URL` 后 API 启动时自动执行迁移并使用 PostgreSQL repository；未配置数据库时仅允许绑定 loopback 的内存开发模式。
 
-角色、钱包和企业在 PostgreSQL 模式下可跨进程重启持久化。独立 world worker 现在通过带 fencing token 的租约推进全球模拟：tick 0 初始化、从最近快照恢复、确定性推进 tick、同事务追加事件并 compare-and-swap 保存下一快照。API 启动时加载最近快照，并定期刷新世界读模型。
+角色、钱包和企业在 PostgreSQL 模式下可跨进程重启持久化。玩家在线位置使用短租约，不作为永久角色资产；位置心跳只更新当前状态，进入/离开记录单独追加。独立 world worker 现在通过带 fencing token 的租约推进全球模拟：tick 0 初始化、从最近快照恢复、确定性推进 tick、同事务追加事件并 compare-and-swap 保存下一快照。API 启动时加载最近快照，并定期刷新世界读模型。
 
 这已经完成基础持久化执行闭环，但不代表生产多人世界已准备就绪。实时玩家状态同步、数据库备份恢复演练、监控告警、横向扩容压测和安全审计仍未完成，health endpoint 继续返回 `productionReady=false`。
 

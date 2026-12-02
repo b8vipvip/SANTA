@@ -19,7 +19,7 @@
 
 仓库已新增 `client-unity/` Unity 6.3 项目骨架、Android bootstrap、账户认证控制器、运行时 IMGUI 登录/注册界面、角色列表和出生地选择、五城灰盒场景生成器和 Android AAB 构建菜单。Unity 编辑器与 Android 设备尚未在 CI 中执行，不能把脚本已提交等同于已生成可发布 APK/AAB。
 
-API 已支持账户注册/登录、opaque session token、刷新轮换、登出和账户隔离。Unity 客户端现已接入注册/登录/登出、账户查询、角色列表和受保护的角色创建，并在 401 时尝试刷新 session 后重试。Android 客户端使用 Android Keystore 中不可导出的 AES-GCM 密钥加密 session token，并将密文保存于应用私有存储；启动时恢复并验证 session。Unity 端已新增运行时账户登录/注册 UI、角色列表/选择、出生地选择、服务端城市灰盒加载和基础触控第三人称移动控制器。设置 `DATABASE_URL` 后账户、角色、钱包和企业由 PostgreSQL repository 持久化；未设置时仅允许 loopback 内存开发模式。全球 world tick 已接入带租约和 fencing token 的持久化 Worker；health endpoint 仍报告 `productionReady=false`，因为备份恢复、监控、安全审计和真实多人压测尚未完成。
+API 已支持账户注册/登录、opaque session token、刷新轮换、登出和账户隔离。Unity 客户端现已接入注册/登录/登出、账户查询、角色列表和受保护的角色创建，并在 401 时尝试刷新 session 后重试。Android 客户端使用 Android Keystore 中不可导出的 AES-GCM 密钥加密 session token，并将密文保存于应用私有存储；启动时恢复并验证 session。Unity 端已新增运行时账户登录/注册 UI、角色列表/选择、出生地选择、服务端城市灰盒加载和基础触控第三人称移动控制器；多人位置同步已接入 15 秒服务端租约、位置/速度校验、会话独占和附近玩家轮询。设置 `DATABASE_URL` 后账户、角色、钱包和企业由 PostgreSQL repository 持久化；未设置时仅允许 loopback 内存开发模式。全球 world tick 已接入带租约和 fencing token 的持久化 Worker；health endpoint 仍报告 `productionReady=false`，因为备份恢复、监控、安全审计和真实多人压测尚未完成。
 
 ## 2. Android 目标档位（项目预算，尚未实机验证）
 

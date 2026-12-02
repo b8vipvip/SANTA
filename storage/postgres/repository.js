@@ -13,13 +13,20 @@ export class PostgresRepository{
  }
  async ping(){await this.pool.query("SELECT 1");return true;}
  async close(){await this.pool.end();}
- async migrate(){for(const file of ["001_initial_schema.sql","002_world_leases.sql","003_career_projection_lifecycle.sql","004_business_and_payroll_projections.sql","005_character_presence.sql"]){const sql=await readFile(new URL("./migrations/"+file,import.meta.url),"utf8");await this.pool.query(sql);}return {version:5,applied:true};}
+ async migrate(){for(const file of ["001_initial_schema.sql","002_world_leases.sql","003_career_projection_lifecycle.sql","004_business_and_payroll_projections.sql","005_character_presence.sql","006_presence_lifecycle_events.sql"]){const sql=await readFile(new URL("./migrations/"+file,import.meta.url),"utf8");await this.pool.query(sql);}return {version:6,applied:true};}
  async transaction(work){const client=await this.pool.connect();try{await client.query("BEGIN");const result=await work(client);await client.query("COMMIT");return result;}catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}}
  async createAccount({accountId=randomUUID(),email,passwordHash}){if(typeof email!=="string"||!email.includes("@")||typeof passwordHash!=="string"||passwordHash.length<20)throw fail("valid email and password hash are required");const r=await this.pool.query("INSERT INTO accounts(account_id,email_normalized,password_hash) VALUES($1,$2,$3) RETURNING account_id,email_normalized,status,created_at",[accountId,email.trim().toLowerCase(),passwordHash]);return r.rows[0];}
  async findAccountByEmail(email){const r=await this.pool.query("SELECT account_id,email_normalized,password_hash,status,created_at FROM accounts WHERE email_normalized=$1",[String(email).trim().toLowerCase()]);return r.rows[0]??null;}
  async createSession({sessionId=randomUUID(),accountId,tokenHash,expiresAt}){assertAccount(accountId);if(typeof tokenHash!=="string"||!/^[0-9a-f]{64}$/i.test(tokenHash))throw fail("session token hash must be SHA-256 hex");const r=await this.pool.query("INSERT INTO account_sessions(session_id,account_id,token_hash,expires_at) VALUES($1,$2,$3,$4) RETURNING session_id,account_id,expires_at",[sessionId,accountId,tokenHash,expiresAt]);return r.rows[0];}
  async findActiveSession(tokenHash){const r=await this.pool.query("SELECT s.session_id,s.account_id,s.expires_at,a.email_normalized,a.status FROM account_sessions s JOIN accounts a USING(account_id) WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>NOW() AND a.status='active'",[tokenHash]);if(r.rowCount)await this.pool.query("UPDATE account_sessions SET last_seen_at=NOW() WHERE session_id=$1",[r.rows[0].session_id]);return r.rows[0]??null;}
- async revokeSession(sessionId,accountId){return this.transaction(async client=>{const r=await client.query("UPDATE account_sessions SET revoked_at=NOW() WHERE session_id=$1 AND account_id=$2 AND revoked_at IS NULL RETURNING session_id",[sessionId,accountId]);if(!r.rowCount)return false;await client.query("DELETE FROM character_presence WHERE session_id=$1",[sessionId]);return true;});}
+ async revokeSession(sessionId,accountId){return this.transaction(async client=>{
+  const revoked=await client.query("UPDATE account_sessions SET revoked_at=NOW() WHERE session_id=$1 AND account_id=$2 AND revoked_at IS NULL RETURNING session_id",[sessionId,accountId]);
+  if(!revoked.rowCount)return false;
+  const active=await client.query("SELECT world_id,account_id,session_id,character_id,city_id,x,z,heading,movement_sequence FROM character_presence WHERE session_id=$1 FOR UPDATE",[sessionId]);
+  for(const p of active.rows)await client.query("INSERT INTO character_presence_events(event_id,world_id,account_id,session_id,character_id,city_id,x,z,heading,movement_sequence,event_type) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'session_ended')",[randomUUID(),p.world_id,p.account_id,p.session_id,p.character_id,p.city_id,p.x,p.z,p.heading,p.movement_sequence]);
+  await client.query("DELETE FROM character_presence WHERE session_id=$1",[sessionId]);
+  return true;
+ });}
  async rotateSession({sessionId,accountId,tokenHash,expiresAt,newSessionId=randomUUID()}){
   assertAccount(accountId);
   if(typeof tokenHash!=="string"||!/^[0-9a-f]{64}$/i.test(tokenHash))throw fail("session token hash must be SHA-256 hex");
@@ -70,25 +77,30 @@ export class PostgresRepository{
   assertAccount(accountId);
   if(typeof sessionId!=="string"||!sessionId)throw fail("valid sessionId is required");
   return this.transaction(async client=>{
+   const activeSession=await client.query("SELECT session_id FROM account_sessions WHERE session_id=$1 AND account_id=$2 AND revoked_at IS NULL AND expires_at>NOW() FOR SHARE",[sessionId,accountId]);
+   if(!activeSession.rowCount)throw fail("active session is required",401);
    const character=await client.query("SELECT current_city_id,world_id,state FROM characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
    if(!character.rowCount)throw fail("character not found",404);
    if(character.rows[0].world_id!==worldId||character.rows[0].current_city_id!==cityId)throw fail("character is not currently in this city",409);
-   const previousResult=await client.query("SELECT session_id,city_id,x,z,heading,movement_sequence,last_seen_at,expires_at FROM character_presence WHERE world_id=$1 AND character_id=$2 FOR UPDATE",[worldId,characterId]);
-   const previous=previousResult.rows[0],now=Date.now();
-   if(previous&&new Date(previous.expires_at).getTime()>now&&previous.session_id!==sessionId)throw fail("character is active in another session",409);
-   if(previous&&previous.session_id===sessionId&&previous.city_id===cityId&&new Date(previous.expires_at).getTime()>now){
-    if(sequence<=Number(previous.movement_sequence))return {accepted:false,stale:true,presence:{characterId,cityId,x:Number(previous.x),z:Number(previous.z),heading:Number(previous.heading),sequence:Number(previous.movement_sequence),lastSeenAt:new Date(previous.last_seen_at).toISOString()}};
-    const elapsed=Math.max(0.1,(now-new Date(previous.last_seen_at).getTime())/1000);
-    if(Math.hypot(x-Number(previous.x),z-Number(previous.z))>2+12*elapsed)throw fail("movement speed limit exceeded",409);
+   const previousResult=await client.query("SELECT session_id,city_id,x,z,heading,movement_sequence,last_seen_at,expires_at>NOW() AS is_active,GREATEST(0,EXTRACT(EPOCH FROM (NOW()-last_seen_at))) AS elapsed_seconds FROM character_presence WHERE world_id=$1 AND character_id=$2 FOR UPDATE",[worldId,characterId]);
+   const previous=previousResult.rows[0],previousActive=!!previous&&previous.is_active;
+   if(previousActive&&previous.session_id!==sessionId)throw fail("character is active in another session",409);
+   if(previous&&previous.session_id===sessionId){
+    if(sequence<=Number(previous.movement_sequence))return {accepted:false,stale:true,presence:{characterId,cityId:previous.city_id,x:Number(previous.x),z:Number(previous.z),heading:Number(previous.heading),sequence:Number(previous.movement_sequence),lastSeenAt:new Date(previous.last_seen_at).toISOString()}};
+    if(previousActive&&previous.city_id===cityId){
+     const elapsed=Math.max(0.1,Number(previous.elapsed_seconds)||0.1);
+     if(Math.hypot(x-Number(previous.x),z-Number(previous.z))>2+12*elapsed)throw fail("movement speed limit exceeded",409);
+    }
    }
-   const lastSeenAt=new Date(now),expiresAt=new Date(now+15000);
-   await client.query("INSERT INTO character_presence(world_id,character_id,account_id,session_id,city_id,x,z,heading,movement_sequence,last_seen_at,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(world_id,character_id) DO UPDATE SET account_id=EXCLUDED.account_id,session_id=EXCLUDED.session_id,city_id=EXCLUDED.city_id,x=EXCLUDED.x,z=EXCLUDED.z,heading=EXCLUDED.heading,movement_sequence=EXCLUDED.movement_sequence,last_seen_at=EXCLUDED.last_seen_at,expires_at=EXCLUDED.expires_at",[worldId,characterId,accountId,sessionId,cityId,x,z,heading,sequence,lastSeenAt,expiresAt]);
-   await client.query("INSERT INTO character_presence_events(event_id,world_id,account_id,session_id,character_id,city_id,x,z,heading,movement_sequence) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",[randomUUID(),worldId,accountId,sessionId,characterId,cityId,x,z,heading,sequence]);
-   return {accepted:true,presence:{characterId,displayName:character.rows[0].state?.displayName??"",cityId,x,z,heading,sequence,lastSeenAt:lastSeenAt.toISOString()}};
+   const isNewLease=!previousActive||previous.session_id!==sessionId||previous.city_id!==cityId;
+   const saved=await client.query("INSERT INTO character_presence(world_id,character_id,account_id,session_id,city_id,x,z,heading,movement_sequence,last_seen_at,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NOW(),NOW()+INTERVAL '15 seconds') ON CONFLICT(world_id,character_id) DO UPDATE SET account_id=EXCLUDED.account_id,session_id=EXCLUDED.session_id,city_id=EXCLUDED.city_id,x=EXCLUDED.x,z=EXCLUDED.z,heading=EXCLUDED.heading,movement_sequence=EXCLUDED.movement_sequence,last_seen_at=EXCLUDED.last_seen_at,expires_at=EXCLUDED.expires_at RETURNING last_seen_at",[worldId,characterId,accountId,sessionId,cityId,x,z,heading,sequence]);
+   const lastSeenAt=new Date(saved.rows[0].last_seen_at).toISOString();
+   if(isNewLease)await client.query("INSERT INTO character_presence_events(event_id,world_id,account_id,session_id,character_id,city_id,x,z,heading,movement_sequence,event_type) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'entered_city')",[randomUUID(),worldId,accountId,sessionId,characterId,cityId,x,z,heading,sequence]);
+   return {accepted:true,presence:{characterId,displayName:character.rows[0].state?.displayName??"",cityId,x,z,heading,sequence,lastSeenAt}};
   });
  }
  async listCityPresence({worldId,cityId,excludeCharacterId=null,limit=100}){
-  const r=await this.pool.query("SELECT p.character_id,p.city_id,p.x,p.z,p.heading,p.movement_sequence,p.last_seen_at,c.state->>'displayName' AS display_name FROM character_presence p JOIN characters c ON c.account_id=p.account_id AND c.character_id=p.character_id WHERE p.world_id=$1 AND p.city_id=$2 AND p.expires_at>NOW() AND ($3::text IS NULL OR p.character_id<>$3) ORDER BY p.last_seen_at DESC LIMIT $4",[worldId,cityId,excludeCharacterId,Math.max(1,Math.min(100,limit))]);
+  const r=await this.pool.query("SELECT p.character_id,p.city_id,p.x,p.z,p.heading,p.movement_sequence,p.last_seen_at,c.state->>'displayName' AS display_name FROM character_presence p JOIN characters c ON c.account_id=p.account_id AND c.character_id=p.character_id JOIN account_sessions s ON s.session_id=p.session_id AND s.account_id=p.account_id WHERE p.world_id=$1 AND p.city_id=$2 AND p.expires_at>NOW() AND s.revoked_at IS NULL AND s.expires_at>NOW() AND ($3::text IS NULL OR p.character_id<>$3) ORDER BY p.last_seen_at DESC LIMIT $4",[worldId,cityId,excludeCharacterId,Math.max(1,Math.min(100,limit))]);
   return {items:r.rows.map(row=>({characterId:row.character_id,displayName:row.display_name??"",cityId:row.city_id,x:Number(row.x),z:Number(row.z),heading:Number(row.heading),sequence:Number(row.movement_sequence),lastSeenAt:new Date(row.last_seen_at).toISOString()}))};
  }
 async createCharacter({accountId,character,idempotencyKey,scope="character:create",requestHash,status=201}){assertAccount(accountId);assertIdempotency(idempotencyKey,scope,requestHash);return this.transaction(async client=>{

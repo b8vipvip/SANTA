@@ -55,8 +55,13 @@ test("PostgreSQL persists accounts, sessions, career projections, payroll and re
   });
   assert.equal(secondPresence.accepted,true);
   assert.equal((await repository.listCityPresence({worldId,cityId:character.currentCityId})).items.length,1);
+  const presenceEvents=await repository.pool.query("SELECT event_type FROM character_presence_events WHERE world_id=$1 AND character_id=$2 ORDER BY created_at",[worldId,characterId]);
+  assert.deepEqual(presenceEvents.rows.map(row=>row.event_type),["entered_city"],"position heartbeats must not append durable lifecycle events");
   await repository.revokeSession(presenceRotated.session_id,accountId);
   assert.equal((await repository.listCityPresence({worldId,cityId:character.currentCityId})).items.length,0);
+  const endedEvents=await repository.pool.query("SELECT event_type FROM character_presence_events WHERE world_id=$1 AND character_id=$2 ORDER BY created_at",[worldId,characterId]);
+  assert.deepEqual(endedEvents.rows.map(row=>row.event_type),["entered_city","session_ended"]);
+  await assert.rejects(()=>repository.updateCharacterPresence({accountId,sessionId:presenceRotated.session_id,worldId,characterId,cityId:character.currentCityId,x:12,z:20,heading:0,sequence:3}),error=>error.statusCode===401);
 
   const currentCountry=world.cities.find(city=>city.id==="city_guangfu").countryId;
   const enrollment={enrollmentId:"enroll_"+characterId+"_food",courseId:"course_food_safety",status:"completed",completedHours:8,enrolledAtWorldTick:0,completedAtWorldTick:0,studyWorldTick:0,studyHoursAtTick:8};
