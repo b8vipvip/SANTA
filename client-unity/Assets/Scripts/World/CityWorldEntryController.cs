@@ -17,6 +17,7 @@ namespace Santa.Client.World
         public SinglePlayerSaveData CurrentSinglePlayerSave => activeSinglePlayerSave;
 
         private SinglePlayerSaveData activeSinglePlayerSave;
+        private CityBlockout activeSinglePlayerCity;
         private float saveElapsed;
         private float worldTickAccumulator;
 
@@ -89,6 +90,7 @@ namespace Santa.Client.World
 
             GetComponent<CharacterPresenceSyncController>()?.StopSync();
             activeSinglePlayerSave = save;
+            activeSinglePlayerCity = city;
             saveElapsed = 0f;
             worldTickAccumulator = 0f;
             var character = new CharacterSnapshot
@@ -121,6 +123,8 @@ namespace Santa.Client.World
             var localSpawn = save != null && save.hasPosition
                 ? new Vector2(save.positionX, save.positionZ)
                 : FindSpawn(city);
+            localSpawn.x = Mathf.Clamp(localSpawn.x, 0f, city.boundsMeters.width);
+            localSpawn.y = Mathf.Clamp(localSpawn.y, 0f, city.boundsMeters.height);
             var worldSpawn = sceneBuilder.transform.TransformPoint(new Vector3(localSpawn.x * scale, 0.12f, localSpawn.y * scale));
             CurrentPlayer = new GameObject("SANTA_Player_" + character.characterId);
             if (playerParent != null) CurrentPlayer.transform.SetParent(playerParent, true);
@@ -175,6 +179,12 @@ namespace Santa.Client.World
             if (activeSinglePlayerSave == null || CurrentPlayer == null || LocalSaveStore == null || sceneBuilder == null) return;
             var scale = Mathf.Max(0.001f, sceneBuilder.MetersToUnityUnits);
             var local = sceneBuilder.transform.InverseTransformPoint(CurrentPlayer.transform.position);
+            if (activeSinglePlayerCity != null)
+            {
+                local.x = Mathf.Clamp(local.x, 0f, activeSinglePlayerCity.boundsMeters.width * scale);
+                local.z = Mathf.Clamp(local.z, 0f, activeSinglePlayerCity.boundsMeters.height * scale);
+                CurrentPlayer.transform.position = sceneBuilder.transform.TransformPoint(local);
+            }
             activeSinglePlayerSave.positionX = local.x / scale;
             activeSinglePlayerSave.positionZ = local.z / scale;
             activeSinglePlayerSave.heading = CurrentPlayer.transform.eulerAngles.y;

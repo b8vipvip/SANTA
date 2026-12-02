@@ -82,6 +82,9 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(singlePlayerSaveStore,/SHA256/);
  assert.match(singlePlayerSaveStore,/\.bak/);
  assert.match(singlePlayerSaveStore,/TryLoad/);
+ assert.match(singlePlayerSaveStore,/\.json\.bak/);
+ assert.match(worldEntry,/activeSinglePlayerCity/);
+ assert.match(worldEntry,/Mathf\.Clamp/);
  assert.match(singlePlayerSaveStore,/Delete/);
  assert.match(worldEntry,/CharacterPresenceSyncController/);
  assert.match(apiClient,/UpdateCharacterPresence/);

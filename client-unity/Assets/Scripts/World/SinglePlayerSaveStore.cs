@@ -33,11 +33,17 @@ namespace Santa.Client.World
         {
             EnsureInitialized();
             var items = new List<SinglePlayerSaveData>();
+            var saveIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var path in Directory.GetFiles(accountDirectory, "*.json", SearchOption.TopDirectoryOnly))
+                saveIds.Add(Path.GetFileNameWithoutExtension(path));
+            foreach (var path in Directory.GetFiles(accountDirectory, "*.json.bak", SearchOption.TopDirectoryOnly))
             {
-                var saveId = Path.GetFileNameWithoutExtension(path);
-                if (TryLoad(saveId, out var data)) items.Add(data);
+                var name = Path.GetFileName(path);
+                if (name.EndsWith(".json.bak", StringComparison.OrdinalIgnoreCase))
+                    saveIds.Add(name.Substring(0, name.Length - ".json.bak".Length));
             }
+            foreach (var saveId in saveIds)
+                if (TryLoad(saveId, out var data)) items.Add(data);
             return items.OrderByDescending(x => ParseUtc(x.updatedAtUtc)).ToArray();
         }
 
