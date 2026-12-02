@@ -48,9 +48,9 @@ function polygonContains(parent,child){
   const a=child[i],b=child[i+1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   if(!pointInRing(a,parent,true)||!pointInRing(mid,parent,true))return false;
   for(let j=0;j<parent.length-1;j++)if(segmentsIntersect(a,b,parent[j],parent[j+1])){
-   const shared=samePoint(a,parent[j])||samePoint(a,parent[j+1])||samePoint(b,parent[j])||samePoint(b,parent[j+1]);
+   const childEndpointTouchesBoundary=onSegment(a,parent[j],parent[j+1])||onSegment(b,parent[j],parent[j+1]);
    const collinear=Math.abs(cross(a,b,parent[j]))<=EPS&&Math.abs(cross(a,b,parent[j+1]))<=EPS;
-   if(!shared&&!collinear)return false;
+   if(!childEndpointTouchesBoundary&&!collinear)return false;
   }
  }
  return true;

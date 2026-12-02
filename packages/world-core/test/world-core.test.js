@@ -116,7 +116,7 @@ test("map validator rejects country containment, region overlap and city-parent 
  const base={map:getWorldMap(),blockouts:getAllCityBlockouts(),seed:getWorldSeed()};
  const outside=structuredClone(base);
  const country=outside.map.features.find(x=>x.featureId==="country_linghai");
- country.geometry.coordinates[0][0][0]=599;country.polygon[0][0]=599;
+ for(const index of [0,3,4]){country.geometry.coordinates[0][index][0]=599;country.polygon[index][0]=599;}
  assert.ok(validateMapData(outside).errors.some(x=>x.includes("country boundary outside continent")));
  const overlap=structuredClone(base);
  const first=overlap.map.features.find(x=>x.featureId==="region_linghai_capital");
