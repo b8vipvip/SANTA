@@ -65,10 +65,11 @@ namespace Santa.Client.World
                 fiscalAccounts = BuildFiscalAccounts(source),
                 politics = BuildPolitics(source),
                 cities = BuildCities(source, maps, player),
-                npcs = BuildNpcs(source, maps, ref world.randomState),
+                npcs = Array.Empty<SinglePlayerNpcState>(),
                 events = Array.Empty<SinglePlayerWorldEventState>(),
                 ledger = Array.Empty<SinglePlayerEconomyLedgerEntry>()
             };
+            world.npcs = BuildNpcs(source, maps, ref world.randomState);
             return world;
         }
 
