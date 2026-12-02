@@ -124,7 +124,10 @@ test("map validator rejects country containment, region overlap and city-parent 
  second.geometry.coordinates[0]=structuredClone(first.geometry.coordinates[0]);second.polygon=structuredClone(first.polygon);
  const overlapErrors=validateMapData(overlap).errors;
  assert.ok(overlapErrors.some(x=>x.includes("region boundaries overlap")));
- assert.ok(overlapErrors.some(x=>x.includes("regions do not fully cover country")));
+ const incomplete=structuredClone(base);
+ const lastRegion=incomplete.map.features.find(x=>x.featureId==="region_linghai_industry");
+ for(const index of [1,2]){lastRegion.geometry.coordinates[0][index][0]=690;lastRegion.polygon[index][0]=690;}
+ assert.ok(validateMapData(incomplete).errors.some(x=>x.includes("regions do not fully cover country")));
  const cityOutside=structuredClone(base);
  const city=cityOutside.map.features.find(x=>x.featureId==="city_guangfu");
  city.geometry.coordinates=[9999,9999];city.point=[9999,9999];
