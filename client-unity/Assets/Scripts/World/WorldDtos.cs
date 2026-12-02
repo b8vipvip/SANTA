@@ -109,6 +109,43 @@ namespace Santa.Client.World
     }
 
     [Serializable]
+    public sealed class SinglePlayerCharacterData
+    {
+        public string characterId;
+        public string displayName;
+        public int ageAtCreation;
+        public string birthplaceCityId;
+        public string birthplaceCountryId;
+        public string currentCityId;
+        public string currentCountryId;
+        public string currencyId;
+        public long walletBalanceMinor;
+        public int appearanceVersion;
+        public CharacterAppearance appearance;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerSaveData
+    {
+        public int schemaVersion;
+        public string saveId;
+        public string accountId;
+        public string worldId;
+        public string mode;
+        public string selectedModernScenario;
+        public string createdAtUtc;
+        public string updatedAtUtc;
+        public string worldTime;
+        public long worldTick;
+        public int saveVersion;
+        public bool hasPosition;
+        public float positionX;
+        public float positionZ;
+        public float heading;
+        public SinglePlayerCharacterData character;
+    }
+
+    [Serializable]
     public sealed class CharacterPresenceRequest
     {
         public string cityId;

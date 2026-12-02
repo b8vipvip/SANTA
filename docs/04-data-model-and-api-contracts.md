@@ -542,6 +542,30 @@ NPC 年龄可按独立 NPC 规则模拟；不得与玩家角色固定年龄逻�
 
 不同 save_id 之间数据隔离；单机不能向多人写入。
 
+首期 Android 客户端本地存档实现约束：
+- 存档按 account_id 分目录，单机世界使用独立 world_id，不能写入多人 API/多人 presence。
+- 每份存档保存角色外观、年龄、出生地、当前位置、钱包基线、现代情景、世界时间和 world_tick。
+- 使用版本化 JSON、SHA-256 完整性校验、临时文件原子替换和上一版本备份；主文件损坏时尝试从备份恢复。
+- 存档删除只删除本地该 save_id 的文件和备份，不触碰账户的多人角色或其他单机存档。
+- 本地文件位于 Android 应用私有 persistentDataPath；设备级加密和云端备份/同步仍是后续安全与同步专项。
+
+
+
+**LocalSave**
+- save_id
+- account_id
+- world_id
+- content_version
+- selected_modern_scenario
+- selected_start_state
+- random_seed（如使用）
+- world_tick
+- save_version
+- created_at
+- updated_at
+
+不同 save_id 之间数据隔离；单机不能向多人写入。
+
 ## 4. 角色状态机
 
 创建中 → 可进入 → 在线 → 离线

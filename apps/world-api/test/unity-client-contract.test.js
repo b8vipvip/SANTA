@@ -16,6 +16,7 @@ const mobileController=read("client-unity/Assets/Scripts/World/MobileThirdPerson
 const sceneBuilder=read("client-unity/Assets/Scripts/World/CityBlockoutSceneBuilder.cs");
 const avatarBuilder=read("client-unity/Assets/Scripts/World/CharacterAvatarBuilder.cs");
 const avatarPreview=read("client-unity/Assets/Scripts/World/CharacterAppearancePreview.cs");
+const singlePlayerSaveStore=read("client-unity/Assets/Scripts/World/SinglePlayerSaveStore.cs");
 const startupUi=read("client-unity/Assets/Scripts/Bootstrap/SantaMobileStartupUI.cs");
 const sceneGenerator=read("client-unity/Assets/Editor/CityBlockoutSceneGenerator.cs");
 const secureManifest=read("client-unity/Assets/Plugins/Android/AndroidManifest.xml");
@@ -62,6 +63,12 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(roster,/UpdateCharacterAppearance/);
  assert.match(dtos,/class CharacterAppearance/);
  assert.match(dtos,/appearanceVersion/);
+ assert.match(dtos,/class SinglePlayerSaveData/);
+ assert.match(singlePlayerSaveStore,/Application\.persistentDataPath/);
+ assert.match(singlePlayerSaveStore,/SHA256/);
+ assert.match(singlePlayerSaveStore,/\.bak/);
+ assert.match(singlePlayerSaveStore,/TryLoad/);
+ assert.match(singlePlayerSaveStore,/Delete/);
  assert.match(worldEntry,/CharacterPresenceSyncController/);
  assert.match(apiClient,/UpdateCharacterPresence/);
  assert.match(apiClient,/GetCityPresence/);
