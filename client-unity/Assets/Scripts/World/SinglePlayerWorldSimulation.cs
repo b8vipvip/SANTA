@@ -662,7 +662,7 @@ namespace Santa.Client.World
             var dx = targetX - npc.x;
             var dz = targetZ - npc.z;
             var distance = Mathf.Sqrt(dx * dx + dz * dz);
-            var step = 180f;
+            var step = 500f;
             if (distance > 0.01f)
             {
                 var ratio = Mathf.Min(1f, step / distance);
@@ -683,8 +683,10 @@ namespace Santa.Client.World
             {
                 npc.walletBalanceMinor += npc.dailyWageMinor;
                 npc.lastPaidDay = world.dayIndex;
-                city.dailyPayrollGcuMinor += ToGcuMinor(npc.dailyWageMinor, city.localPriceIndexBps);
-                AddLedger(world, "npc_payroll", city.cityId, npc.npcId, "NPC 日薪结算", ToGcuMinor(npc.dailyWageMinor, city.localPriceIndexBps));
+                var populationWeight = Math.Max(1L, city.population / NpcsPerCity);
+                var payrollGcuMinor = ToGcuMinor(npc.dailyWageMinor, city.localPriceIndexBps) * populationWeight;
+                city.dailyPayrollGcuMinor += payrollGcuMinor;
+                AddLedger(world, "npc_payroll", city.cityId, npc.npcId, "NPC 日薪结算", payrollGcuMinor);
             }
         }
 
@@ -698,9 +700,11 @@ namespace Santa.Client.World
             {
                 npc.walletBalanceMinor -= mealCost;
                 npc.hungerBps = Mathf.Clamp(npc.hungerBps - 3100, 0, 10000);
-                city.dailyConsumptionGcuMinor += ToGcuMinor(mealCost, city.localPriceIndexBps);
+                var populationWeight = Math.Max(1L, city.population / NpcsPerCity);
+                var consumptionGcuMinor = ToGcuMinor(mealCost, city.localPriceIndexBps) * populationWeight;
+                city.dailyConsumptionGcuMinor += consumptionGcuMinor;
                 if (food != null) food.demandUnits += 220f * city.population / 20000000f;
-                AddLedger(world, "npc_consumption", city.cityId, npc.npcId, "NPC 餐饮消费", ToGcuMinor(mealCost, city.localPriceIndexBps));
+                AddLedger(world, "npc_consumption", city.cityId, npc.npcId, "NPC 餐饮消费", consumptionGcuMinor);
             }
             else
             {

@@ -45,7 +45,7 @@ namespace Santa.Client.World
                 if (npc == null || npc.cityId != activeCityId || !actors.TryGetValue(npc.npcId, out var actor) || actor == null) continue;
                 var target = ToWorldPosition(npc.x, npc.z);
                 var previous = actor.transform.position;
-                actor.transform.position = Vector3.MoveTowards(previous, target, 0.65f * metersToUnits * Time.deltaTime);
+                actor.transform.position = Vector3.MoveTowards(previous, target, 1.8f * metersToUnits * Time.deltaTime);
                 var direction = target - previous;
                 direction.y = 0f;
                 if (direction.sqrMagnitude > 0.0025f) actor.transform.rotation = Quaternion.Slerp(actor.transform.rotation, Quaternion.LookRotation(direction), Time.deltaTime * 2f);
