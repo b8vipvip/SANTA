@@ -338,9 +338,61 @@ namespace Santa.Client.World
             if (save == null) throw new ArgumentNullException(nameof(save));
             if (save.worldState == null || save.worldState.schemaVersion != 1 ||
                 save.worldState.markets == null || save.worldState.cities == null || save.worldState.npcs == null)
+            {
                 save.worldState = CreateInitial(save.randomSeed, maps, save.character);
+                save.worldState.worldTime = save.worldTime;
+            }
+            else if (save.worldState.economySchemaVersion < 1)
+                UpgradeGlobalEconomy(save.worldState, maps, save.character, save.worldTime);
             else
                 EnsureCityLocations(save.worldState, maps);
+        }
+
+        private static void UpgradeGlobalEconomy(SinglePlayerWorldState world, CityBlockoutFile maps,
+            SinglePlayerCharacterData player, string worldTime)
+        {
+            var previousCities = world.cities;
+            var previousMarkets = world.markets;
+            var previousNpcs = world.npcs;
+            var previousEvents = world.events;
+            var previousLedger = world.ledger;
+            var fresh = CreateInitial(world.randomState, maps, player);
+            foreach (var city in fresh.cities)
+            {
+                var previous = FindCityInArray(previousCities, city.cityId);
+                if (previous == null) continue;
+                city.localPriceIndexBps = previous.localPriceIndexBps;
+                city.wageIndexBps = previous.wageIndexBps;
+                city.unemploymentBps = previous.unemploymentBps;
+                city.gdpGcuMinor = previous.gdpGcuMinor;
+                city.treasuryGcuMinor = previous.treasuryGcuMinor;
+                city.dailyConsumptionGcuMinor = previous.dailyConsumptionGcuMinor;
+                city.dailyPayrollGcuMinor = previous.dailyPayrollGcuMinor;
+                city.dailyTaxGcuMinor = previous.dailyTaxGcuMinor;
+            }
+            world.economySchemaVersion = 1;
+            world.randomState = fresh.randomState;
+            world.worldTime = string.IsNullOrWhiteSpace(worldTime) ? fresh.worldTime : worldTime;
+            world.countries = fresh.countries;
+            world.currencies = fresh.currencies;
+            world.tradeFlows = fresh.tradeFlows;
+            world.tradeAccounts = fresh.tradeAccounts;
+            world.monetaryAuthorities = fresh.monetaryAuthorities;
+            world.fiscalAccounts = fresh.fiscalAccounts;
+            world.politics = fresh.politics;
+            world.cities = fresh.cities;
+            world.markets = previousMarkets != null && previousMarkets.Length >= 5 ? previousMarkets : fresh.markets;
+            world.npcs = previousNpcs != null && previousNpcs.Length > 0 ? previousNpcs : fresh.npcs;
+            world.events = previousEvents ?? fresh.events;
+            world.ledger = previousLedger ?? fresh.ledger;
+            EnsureCityLocations(world, maps);
+        }
+
+        private static SinglePlayerCityEconomyState FindCityInArray(SinglePlayerCityEconomyState[] cities, string cityId)
+        {
+            if (cities == null) return null;
+            foreach (var city in cities) if (city != null && city.cityId == cityId) return city;
+            return null;
         }
 
         public static int CatchUpOffline(SinglePlayerSaveData save, DateTime nowUtc, int maximumHours)
