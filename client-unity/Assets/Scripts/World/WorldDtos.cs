@@ -144,16 +144,126 @@ namespace Santa.Client.World
         public long randomSeed;
         public string createdAtUtc;
         public string updatedAtUtc;
+        public string lastPlayedUtc;
         public string worldTime;
         public long worldTick;
         public int saveVersion;
         public string reservationStatus;
         public string reservationIdempotencyKey;
+        public SinglePlayerWorldState worldState;
         public bool hasPosition;
         public float positionX;
         public float positionZ;
         public float heading;
         public SinglePlayerCharacterData character;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerWorldState
+    {
+        public int schemaVersion;
+        public long randomState;
+        public long simulationTick;
+        public long dayIndex;
+        public int hourOfDay;
+        public string lastSimulationUtc;
+        public SinglePlayerMarketState[] markets;
+        public SinglePlayerCityEconomyState[] cities;
+        public SinglePlayerNpcState[] npcs;
+        public SinglePlayerWorldEventState[] events;
+        public SinglePlayerEconomyLedgerEntry[] ledger;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerMarketState
+    {
+        public string marketId;
+        public string displayName;
+        public long basePriceGcuMinor;
+        public long currentPriceGcuMinor;
+        public float supplyUnits;
+        public float demandUnits;
+        public float inventoryUnits;
+        public float targetInventoryUnits;
+        public int volatilityBps;
+        public int lastPriceChangeBps;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerCityEconomyState
+    {
+        public string cityId;
+        public string cityName;
+        public string countryId;
+        public string currencyId;
+        public long population;
+        public int localPriceIndexBps;
+        public int wageIndexBps;
+        public int unemploymentBps;
+        public long gdpGcuMinor;
+        public long treasuryGcuMinor;
+        public long dailyConsumptionGcuMinor;
+        public long dailyPayrollGcuMinor;
+        public long dailyTaxGcuMinor;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerNpcState
+    {
+        public string npcId;
+        public string displayName;
+        public string cityId;
+        public string occupationId;
+        public string scheduleProfile;
+        public string currentAction;
+        public float homeX;
+        public float homeZ;
+        public float workX;
+        public float workZ;
+        public float x;
+        public float z;
+        public float heading;
+        public long walletBalanceMinor;
+        public long dailyWageMinor;
+        public long lastPaidDay;
+        public int hungerBps;
+        public int energyBps;
+        public int socialBps;
+        public SinglePlayerNpcRelationship[] relationships;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerNpcRelationship
+    {
+        public string otherNpcId;
+        public int affinityBps;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerWorldEventState
+    {
+        public string eventId;
+        public string eventType;
+        public string title;
+        public string description;
+        public string cityId;
+        public string marketId;
+        public int magnitudeBps;
+        public long createdAtTick;
+        public long expiresAtTick;
+        public string status;
+    }
+
+    [Serializable]
+    public sealed class SinglePlayerEconomyLedgerEntry
+    {
+        public string entryId;
+        public string entryType;
+        public string cityId;
+        public string npcId;
+        public string description;
+        public long amountGcuMinor;
+        public long worldTick;
     }
 
     [Serializable]

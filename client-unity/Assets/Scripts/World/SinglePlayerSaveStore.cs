@@ -57,9 +57,10 @@ namespace Santa.Client.World
 
             var now = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
             var saveId = Guid.NewGuid().ToString("N");
+            var randomSeed = DateTime.UtcNow.Ticks ^ Guid.NewGuid().GetHashCode();
             var data = new SinglePlayerSaveData
             {
-                schemaVersion = 1,
+                schemaVersion = 2,
                 saveId = saveId,
                 accountId = accountId,
                 worldId = "singleplayer_" + saveId,
@@ -70,11 +71,13 @@ namespace Santa.Client.World
                 randomSeed = DateTime.UtcNow.Ticks,
                 createdAtUtc = now,
                 updatedAtUtc = now,
+                lastPlayedUtc = now,
                 worldTime = now,
                 worldTick = 0,
                 saveVersion = 0,
                 reservationStatus = "pending",
                 reservationIdempotencyKey = Guid.NewGuid().ToString("N"),
+                worldState = null,
                 hasPosition = false,
                 character = new SinglePlayerCharacterData
                 {
@@ -91,6 +94,7 @@ namespace Santa.Client.World
                     appearance = CloneAppearance(appearance)
                 }
             };
+            data.worldState = SinglePlayerWorldSimulation.CreateInitial(randomSeed, null, data.character);
             Save(data);
             return data;
         }
@@ -100,6 +104,7 @@ namespace Santa.Client.World
             EnsureInitialized();
             Validate(data);
             data.updatedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+            data.lastPlayedUtc = data.updatedAtUtc;
             data.saveVersion = Math.Max(0, data.saveVersion) + 1;
             var json = JsonUtility.ToJson(data);
             var envelope = new SaveEnvelope { data = data, checksum = Checksum(json) };
@@ -112,10 +117,19 @@ namespace Santa.Client.World
             data = null;
             if (!IsSafeSegment(saveId)) return false;
             var path = PathFor(saveId);
-            if (TryRead(path, saveId, out data)) return true;
+            if (TryRead(path, saveId, out data, out var migrated))
+            {
+                if (migrated) Save(data);
+                return true;
+            }
             var backup = path + ".bak";
-            if (!TryRead(backup, saveId, out data)) return false;
-            try { File.Copy(backup, path, true); } catch (Exception exception) { Debug.LogWarning("[SANTA] Save backup restore failed: " + exception.Message); }
+            if (!TryRead(backup, saveId, out data, out migrated)) return false;
+            try
+            {
+                File.Copy(backup, path, true);
+                if (migrated) Save(data);
+            }
+            catch (Exception exception) { Debug.LogWarning("[SANTA] Save backup restore failed: " + exception.Message); }
             return true;
         }
 
@@ -138,26 +152,86 @@ namespace Santa.Client.World
             }
         }
 
-        private bool TryRead(string path, string expectedSaveId, out SinglePlayerSaveData data)
+        private bool TryRead(string path, string expectedSaveId, out SinglePlayerSaveData data, out bool migrated)
         {
             data = null;
+            migrated = false;
             if (!File.Exists(path)) return false;
             try
             {
-                var envelope = JsonUtility.FromJson<SaveEnvelope>(File.ReadAllText(path, Encoding.UTF8));
-                if (envelope == null || envelope.data == null || string.IsNullOrWhiteSpace(envelope.checksum)) return false;
-                var json = JsonUtility.ToJson(envelope.data);
-                if (!FixedTimeEquals(envelope.checksum, Checksum(json))) return false;
-                Validate(envelope.data);
-                if (envelope.data.saveId != expectedSaveId || envelope.data.accountId != accountId) return false;
-                data = envelope.data;
+                var raw = File.ReadAllText(path, Encoding.UTF8);
+                var current = JsonUtility.FromJson<SaveEnvelope>(raw);
+                if (current == null || current.data == null || string.IsNullOrWhiteSpace(current.checksum)) return false;
+                if (current.data.schemaVersion == 2)
+                {
+                    var currentJson = JsonUtility.ToJson(current.data);
+                    if (!FixedTimeEquals(current.checksum, Checksum(currentJson))) return false;
+                    Validate(current.data);
+                    if (current.data.saveId != expectedSaveId || current.data.accountId != accountId) return false;
+                    data = current.data;
+                    return true;
+                }
+
+                if (current.data.schemaVersion != 1) return false;
+                var legacy = JsonUtility.FromJson<SaveEnvelopeV1>(raw);
+                if (legacy == null || legacy.data == null || string.IsNullOrWhiteSpace(legacy.checksum)) return false;
+                var legacyJson = JsonUtility.ToJson(legacy.data);
+                if (!FixedTimeEquals(legacy.checksum, Checksum(legacyJson))) return false;
+                if (legacy.data.saveId != expectedSaveId || legacy.data.accountId != accountId) return false;
+                data = MigrateV1ToV2(legacy.data);
+                migrated = true;
+                Validate(data);
                 return true;
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[SANTA] Local save read failed: " + exception.Message);
+                Debug.LogWarning("[SANTA] Local save read or migration failed: " + exception.Message);
                 return false;
             }
+        }
+
+        private SinglePlayerSaveData MigrateV1ToV2(SinglePlayerSaveDataV1 legacy)
+        {
+            var migratedData = new SinglePlayerSaveData
+            {
+                schemaVersion = 2,
+                saveId = legacy.saveId,
+                accountId = legacy.accountId,
+                worldId = legacy.worldId,
+                mode = legacy.mode,
+                selectedModernScenario = legacy.selectedModernScenario,
+                selectedStartState = legacy.selectedStartState,
+                contentVersion = legacy.contentVersion,
+                randomSeed = legacy.randomSeed > 0 ? legacy.randomSeed : DateTime.UtcNow.Ticks,
+                createdAtUtc = legacy.createdAtUtc,
+                updatedAtUtc = legacy.updatedAtUtc,
+                lastPlayedUtc = legacy.updatedAtUtc,
+                worldTime = legacy.worldTime,
+                worldTick = legacy.worldTick,
+                saveVersion = Math.Max(legacy.saveVersion, 0),
+                reservationStatus = legacy.reservationStatus,
+                reservationIdempotencyKey = legacy.reservationIdempotencyKey,
+                hasPosition = legacy.hasPosition,
+                positionX = legacy.positionX,
+                positionZ = legacy.positionZ,
+                heading = legacy.heading,
+                character = new SinglePlayerCharacterData
+                {
+                    characterId = legacy.character.characterId,
+                    displayName = legacy.character.displayName,
+                    ageAtCreation = legacy.character.ageAtCreation,
+                    birthplaceCityId = legacy.character.birthplaceCityId,
+                    birthplaceCountryId = legacy.character.birthplaceCountryId,
+                    currentCityId = legacy.character.currentCityId,
+                    currentCountryId = legacy.character.currentCountryId,
+                    currencyId = legacy.character.currencyId,
+                    walletBalanceMinor = legacy.character.walletBalanceMinor,
+                    appearanceVersion = legacy.character.appearanceVersion,
+                    appearance = CloneAppearance(legacy.character.appearance)
+                }
+            };
+            migratedData.worldState = SinglePlayerWorldSimulation.CreateInitial(migratedData.randomSeed, null, migratedData.character);
+            return migratedData;
         }
 
         private void WriteAtomic(string path, string content)
@@ -191,11 +265,15 @@ namespace Santa.Client.World
 
         private void Validate(SinglePlayerSaveData data)
         {
-            if (data == null || data.schemaVersion != 1 || data.mode != "singleplayer" ||
+            if (data == null || data.schemaVersion != 2 || data.mode != "singleplayer" ||
                 data.accountId != accountId || !IsSafeSegment(data.saveId) ||
                 data.worldId != "singleplayer_" + data.saveId ||
                 string.IsNullOrWhiteSpace(data.contentVersion) || string.IsNullOrWhiteSpace(data.selectedModernScenario) ||
                 string.IsNullOrWhiteSpace(data.selectedStartState) || data.randomSeed <= 0 || data.character == null ||
+                data.worldState == null || data.worldState.schemaVersion != 1 ||
+                data.worldState.markets == null || data.worldState.cities == null || data.worldState.npcs == null ||
+                data.worldState.events == null || data.worldState.ledger == null ||
+                !DateTime.TryParse(data.lastPlayedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _) ||
                 data.character.ageAtCreation < 18 || data.character.ageAtCreation > 75 ||
                 string.IsNullOrWhiteSpace(data.character.characterId) ||
                 string.IsNullOrWhiteSpace(data.character.currentCityId) ||
@@ -215,6 +293,55 @@ namespace Santa.Client.World
         {
             if (string.IsNullOrWhiteSpace(accountId) || string.IsNullOrWhiteSpace(accountDirectory))
                 throw new InvalidOperationException("Initialize the local save store with an authenticated account first.");
+        }
+
+        [Serializable]
+        private sealed class SaveEnvelopeV1
+        {
+            public SinglePlayerSaveDataV1 data;
+            public string checksum;
+        }
+
+        [Serializable]
+        private sealed class SinglePlayerSaveDataV1
+        {
+            public int schemaVersion;
+            public string saveId;
+            public string accountId;
+            public string worldId;
+            public string mode;
+            public string selectedModernScenario;
+            public string selectedStartState;
+            public string contentVersion;
+            public long randomSeed;
+            public string createdAtUtc;
+            public string updatedAtUtc;
+            public string worldTime;
+            public long worldTick;
+            public int saveVersion;
+            public string reservationStatus;
+            public string reservationIdempotencyKey;
+            public bool hasPosition;
+            public float positionX;
+            public float positionZ;
+            public float heading;
+            public SinglePlayerCharacterDataV1 character;
+        }
+
+        [Serializable]
+        private sealed class SinglePlayerCharacterDataV1
+        {
+            public string characterId;
+            public string displayName;
+            public int ageAtCreation;
+            public string birthplaceCityId;
+            public string birthplaceCountryId;
+            public string currentCityId;
+            public string currentCountryId;
+            public string currencyId;
+            public long walletBalanceMinor;
+            public int appearanceVersion;
+            public CharacterAppearance appearance;
         }
 
         private static CharacterAppearance CloneAppearance(CharacterAppearance source)

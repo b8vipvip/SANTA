@@ -45,6 +45,7 @@ namespace Santa.Client.World
         {
             if (rosterController != null) rosterController.CharacterSelected -= EnterWorld;
             SaveActiveSinglePlayer();
+            GetComponent<SinglePlayerNpcDirector>()?.Clear();
             GetComponent<CharacterPresenceSyncController>()?.StopSync();
         }
 
@@ -95,6 +96,14 @@ namespace Santa.Client.World
                 if (candidate != null && candidate.cityId == save.character.currentCityId) { city = candidate; break; }
             if (city == null || !sceneBuilder.Build(city)) { Failed?.Invoke("The saved city map could not be loaded locally."); return; }
 
+            try
+            {
+                SinglePlayerWorldSimulation.EnsureInitialized(save, file);
+                var caughtUpHours = SinglePlayerWorldSimulation.CatchUpOffline(save, DateTime.UtcNow, 72);
+                if (caughtUpHours > 0) LocalSaveStore.Save(save);
+            }
+            catch (Exception exception) { Failed?.Invoke("The local world simulation could not be restored: " + exception.Message); return; }
+
             GetComponent<CharacterPresenceSyncController>()?.StopSync();
             activeSinglePlayerSave = save;
             activeSinglePlayerCity = city;
@@ -115,6 +124,9 @@ namespace Santa.Client.World
             };
             CurrentCharacter = character;
             SpawnPlayer(character, city, false, save);
+            var npcDirector = GetComponent<SinglePlayerNpcDirector>();
+            if (npcDirector == null) npcDirector = gameObject.AddComponent<SinglePlayerNpcDirector>();
+            npcDirector.Configure(save.worldState, city.cityId, sceneBuilder.transform, sceneBuilder.MetersToUnityUnits);
             WorldEntered?.Invoke(character);
         }
 
@@ -172,6 +184,15 @@ namespace Santa.Client.World
                 while (worldTickAccumulator >= 1f)
                 {
                     activeSinglePlayerSave.worldTick++;
+                    if (activeSinglePlayerSave.worldTick % 60 == 0)
+                    {
+                        try
+                        {
+                            SinglePlayerWorldSimulation.AdvanceHour(activeSinglePlayerSave.worldState);
+                            GetComponent<SinglePlayerNpcDirector>()?.RefreshSimulationState(activeSinglePlayerSave.worldState);
+                        }
+                        catch (Exception exception) { Debug.LogError("[SANTA] Offline world simulation tick failed: " + exception.Message); }
+                    }
                     worldTickAccumulator -= 1f;
                 }
             }
@@ -200,6 +221,7 @@ namespace Santa.Client.World
             localForward.y = 0f;
             activeSinglePlayerSave.heading = localForward.sqrMagnitude < 0.001f ? 0f : Quaternion.LookRotation(localForward).eulerAngles.y;
             activeSinglePlayerSave.hasPosition = true;
+            activeSinglePlayerSave.lastPlayedUtc = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
             try { LocalSaveStore.Save(activeSinglePlayerSave); }
             catch (Exception exception) { Debug.LogError("[SANTA] Local single-player autosave failed: " + exception.Message); }
         }
@@ -209,6 +231,7 @@ namespace Santa.Client.World
             SaveActiveSinglePlayer();
             activeSinglePlayerSave = null;
             activeSinglePlayerCity = null;
+            GetComponent<SinglePlayerNpcDirector>()?.Clear();
             GetComponent<CharacterPresenceSyncController>()?.StopSync();
             if (CurrentPlayer != null)
             {

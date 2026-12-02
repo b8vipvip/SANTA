@@ -1,0 +1,496 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Santa.Client.World
+{
+    public static class SinglePlayerWorldSimulation
+    {
+        private const int MaxEvents = 256;
+        private const int MaxLedgerEntries = 512;
+        private const int NpcsPerCity = 12;
+
+        private sealed class CitySeed
+        {
+            public readonly string id, name, countryId, currencyId;
+            public readonly long population;
+            public readonly int costIndexBps, wageIndexBps;
+            public CitySeed(string id, string name, string countryId, string currencyId, long population, int costIndexBps, int wageIndexBps)
+            {
+                this.id = id; this.name = name; this.countryId = countryId; this.currencyId = currencyId;
+                this.population = population; this.costIndexBps = costIndexBps; this.wageIndexBps = wageIndexBps;
+            }
+        }
+
+        private static readonly CitySeed[] CitySeeds =
+        {
+            new CitySeed("city_guangfu", "广府", "country_linghai", "currency_lhc", 26722000, 10600, 11200),
+            new CitySeed("city_lanport", "岚港", "country_aster", "currency_ast", 23188000, 12800, 13800),
+            new CitySeed("city_vesta", "维斯塔", "country_vesta", "currency_vsc", 19685000, 11800, 12600),
+            new CitySeed("city_southstar", "南星城", "country_southstar", "currency_snr", 18104000, 8200, 7900),
+            new CitySeed("city_new_palm", "新棕榈", "country_palm", "currency_pld", 15438000, 9100, 8600)
+        };
+
+        private static readonly string[] Names =
+        {
+            "林晓", "陈宇", "周宁", "许安", "沈悦", "顾晨", "苏晴", "陆川",
+            "唐可", "叶青", "程远", "宋瑶", "何嘉", "白露", "方宁", "江屿",
+            "罗敏", "郑凯", "秦月", "韩松", "梁夏", "邵文", "温岚", "季航"
+        };
+
+        private static readonly string[] Occupations =
+        {
+            "retail_associate", "food_service", "warehouse_assistant", "office_clerk",
+            "service_worker", "student", "unemployed"
+        };
+
+        public static SinglePlayerWorldState CreateInitial(long seed, CityBlockoutFile maps, SinglePlayerCharacterData player)
+        {
+            var world = new SinglePlayerWorldState
+            {
+                schemaVersion = 1,
+                randomState = Math.Max(1, seed & 0x7fffffffL),
+                simulationTick = 0,
+                dayIndex = 0,
+                hourOfDay = DateTime.UtcNow.Hour,
+                lastSimulationUtc = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+                markets = new[]
+                {
+                    Market("market_energy", "综合能源", 125, 980000, 1010000, 180000, 120),
+                    Market("market_food", "基础粮食", 21000, 740000, 725000, 145000, 90),
+                    Market("market_raw_materials", "工业原材料", 48000, 520000, 548000, 95000, 140),
+                    Market("market_freight", "国际综合运价", 92000, 24000, 25200, 4500, 180),
+                    Market("market_electronics", "电子设备", 34000, 310000, 298000, 62000, 110)
+                },
+                cities = new SinglePlayerCityEconomyState[CitySeeds.Length],
+                npcs = new SinglePlayerNpcState[CitySeeds.Length * NpcsPerCity],
+                events = Array.Empty<SinglePlayerWorldEventState>(),
+                ledger = Array.Empty<SinglePlayerEconomyLedgerEntry>()
+            };
+
+            var npcIndex = 0;
+            for (var cityIndex = 0; cityIndex < CitySeeds.Length; cityIndex++)
+            {
+                var seedCity = CitySeeds[cityIndex];
+                var blockout = FindBlockout(maps, seedCity.id);
+                var currencyId = player != null && player.currentCityId == seedCity.id && !string.IsNullOrWhiteSpace(player.currencyId)
+                    ? player.currencyId : seedCity.currencyId;
+                world.cities[cityIndex] = new SinglePlayerCityEconomyState
+                {
+                    cityId = seedCity.id,
+                    cityName = blockout != null && !string.IsNullOrWhiteSpace(blockout.cityName) ? blockout.cityName : seedCity.name,
+                    countryId = seedCity.countryId,
+                    currencyId = currencyId,
+                    population = seedCity.population,
+                    localPriceIndexBps = seedCity.costIndexBps,
+                    wageIndexBps = seedCity.wageIndexBps,
+                    unemploymentBps = 520,
+                    gdpGcuMinor = seedCity.population * 850000L,
+                    treasuryGcuMinor = seedCity.population * 4200L
+                };
+
+                var spawn = FindPoi(blockout, "spawn", new Vector2(260f, 280f));
+                var market = FindPoi(blockout, "market", new Vector2(740f, 1430f));
+                var employment = FindPoi(blockout, "employment", new Vector2(260f, 1430f));
+                var school = FindPoi(blockout, "school", new Vector2(1220f, 280f));
+                for (var i = 0; i < NpcsPerCity; i++)
+                {
+                    var occupation = Occupations[i % Occupations.Length];
+                    var homeX = spawn.x + ((i % 4) - 1.5f) * 24f;
+                    var homeZ = spawn.y + ((i / 4) - 1f) * 28f;
+                    var work = occupation == "student" ? school : occupation == "retail_associate" || occupation == "food_service" ? market : employment;
+                    var workX = work.x + ((i % 4) - 1.5f) * 32f;
+                    var workZ = work.y + ((i / 4) - 1f) * 26f;
+                    var npcSeed = world.randomState;
+                    var wallet = 45000L + NextRandom(ref world.randomState, 180000);
+                    var wage = occupation == "unemployed" || occupation == "student" ? 0L : (4200L + (i % 5) * 650L) * seedCity.wageIndexBps / 10000L;
+                    world.npcs[npcIndex++] = new SinglePlayerNpcState
+                    {
+                        npcId = seedCity.id + "_npc_" + (i + 1).ToString("D2"),
+                        displayName = Names[(i + cityIndex * 3) % Names.Length],
+                        cityId = seedCity.id,
+                        occupationId = occupation,
+                        scheduleProfile = i % 5 == 0 ? "late_shift" : "day_shift",
+                        currentAction = "home",
+                        homeX = homeX, homeZ = homeZ, workX = workX, workZ = workZ,
+                        x = homeX, z = homeZ,
+                        walletBalanceMinor = wallet,
+                        dailyWageMinor = wage,
+                        lastPaidDay = -1,
+                        hungerBps = 1800 + NextRandom(ref world.randomState, 1200),
+                        energyBps = 7800 + NextRandom(ref world.randomState, 1800),
+                        socialBps = 4500 + NextRandom(ref world.randomState, 3000),
+                        relationships = Array.Empty<SinglePlayerNpcRelationship>()
+                    };
+                    if (blockout != null)
+                    {
+                        var width = blockout.boundsMeters != null ? blockout.boundsMeters.width : 2000f;
+                        var height = blockout.boundsMeters != null ? blockout.boundsMeters.height : 2000f;
+                        var npc = world.npcs[npcIndex - 1];
+                        npc.homeX = Mathf.Clamp(npc.homeX, 20f, width - 20f);
+                        npc.homeZ = Mathf.Clamp(npc.homeZ, 20f, height - 20f);
+                        npc.workX = Mathf.Clamp(npc.workX, 20f, width - 20f);
+                        npc.workZ = Mathf.Clamp(npc.workZ, 20f, height - 20f);
+                        npc.x = npc.homeX; npc.z = npc.homeZ;
+                    }
+                    if (npcSeed == long.MinValue) world.randomState = 1;
+                }
+            }
+
+            for (var i = 0; i < world.npcs.Length; i++)
+            {
+                var npc = world.npcs[i];
+                var peers = new List<SinglePlayerNpcRelationship>();
+                for (var j = 0; j < world.npcs.Length; j++)
+                {
+                    if (i == j || world.npcs[j].cityId != npc.cityId) continue;
+                    if (peers.Count >= 2) break;
+                    peers.Add(new SinglePlayerNpcRelationship { otherNpcId = world.npcs[j].npcId, affinityBps = 4200 + ((i + j) % 5) * 300 });
+                }
+                npc.relationships = peers.ToArray();
+            }
+            return world;
+        }
+
+        public static void EnsureInitialized(SinglePlayerSaveData save, CityBlockoutFile maps)
+        {
+            if (save == null) throw new ArgumentNullException(nameof(save));
+            if (save.worldState == null || save.worldState.schemaVersion != 1 ||
+                save.worldState.markets == null || save.worldState.cities == null || save.worldState.npcs == null)
+                save.worldState = CreateInitial(save.randomSeed, maps, save.character);
+            else
+                EnsureCityLocations(save.worldState, maps);
+        }
+
+        public static int CatchUpOffline(SinglePlayerSaveData save, DateTime nowUtc, int maximumHours)
+        {
+            if (save == null || save.worldState == null) throw new ArgumentNullException(nameof(save));
+            if (maximumHours < 0 || maximumHours > 168) throw new ArgumentOutOfRangeException(nameof(maximumHours));
+            if (!DateTime.TryParse(save.lastPlayedUtc, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out var lastPlayed))
+            {
+                save.lastPlayedUtc = nowUtc.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+                return 0;
+            }
+            var elapsed = nowUtc.ToUniversalTime() - lastPlayed.ToUniversalTime();
+            if (elapsed <= TimeSpan.Zero) return 0;
+            var simulatedHours = Math.Min(maximumHours, (int)Math.Floor(elapsed.TotalHours * 12d));
+            if (simulatedHours <= 0) return 0;
+            for (var i = 0; i < simulatedHours; i++) AdvanceHour(save.worldState);
+            if (DateTime.TryParse(save.worldTime, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out var worldTime))
+                save.worldTime = worldTime.AddHours(simulatedHours).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+            save.worldTick += simulatedHours * 60L;
+            save.lastPlayedUtc = nowUtc.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+            return simulatedHours;
+        }
+
+        public static void AdvanceHour(SinglePlayerWorldState world)
+        {
+            if (world == null || world.schemaVersion != 1 || world.markets == null || world.cities == null || world.npcs == null)
+                throw new InvalidOperationException("The local world simulation state is incomplete.");
+            world.simulationTick++;
+            world.hourOfDay = (world.hourOfDay + 1) % 24;
+            var newDay = world.hourOfDay == 0;
+            if (newDay) world.dayIndex++;
+            ExpireEvents(world);
+            UpdateMarkets(world);
+            for (var i = 0; i < world.npcs.Length; i++)
+            {
+                var npc = world.npcs[i];
+                var city = FindCity(world, npc.cityId);
+                if (city != null) AdvanceNpc(world, npc, city);
+            }
+            UpdateRelationships(world);
+            UpdateCityIndices(world);
+            if (newDay)
+            {
+                SettleCityDay(world);
+                MaybeCreateWorldEvent(world);
+            }
+            world.lastSimulationUtc = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static SinglePlayerMarketState Market(string id, string name, long price, float supply, float demand, float inventory, int volatility)
+        {
+            return new SinglePlayerMarketState
+            {
+                marketId = id, displayName = name, basePriceGcuMinor = price, currentPriceGcuMinor = price,
+                supplyUnits = supply, demandUnits = demand, inventoryUnits = inventory,
+                targetInventoryUnits = inventory, volatilityBps = volatility
+            };
+        }
+
+        private static void UpdateMarkets(SinglePlayerWorldState world)
+        {
+            foreach (var market in world.markets)
+            {
+                if (market == null || market.basePriceGcuMinor <= 0) continue;
+                var supplyFactor = 1f;
+                var demandFactor = 1f;
+                foreach (var worldEvent in world.events)
+                {
+                    if (worldEvent == null || worldEvent.status != "active" || world.simulationTick >= worldEvent.expiresAtTick) continue;
+                    if (!string.IsNullOrWhiteSpace(worldEvent.marketId) && worldEvent.marketId != market.marketId) continue;
+                    if (worldEvent.eventType == "market_supply_disruption") supplyFactor *= Mathf.Clamp(1f - worldEvent.magnitudeBps / 10000f, 0.5f, 1.5f);
+                    if (worldEvent.eventType == "city_festival" && market.marketId == "market_food") demandFactor *= 1f + worldEvent.magnitudeBps / 10000f;
+                }
+                var supply = Mathf.Max(1f, market.supplyUnits * supplyFactor);
+                var demand = Mathf.Max(1f, market.demandUnits * demandFactor);
+                var demandPressure = (demand - supply) / supply;
+                var inventoryPressure = (market.targetInventoryUnits - market.inventoryUnits) / Mathf.Max(1f, market.targetInventoryUnits);
+                var change = Mathf.Clamp(demandPressure * 0.0035f + inventoryPressure * 0.0012f,
+                    -market.volatilityBps / 10000f, market.volatilityBps / 10000f);
+                market.currentPriceGcuMinor = Math.Max(1L, (long)Math.Round(market.currentPriceGcuMinor * (1d + change)));
+                market.lastPriceChangeBps = Mathf.RoundToInt(change * 10000f);
+                market.inventoryUnits = Mathf.Max(0f, market.inventoryUnits + (supply - demand) / 24f);
+            }
+        }
+
+        private static void AdvanceNpc(SinglePlayerWorldState world, SinglePlayerNpcState npc, SinglePlayerCityEconomyState city)
+        {
+            var hour = world.hourOfDay;
+            var isLateShift = npc.scheduleProfile == "late_shift";
+            var workStart = isLateShift ? 14 : 8;
+            var workEnd = isLateShift ? 22 : 17;
+            string action;
+            if (hour >= 6 && hour < 8) action = "commute";
+            else if (hour >= workStart && hour < workEnd) action = npc.occupationId == "student" ? "study" : npc.occupationId == "unemployed" ? "job_search" : "work";
+            else if (hour == 12 || hour == 18) action = "meal";
+            else if (hour >= 19 && hour < 22) action = "social";
+            else if (hour >= 22 || hour < 6) action = "sleep";
+            else action = "home";
+
+            var targetX = action == "work" || action == "study" || action == "job_search" || action == "commute" && hour < 12
+                ? npc.workX : action == "meal" || action == "social" ? npc.workX : npc.homeX;
+            var targetZ = action == "work" || action == "study" || action == "job_search" || action == "commute" && hour < 12
+                ? npc.workZ : action == "meal" || action == "social" ? npc.workZ : npc.homeZ;
+            var dx = targetX - npc.x;
+            var dz = targetZ - npc.z;
+            var distance = Mathf.Sqrt(dx * dx + dz * dz);
+            var step = 180f;
+            if (distance > 0.01f)
+            {
+                var ratio = Mathf.Min(1f, step / distance);
+                npc.x += dx * ratio;
+                npc.z += dz * ratio;
+                npc.heading = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg;
+            }
+            npc.currentAction = action;
+            npc.hungerBps = Mathf.Clamp(npc.hungerBps + 260, 0, 10000);
+            npc.socialBps = Mathf.Clamp(npc.socialBps - (action == "social" ? 20 : 130), 0, 10000);
+            npc.energyBps = action == "sleep"
+                ? Mathf.Clamp(npc.energyBps + 1150, 0, 10000)
+                : Mathf.Clamp(npc.energyBps - (action == "work" ? 300 : 180), 0, 10000);
+
+            if (action == "meal") ConsumeMeal(world, npc, city);
+            if (hour == 18 && npc.dailyWageMinor > 0 && npc.lastPaidDay < world.dayIndex)
+            {
+                npc.walletBalanceMinor += npc.dailyWageMinor;
+                npc.lastPaidDay = world.dayIndex;
+                city.dailyPayrollGcuMinor += ToGcuMinor(npc.dailyWageMinor, city.localPriceIndexBps);
+                AddLedger(world, "npc_payroll", city.cityId, npc.npcId, "NPC 日薪结算", ToGcuMinor(npc.dailyWageMinor, city.localPriceIndexBps));
+            }
+        }
+
+        private static void ConsumeMeal(SinglePlayerWorldState world, SinglePlayerNpcState npc, SinglePlayerCityEconomyState city)
+        {
+            var food = FindMarket(world, "market_food");
+            var foodPriceRatio = food == null ? 1f : food.currentPriceGcuMinor / (float)Math.Max(1L, food.basePriceGcuMinor);
+            var localPriceRatio = city.localPriceIndexBps / 10000f;
+            var mealCost = Math.Max(100L, (long)Math.Round(750L * localPriceRatio * foodPriceRatio));
+            if (npc.walletBalanceMinor >= mealCost)
+            {
+                npc.walletBalanceMinor -= mealCost;
+                npc.hungerBps = Mathf.Clamp(npc.hungerBps - 3100, 0, 10000);
+                city.dailyConsumptionGcuMinor += ToGcuMinor(mealCost, city.localPriceIndexBps);
+                if (food != null) food.demandUnits += 220f * city.population / 20000000f;
+                AddLedger(world, "npc_consumption", city.cityId, npc.npcId, "NPC 餐饮消费", ToGcuMinor(mealCost, city.localPriceIndexBps));
+            }
+            else
+            {
+                npc.hungerBps = Mathf.Clamp(npc.hungerBps + 650, 0, 10000);
+            }
+        }
+
+        private static void UpdateRelationships(SinglePlayerWorldState world)
+        {
+            foreach (var npc in world.npcs)
+            {
+                if (npc == null || npc.relationships == null || npc.currentAction != "social") continue;
+                foreach (var relationship in npc.relationships)
+                {
+                    if (relationship == null) continue;
+                    var other = FindNpc(world, relationship.otherNpcId);
+                    if (other == null || other.cityId != npc.cityId || other.currentAction != "social") continue;
+                    var distance = Vector2.Distance(new Vector2(npc.x, npc.z), new Vector2(other.x, other.z));
+                    if (distance < 120f) relationship.affinityBps = Mathf.Clamp(relationship.affinityBps + 15, 0, 10000);
+                }
+            }
+        }
+
+        private static void UpdateCityIndices(SinglePlayerWorldState world)
+        {
+            foreach (var city in world.cities)
+            {
+                if (city == null) continue;
+                var food = PriceRatio(world, "market_food");
+                var energy = PriceRatio(world, "market_energy");
+                var freight = PriceRatio(world, "market_freight");
+                var raw = PriceRatio(world, "market_raw_materials");
+                var electronics = PriceRatio(world, "market_electronics");
+                var basket = food * 0.35f + energy * 0.20f + freight * 0.15f + raw * 0.15f + electronics * 0.15f;
+                city.localPriceIndexBps = Mathf.Clamp(Mathf.RoundToInt(city.localPriceIndexBps * (0.992f + basket * 0.008f)), 5000, 30000);
+            }
+        }
+
+        private static void SettleCityDay(SinglePlayerWorldState world)
+        {
+            foreach (var city in world.cities)
+            {
+                if (city == null) continue;
+                city.dailyTaxGcuMinor = city.dailyConsumptionGcuMinor / 20L + city.dailyPayrollGcuMinor / 12L;
+                city.treasuryGcuMinor = Math.Max(0L, city.treasuryGcuMinor + city.dailyTaxGcuMinor);
+                city.gdpGcuMinor = Math.Max(0L, city.gdpGcuMinor + city.dailyConsumptionGcuMinor + city.dailyPayrollGcuMinor);
+                var employed = 0;
+                var sampled = 0;
+                foreach (var npc in world.npcs)
+                {
+                    if (npc.cityId != city.cityId) continue;
+                    sampled++;
+                    if (npc.dailyWageMinor > 0) employed++;
+                }
+                city.unemploymentBps = sampled == 0 ? city.unemploymentBps : Mathf.Clamp(Mathf.RoundToInt((1f - employed / (float)sampled) * 10000f), 0, 10000);
+                AddLedger(world, "city_tax", city.cityId, null, "城市每日税收入账", city.dailyTaxGcuMinor);
+                city.dailyConsumptionGcuMinor = 0;
+                city.dailyPayrollGcuMinor = 0;
+            }
+        }
+
+        private static void MaybeCreateWorldEvent(SinglePlayerWorldState world)
+        {
+            if (NextRandom(ref world.randomState, 100) >= 32) return;
+            var city = world.cities[NextRandom(ref world.randomState, world.cities.Length)];
+            var kind = NextRandom(ref world.randomState, 4);
+            var market = world.markets[NextRandom(ref world.randomState, world.markets.Length)];
+            var magnitude = 450 + NextRandom(ref world.randomState, 1000);
+            var duration = 12 + NextRandom(ref world.randomState, 37);
+            var sequence = world.events.Length + world.simulationTick;
+            var type = kind == 0 ? "market_supply_disruption" : kind == 1 ? "city_festival" : kind == 2 ? "transport_delay" : "weather_alert";
+            var title = kind == 0 ? "供应链短期波动" : kind == 1 ? city.cityName + " 城市节庆" : kind == 2 ? "物流运输延迟" : "局部天气预警";
+            var description = kind == 0 ? market.displayName + "供应暂时收紧，市场价格可能上行。" :
+                kind == 1 ? "城市活动带动餐饮和零售需求增长。" :
+                kind == 2 ? "部分运输路线延迟，物流成本可能上升。" : "天气变化影响部分城市供应和出行。";
+            var worldEvent = new SinglePlayerWorldEventState
+            {
+                eventId = "sp_event_" + world.dayIndex + "_" + sequence,
+                eventType = type,
+                title = title,
+                description = description,
+                cityId = city.cityId,
+                marketId = kind == 1 ? "market_food" : kind == 2 ? "market_freight" : market.marketId,
+                magnitudeBps = magnitude,
+                createdAtTick = world.simulationTick,
+                expiresAtTick = world.simulationTick + duration,
+                status = "active"
+            };
+            var list = new List<SinglePlayerWorldEventState>(world.events ?? Array.Empty<SinglePlayerWorldEventState>());
+            list.Add(worldEvent);
+            if (list.Count > MaxEvents) list.RemoveRange(0, list.Count - MaxEvents);
+            world.events = list.ToArray();
+            AddLedger(world, "world_event", city.cityId, null, title, 0);
+        }
+
+        private static void ExpireEvents(SinglePlayerWorldState world)
+        {
+            foreach (var worldEvent in world.events)
+                if (worldEvent != null && worldEvent.status == "active" && world.simulationTick >= worldEvent.expiresAtTick)
+                    worldEvent.status = "expired";
+        }
+
+        private static void AddLedger(SinglePlayerWorldState world, string type, string cityId, string npcId, string description, long amount)
+        {
+            var list = new List<SinglePlayerEconomyLedgerEntry>(world.ledger ?? Array.Empty<SinglePlayerEconomyLedgerEntry>());
+            list.Add(new SinglePlayerEconomyLedgerEntry
+            {
+                entryId = "sp_ledger_" + world.simulationTick + "_" + list.Count,
+                entryType = type,
+                cityId = cityId,
+                npcId = npcId,
+                description = description,
+                amountGcuMinor = Math.Max(0L, amount),
+                worldTick = world.simulationTick
+            });
+            if (list.Count > MaxLedgerEntries) list.RemoveRange(0, list.Count - MaxLedgerEntries);
+            world.ledger = list.ToArray();
+        }
+
+        private static long ToGcuMinor(long localMinor, int localPriceIndexBps)
+        {
+            return Math.Max(0L, localMinor * 10000L / Math.Max(1, localPriceIndexBps));
+        }
+
+        private static float PriceRatio(SinglePlayerWorldState world, string marketId)
+        {
+            var market = FindMarket(world, marketId);
+            return market == null ? 1f : market.currentPriceGcuMinor / (float)Math.Max(1L, market.basePriceGcuMinor);
+        }
+
+        private static SinglePlayerCityEconomyState FindCity(SinglePlayerWorldState world, string cityId)
+        {
+            foreach (var city in world.cities) if (city != null && city.cityId == cityId) return city;
+            return null;
+        }
+
+        private static SinglePlayerMarketState FindMarket(SinglePlayerWorldState world, string marketId)
+        {
+            foreach (var market in world.markets) if (market != null && market.marketId == marketId) return market;
+            return null;
+        }
+
+        private static SinglePlayerNpcState FindNpc(SinglePlayerWorldState world, string npcId)
+        {
+            foreach (var npc in world.npcs) if (npc != null && npc.npcId == npcId) return npc;
+            return null;
+        }
+
+        private static CityBlockout FindBlockout(CityBlockoutFile maps, string cityId)
+        {
+            if (maps == null || maps.blockouts == null) return null;
+            foreach (var blockout in maps.blockouts) if (blockout != null && blockout.cityId == cityId) return blockout;
+            return null;
+        }
+
+        private static Vector2 FindPoi(CityBlockout city, string poiType, Vector2 fallback)
+        {
+            if (city == null || city.pois == null) return fallback;
+            foreach (var poi in city.pois)
+                if (poi != null && poi.poiType == poiType && poi.position != null && poi.position.Length >= 2)
+                    return new Vector2(poi.position[0], poi.position[1]);
+            return fallback;
+        }
+
+        private static void EnsureCityLocations(SinglePlayerWorldState world, CityBlockoutFile maps)
+        {
+            foreach (var npc in world.npcs)
+            {
+                if (npc == null) continue;
+                var city = FindBlockout(maps, npc.cityId);
+                if (city == null || city.boundsMeters == null) continue;
+                npc.homeX = Mathf.Clamp(npc.homeX, 20f, city.boundsMeters.width - 20f);
+                npc.homeZ = Mathf.Clamp(npc.homeZ, 20f, city.boundsMeters.height - 20f);
+                npc.workX = Mathf.Clamp(npc.workX, 20f, city.boundsMeters.width - 20f);
+                npc.workZ = Mathf.Clamp(npc.workZ, 20f, city.boundsMeters.height - 20f);
+                npc.x = Mathf.Clamp(npc.x, 0f, city.boundsMeters.width);
+                npc.z = Mathf.Clamp(npc.z, 0f, city.boundsMeters.height);
+            }
+        }
+
+        private static int NextRandom(ref long state, int exclusiveMax)
+        {
+            if (exclusiveMax <= 1) return 0;
+            unchecked { state = (state * 1103515245L + 12345L) & 0x7fffffffL; }
+            return (int)(state % exclusiveMax);
+        }
+    }
+}
