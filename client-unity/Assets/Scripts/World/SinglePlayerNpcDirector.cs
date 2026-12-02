@@ -25,7 +25,9 @@ namespace Santa.Client.World
                 var actor = new GameObject("SANTA_NPC_" + npc.npcId);
                 actor.transform.SetParent(mapRoot, false);
                 actor.transform.position = ToWorldPosition(npc.x, npc.z);
-                actor.AddComponent<CharacterAvatarBuilder>().Build(CreateAppearance(npc), metersToUnits);
+                var avatar = actor.AddComponent<CharacterAvatarBuilder>();
+                avatar.Build(CreateAppearance(npc), metersToUnits);
+                actor.AddComponent<CharacterProceduralAnimator>().Configure(avatar);
                 actors[npc.npcId] = actor;
             }
         }

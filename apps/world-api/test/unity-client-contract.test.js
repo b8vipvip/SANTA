@@ -15,6 +15,7 @@ const presenceSync=read("client-unity/Assets/Scripts/World/CharacterPresenceSync
 const mobileController=read("client-unity/Assets/Scripts/World/MobileThirdPersonController.cs");
 const sceneBuilder=read("client-unity/Assets/Scripts/World/CityBlockoutSceneBuilder.cs");
 const avatarBuilder=read("client-unity/Assets/Scripts/World/CharacterAvatarBuilder.cs");
+const proceduralAnimator=read("client-unity/Assets/Scripts/World/CharacterProceduralAnimator.cs");
 const avatarPreview=read("client-unity/Assets/Scripts/World/CharacterAppearancePreview.cs");
 const singlePlayerSaveStore=read("client-unity/Assets/Scripts/World/SinglePlayerSaveStore.cs");
 const singlePlayerWorldSimulation=read("client-unity/Assets/Scripts/World/SinglePlayerWorldSimulation.cs");
@@ -74,6 +75,13 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(avatarBuilder,/faceShape/);
  assert.match(avatarBuilder,/eyeColor/);
  assert.match(avatarBuilder,/bottomStyle/);
+ assert.match(avatarBuilder,/LeftArmPivot/);
+ assert.match(avatarBuilder,/RightLegPivot/);
+ assert.match(proceduralAnimator,/Mathf\.Sin/);
+ assert.match(proceduralAnimator,/LeftLegPivot/);
+ assert.match(proceduralAnimator,/LeftArmPivot/);
+ assert.match(worldEntry,/CharacterProceduralAnimator/);
+ assert.match(singlePlayerNpcDirector,/CharacterProceduralAnimator/);
  assert.match(avatarPreview,/RenderTexture/);
  assert.match(avatarPreview,/SetAppearance/);
  assert.match(startupUi,/CharacterAppearancePreview/);

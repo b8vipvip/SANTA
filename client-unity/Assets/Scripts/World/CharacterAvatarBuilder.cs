@@ -9,6 +9,12 @@ namespace Santa.Client.World
     {
         private readonly List<Material> ownedMaterials = new List<Material>();
 
+        public Transform BodyPivot { get; private set; }
+        public Transform LeftArmPivot { get; private set; }
+        public Transform RightArmPivot { get; private set; }
+        public Transform LeftLegPivot { get; private set; }
+        public Transform RightLegPivot { get; private set; }
+
         public void Build(CharacterAppearance appearance, float metersToUnityUnits)
         {
             appearance = appearance ?? CharacterAppearance.CreateDefault();
@@ -26,19 +32,25 @@ namespace Santa.Client.World
             var shoulderWidth = female ? 0.43f : 0.51f;
             var hipWidth = female ? 0.46f : 0.40f;
             var torsoLength = appearance.topStyle == "tunic" ? 0.72f : 0.60f;
-
+            BodyPivot = CreateBone("BodyPivot", Vector3.zero, scale);
             AddPart(PrimitiveType.Capsule, "Neck", new Vector3(0f, 1.39f, 0f), new Vector3(0.13f, 0.12f, 0.13f), skin, scale);
-            AddPart(PrimitiveType.Cube, "Torso", new Vector3(0f, 1.08f, 0f), new Vector3(shoulderWidth, torsoLength, 0.29f), top, scale);
-            AddPart(PrimitiveType.Cube, "Pelvis", new Vector3(0f, 0.69f, 0f), new Vector3(hipWidth, 0.27f, 0.28f), bottom, scale);
+            AddPart(PrimitiveType.Cube, "Torso", new Vector3(0f, 1.08f, 0f), new Vector3(shoulderWidth, torsoLength, 0.29f), top, scale, BodyPivot);
+            AddPart(PrimitiveType.Cube, "Pelvis", new Vector3(0f, 0.69f, 0f), new Vector3(hipWidth, 0.27f, 0.28f), bottom, scale, BodyPivot);
+
             var legOffset = female ? 0.125f : 0.115f;
-            AddPart(PrimitiveType.Capsule, "LeftLeg", new Vector3(-legOffset, 0.36f, 0f), new Vector3(0.16f, 0.34f, 0.16f), bottom, scale);
-            AddPart(PrimitiveType.Capsule, "RightLeg", new Vector3(legOffset, 0.36f, 0f), new Vector3(0.16f, 0.34f, 0.16f), bottom, scale);
-            AddPart(PrimitiveType.Cube, "LeftShoe", new Vector3(-legOffset, 0.08f, 0.045f), new Vector3(0.18f, 0.12f, 0.30f), shoe, scale);
-            AddPart(PrimitiveType.Cube, "RightShoe", new Vector3(legOffset, 0.08f, 0.045f), new Vector3(0.18f, 0.12f, 0.30f), shoe, scale);
-            AddPart(PrimitiveType.Capsule, "LeftArm", new Vector3(-shoulderWidth * 0.67f, 1.04f, 0f), new Vector3(0.13f, 0.31f, 0.13f), skin, scale);
-            AddPart(PrimitiveType.Capsule, "RightArm", new Vector3(shoulderWidth * 0.67f, 1.04f, 0f), new Vector3(0.13f, 0.31f, 0.13f), skin, scale);
-            AddPart(PrimitiveType.Sphere, "LeftHand", new Vector3(-shoulderWidth * 0.67f, 0.69f, 0f), new Vector3(0.14f, 0.14f, 0.14f), skin, scale);
-            AddPart(PrimitiveType.Sphere, "RightHand", new Vector3(shoulderWidth * 0.67f, 0.69f, 0f), new Vector3(0.14f, 0.14f, 0.14f), skin, scale);
+            LeftLegPivot = CreateBone("LeftLegPivot", new Vector3(-legOffset, 0.68f, 0f), scale);
+            RightLegPivot = CreateBone("RightLegPivot", new Vector3(legOffset, 0.68f, 0f), scale);
+            AddPart(PrimitiveType.Capsule, "LeftLeg", new Vector3(0f, -0.32f, 0f), new Vector3(0.16f, 0.34f, 0.16f), bottom, scale, LeftLegPivot);
+            AddPart(PrimitiveType.Capsule, "RightLeg", new Vector3(0f, -0.32f, 0f), new Vector3(0.16f, 0.34f, 0.16f), bottom, scale, RightLegPivot);
+            AddPart(PrimitiveType.Cube, "LeftShoe", new Vector3(0f, -0.60f, 0.045f), new Vector3(0.18f, 0.12f, 0.30f), shoe, scale, LeftLegPivot);
+            AddPart(PrimitiveType.Cube, "RightShoe", new Vector3(0f, -0.60f, 0.045f), new Vector3(0.18f, 0.12f, 0.30f), shoe, scale, RightLegPivot);
+
+            LeftArmPivot = CreateBone("LeftArmPivot", new Vector3(-shoulderWidth * 0.67f, 1.30f, 0f), scale);
+            RightArmPivot = CreateBone("RightArmPivot", new Vector3(shoulderWidth * 0.67f, 1.30f, 0f), scale);
+            AddPart(PrimitiveType.Capsule, "LeftArm", new Vector3(0f, -0.26f, 0f), new Vector3(0.13f, 0.31f, 0.13f), skin, scale, LeftArmPivot);
+            AddPart(PrimitiveType.Capsule, "RightArm", new Vector3(0f, -0.26f, 0f), new Vector3(0.13f, 0.31f, 0.13f), skin, scale, RightArmPivot);
+            AddPart(PrimitiveType.Sphere, "LeftHand", new Vector3(0f, -0.61f, 0f), new Vector3(0.14f, 0.14f, 0.14f), skin, scale, LeftArmPivot);
+            AddPart(PrimitiveType.Sphere, "RightHand", new Vector3(0f, -0.61f, 0f), new Vector3(0.14f, 0.14f, 0.14f), skin, scale, RightArmPivot);
 
             AddPart(PrimitiveType.Sphere, "Head", new Vector3(0f, 1.61f, 0f), FaceScale(appearance.faceShape), skin, scale);
             BuildHair(appearance.hairStyle, hair, scale);
@@ -108,11 +120,19 @@ namespace Santa.Client.World
             return material;
         }
 
-        private void AddPart(PrimitiveType type, string partName, Vector3 positionMeters, Vector3 dimensionsMeters, Material material, float scale)
+        private Transform CreateBone(string boneName, Vector3 positionMeters, float scale)
+        {
+            var bone = new GameObject(boneName);
+            bone.transform.SetParent(transform, false);
+            bone.transform.localPosition = positionMeters * scale;
+            return bone.transform;
+        }
+
+        private void AddPart(PrimitiveType type, string partName, Vector3 positionMeters, Vector3 dimensionsMeters, Material material, float scale, Transform parent = null)
         {
             var part = GameObject.CreatePrimitive(type);
             part.name = partName;
-            part.transform.SetParent(transform, false);
+            part.transform.SetParent(parent != null ? parent : transform, false);
             part.transform.localPosition = positionMeters * scale;
             part.transform.localScale = dimensionsMeters * scale;
             var collider = part.GetComponent<Collider>();

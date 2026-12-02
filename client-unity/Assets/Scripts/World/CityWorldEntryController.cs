@@ -162,6 +162,7 @@ namespace Santa.Client.World
 
             var avatarBuilder = CurrentPlayer.AddComponent<CharacterAvatarBuilder>();
             avatarBuilder.Build(character.appearance ?? CharacterAppearance.CreateDefault(), scale);
+            CurrentPlayer.AddComponent<CharacterProceduralAnimator>().Configure(avatarBuilder);
 
             var camera = ResolveCamera();
             CurrentPlayer.AddComponent<MobileThirdPersonController>().Configure(camera.transform, scale);
