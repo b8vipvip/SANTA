@@ -22,6 +22,13 @@ test("global supply shock changes deterministic city cost with source trace",()=
  const world=initializeWorld();assert.equal(world.monetaryAuthorities.length,24);assert.equal(world.fiscalAccounts.length,24);assert.equal(world.politicalParties.length,72);assert.equal(world.electionSchedules.length,24);const shocked=applyMarketSupplyShock(world,"market_energy",-.2,"event_energy_cut");
  const a=advanceWorldTick(shocked,{hours:24}),b=advanceWorldTick(shocked,{hours:24});assert.deepEqual(a,b);
  const impact=calculateCityEconomicImpact(a,"city_guangfu");assert.equal(impact.worldTick,1);assert.ok(impact.components.some(x=>x.sourceId==="market_energy"));assert.ok(Number.isFinite(impact.localPriceIndex));assert.ok(Number.isFinite(impact.macro.policyRatePct));assert.ok(Number.isFinite(impact.fiscal.debtGcuBillion));assert.ok(Number.isFinite(impact.trade.exportsGcuBillion));
+ const energyDriver=impact.impactBreakdown.drivers.find(x=>x.sourceId==="market_energy");
+ assert.ok(energyDriver&&energyDriver.impactPctPoints>0,"an energy supply shock must be attributable to the city cost index");
+ assert.ok(Math.abs(impact.impactBreakdown.localPriceIndex-impact.localPriceIndex)<0.0001);
+ assert.ok(impact.supplyChain.routes.some(x=>x.flowId==="trade_palm_linghai_food"&&x.direction==="import"));
+ assert.ok(impact.supplyChain.routes.some(x=>x.flowId==="trade_southstar_linghai_metals"&&x.direction==="import"));
+ assert.ok(impact.supplyChain.routes.some(x=>x.flowId==="trade_linghai_aster_electronics"&&x.direction==="export"));
+ assert.ok(impact.supplyChain.routes.every(x=>Number.isFinite(x.tradeValueGcu)&&Number.isFinite(x.estimatedFreightCostGcu)));
 });
 test("course progress is server-counted, capped and required before completion",()=>{
  const world=initializeWorld(),initial=createCharacter({birthplaceCityId:"city_guangfu",characterId:"learner_1"},world);
@@ -170,6 +177,12 @@ test("API exposes city blockout and persists authoritative career/business state
   assert.equal(conflict.status,409);
   const forged=await fetch(base+"/v1/characters/"+character.characterId+"/courses/complete",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token,"idempotency-key":"course-complete-01"},body:JSON.stringify({courseId:"course_food_safety",character:{skills:{food_safety:{level:100}},courseEnrollments:[{courseId:"course_food_safety",status:"enrolled",completedHours:999}]}})});
   assert.equal(forged.status,400);
+  const economicImpact=await fetch(base+"/v1/worlds/santa-world-v1/cities/city_guangfu/economic-impact");
+  assert.equal(economicImpact.status,200);
+  const impact=await economicImpact.json();
+  assert.ok(Array.isArray(impact.impactBreakdown.drivers));
+  assert.ok(Array.isArray(impact.supplyChain.routes));
+  assert.ok(impact.supplyChain.routes.some(route=>route.direction==="import"));
   const health=await fetch(base+"/health");const status=await health.json();assert.equal(status.productionReady,false);assert.equal(status.authentication,"enabled");
   const publicSettlement=await fetch(base+"/v1/businesses/settle",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
   assert.equal(publicSettlement.status,404);
