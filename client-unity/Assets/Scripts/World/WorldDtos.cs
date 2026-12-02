@@ -148,6 +148,7 @@ namespace Santa.Client.World
         public string worldTime;
         public long worldTick;
         public int saveVersion;
+        public long lastCheckpointWorldTick;
         public string reservationStatus;
         public string reservationIdempotencyKey;
         public SinglePlayerWorldState worldState;
