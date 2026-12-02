@@ -190,10 +190,14 @@ namespace Santa.Client.Bootstrap
                 },
                 message =>
                 {
-                    save.reservationStatus = "pending";
+                    var definitiveRejection = message != null &&
+                        (message.Contains("(400):") || message.Contains("(403):") || message.Contains("(409):"));
+                    save.reservationStatus = definitiveRejection ? "rejected" : "pending";
                     try { worldEntryController.LocalSaveStore.Save(save); } catch (Exception) { }
                     RefreshLocalSaves();
-                    status = "单机角色预留尚未确认，存档已保留；可使用同一幂等请求重试：" + message;
+                    status = definitiveRejection
+                        ? "服务器未接受单机角色槽位预留；可清除此未完成草稿后重试。"
+                        : "单机角色预留尚未确认，存档已保留；可使用同一幂等请求重试：" + message;
                 });
         }
 
@@ -251,6 +255,18 @@ namespace Santa.Client.Bootstrap
                 {
                     if (GUILayout.Button("重试预留", GUILayout.Width(130), GUILayout.Height(62)))
                         ReserveSinglePlayerSave(save);
+                }
+                else if (save.reservationStatus == "rejected")
+                {
+                    if (GUILayout.Button("清除草稿", GUILayout.Width(130), GUILayout.Height(62)))
+                    {
+                        if (worldEntryController.LocalSaveStore.Delete(save.saveId))
+                        {
+                            RefreshLocalSaves();
+                            status = "未预留的单机草稿已清除。";
+                        }
+                        else status = "清除单机草稿失败。";
+                    }
                 }
                 else if (GUILayout.Button("载入", GUILayout.Width(110), GUILayout.Height(62)))
                 {

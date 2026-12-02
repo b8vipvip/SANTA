@@ -196,7 +196,7 @@ namespace Santa.Client.World
                 string.IsNullOrWhiteSpace(data.character.currentCityId) ||
                 string.IsNullOrWhiteSpace(data.character.currencyId) ||
                 data.character.walletBalanceMinor < 0 || data.worldTick < 0 ||
-                !new[] { "pending", "reserved" }.Contains(data.reservationStatus) ||
+                !new[] { "pending", "reserved", "rejected" }.Contains(data.reservationStatus) ||
                 string.IsNullOrWhiteSpace(data.reservationIdempotencyKey) || !IsSafeSegment(data.reservationIdempotencyKey) ||
                 !DateTime.TryParse(data.worldTime, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _) ||
                 !DateTime.TryParse(data.createdAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _))

@@ -94,6 +94,9 @@ test("Unity client exposes authenticated account lifecycle and protected charact
  assert.match(singlePlayerSaveStore,/reservationStatus/);
  assert.match(startupUi,/ReserveSinglePlayerSave/);
  assert.match(startupUi,/重试预留/);
+ assert.match(startupUi,/rejected/);
+ assert.match(startupUi,/清除草稿/);
+ assert.match(singlePlayerSaveStore,/"rejected"/);
  assert.match(worldEntry,/reservationStatus != "reserved"/);
  assert.match(worldEntry,/activeSinglePlayerCity/);
  assert.match(worldEntry,/Mathf\.Clamp/);
