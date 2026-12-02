@@ -15,7 +15,7 @@ test("five cities are selectable adult birthplaces",()=>{
  }
 });
 
-test("birthplace catalog exposes region, continent, currency and city economic tradeoffs",()=>{
+test("birthplace catalog exposes region, continent, currency and city economic tradeoffs",async()=>{
  const {getBirthplaceCatalog}=await import("../src/index.js");
  const options=getBirthplaceCatalog(getWorldSeed());
  assert.equal(options.length,5);
