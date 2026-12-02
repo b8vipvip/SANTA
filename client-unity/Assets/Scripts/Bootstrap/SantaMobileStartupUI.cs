@@ -25,6 +25,7 @@ namespace Santa.Client.Bootstrap
         private bool appearanceSaving;
         private CharacterSnapshot editingCharacter;
         private CharacterAppearance appearanceDraft = CharacterAppearance.CreateDefault();
+        private CharacterAppearancePreview appearancePreview;
         private Font font;
         private GUIStyle centeredStyle;
 
@@ -42,6 +43,10 @@ namespace Santa.Client.Bootstrap
         private static readonly string[] HairStyleLabels = { "短发", "长发", "马尾", "发髻", "寸头", "卷发" };
         private static readonly string[] HairColorValues = { "black", "dark_brown", "brown", "auburn", "blonde", "gray" };
         private static readonly string[] HairColorLabels = { "黑色", "深棕", "棕色", "赤褐", "金色", "灰色" };
+        private static readonly string[] BrowValues = { "natural", "straight", "arched" };
+        private static readonly string[] BrowLabels = { "自然", "平直", "上扬" };
+        private static readonly string[] MouthValues = { "neutral", "smile", "wide" };
+        private static readonly string[] MouthLabels = { "自然", "微笑", "宽唇" };
         private static readonly string[] TopStyleValues = { "shirt", "tunic", "jacket", "blouse" };
         private static readonly string[] TopStyleLabels = { "衬衫", "长袍", "夹克", "上衣" };
         private static readonly string[] TopColorValues = { "blue", "red", "green", "black", "white", "brown", "yellow" };
@@ -56,6 +61,8 @@ namespace Santa.Client.Bootstrap
         private void Awake()
         {
             font = Font.CreateDynamicFontFromOSFont(new[] { "Noto Sans CJK SC", "Noto Sans CJK", "Roboto", "Arial" }, 28);
+            appearancePreview = GetComponent<CharacterAppearancePreview>();
+            if (appearancePreview == null) appearancePreview = gameObject.AddComponent<CharacterAppearancePreview>();
         }
 
         private void OnEnable()
@@ -249,6 +256,13 @@ namespace Santa.Client.Bootstrap
         private void DrawAppearanceEditor()
         {
             if (appearanceDraft == null) appearanceDraft = CharacterAppearance.CreateDefault();
+            appearancePreview?.SetVisible(true);
+            appearancePreview?.SetAppearance(appearanceDraft);
+            if (appearancePreview != null && appearancePreview.PreviewTexture != null)
+            {
+                var previewRect = GUILayoutUtility.GetRect(220f, 220f, GUILayout.ExpandWidth(true));
+                GUI.DrawTexture(previewRect, appearancePreview.PreviewTexture, ScaleMode.ScaleToFit, false);
+            }
             appearanceScroll = GUILayout.BeginScrollView(appearanceScroll, GUILayout.Height(Mathf.Clamp(Screen.height * 0.34f, 210f, 360f)));
             DrawAppearancePicker("性别", GenderValues, GenderLabels, appearanceDraft.gender, value => appearanceDraft.gender = value);
             DrawAppearancePicker("肤色", SkinValues, SkinLabels, appearanceDraft.skinTone, value => appearanceDraft.skinTone = value);
@@ -257,6 +271,8 @@ namespace Santa.Client.Bootstrap
             DrawAppearancePicker("眼睛颜色", EyeColorValues, EyeColorLabels, appearanceDraft.eyeColor, value => appearanceDraft.eyeColor = value);
             DrawAppearancePicker("发型", HairStyleValues, HairStyleLabels, appearanceDraft.hairStyle, value => appearanceDraft.hairStyle = value);
             DrawAppearancePicker("发色", HairColorValues, HairColorLabels, appearanceDraft.hairColor, value => appearanceDraft.hairColor = value);
+            DrawAppearancePicker("眉形", BrowValues, BrowLabels, appearanceDraft.browShape, value => appearanceDraft.browShape = value);
+            DrawAppearancePicker("嘴型", MouthValues, MouthLabels, appearanceDraft.mouthShape, value => appearanceDraft.mouthShape = value);
             DrawAppearancePicker("上衣款式", TopStyleValues, TopStyleLabels, appearanceDraft.topStyle, value => appearanceDraft.topStyle = value);
             DrawAppearancePicker("上衣颜色", TopColorValues, TopColorLabels, appearanceDraft.topColor, value => appearanceDraft.topColor = value);
             DrawAppearancePicker("下装款式", BottomStyleValues, BottomStyleLabels, appearanceDraft.bottomStyle, value => appearanceDraft.bottomStyle = value);
@@ -308,7 +324,7 @@ namespace Santa.Client.Bootstrap
 
         private void OnRosterLoaded(CharacterSnapshot[] _) { status = "角色列表已更新。"; }
         private void OnAuthenticated(AccountSnapshot account) { status = "登录成功：" + account.email; showRoster = true; creatingCharacter = false; }
-        private void OnSignedOut() { status = "已退出登录。"; showRoster = false; creatingCharacter = false; editingAppearance = false; editingCharacter = null; inWorld = false; }
+        private void OnSignedOut() { status = "已退出登录。"; showRoster = false; creatingCharacter = false; editingAppearance = false; editingCharacter = null; inWorld = false; appearancePreview?.SetVisible(false); }
         private void OnWorldEntered(CharacterSnapshot character)
         {
             var city = string.IsNullOrWhiteSpace(character.currentCityId) ? character.birthplaceCityId : character.currentCityId;
@@ -317,6 +333,7 @@ namespace Santa.Client.Bootstrap
             showRoster = false;
             creatingCharacter = false;
             editingAppearance = false;
+            appearancePreview?.SetVisible(false);
         }
         private void OnWorldFailure(string message) { status = message; inWorld = false; showRoster = true; }
         private void OnFailure(string message) { status = message; if (authController == null || !authController.IsAuthenticated) showRoster = false; }
